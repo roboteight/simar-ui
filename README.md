@@ -70,7 +70,7 @@ Open `index.html` for the live demo: a contents list that floats on the left (be
 
 ## What's inside
 
-**Content:** avatar, card, carousel and gallery, code, divider, empty state, embed, layout and breakpoints, lists, media, quotes, refreshable list, skeleton, steps, swipe list, text blurbs, tile list, timeline, typography. **Forms:** check list, checkboxes and switches, datalist and autocomplete, date range, form control, input group, knobs, radio buttons, range pickers, rating, search bar, select, time picker, validation, wizard. **Components:** accordion, alerts and toasts, app bars, badge, bottom navigation, bottom sheet, breadcrumb, button group, buttons, charts (an optional add-on), chips, confirmation dialog, dialog, dropdown menu, floating button, speed dial, map (an optional add-on), meter, pagination, progress, side menu, spinners, table, tabs, tooltips. **Customize:** design tokens, styles, themes, fonts, highlight colors, configuration.
+**Content:** avatar, card, carousel and gallery, gallery dialog, code, divider, empty state, embed, layout and breakpoints, lists, media, quotes, refreshable list, skeleton, steps, swipe list, text blurbs, tile list, timeline, typography. **Forms:** check list, checkboxes and switches, datalist and autocomplete, date range, form control, input group, knobs, radio buttons, range pickers, rating, search bar, select, time picker, validation, wizard. **Components:** accordion, alerts and toasts, app bars, badge, bottom navigation, bottom sheet, breadcrumb, button group, buttons, charts (an optional add-on), chips, confirmation dialog, dialog, dropdown menu, floating button, speed dial, map (an optional add-on), meter, pagination, progress, side menu, spinners, table, tabs, tooltips. **Customize:** design tokens, styles, themes, fonts, highlight colors, configuration.
 
 The demo page, its contents list and this README share one order: Getting started, then Customize, then Content, Forms and Components, each of those three alphabetical (a few close relatives, such as Button group beside Buttons, happen to fall together).
 
@@ -134,6 +134,18 @@ It follows the WAI-ARIA *Carousel* pattern: a region with `aria-roledescription=
     </ol></nav>
   </div>
 </section>
+```
+
+#### Gallery dialog
+
+A grid of thumbnails that open the picture larger in a dialog. Each thumbnail is a plain link to the full picture, so without script it simply opens the picture. With script the link opens a native modal `<dialog>` (focus held inside, Esc closes, a click outside closes) with the picture, its alt text, an optional caption from `data-caption`, Previous and Next keys that wrap round (the Left and Right arrow keys do the same), a Close key, and a polite "Photo 2 of 4" status that speaks only when the person moves on. Closing returns focus to the thumbnail of the picture last shown. Tokens: `--gallery-min`, `--gallery-gap`.
+
+```html
+<ul class="gallery" aria-label="Ship photos, open one larger">
+  <li class="gallery__item"><a class="gallery__link" href="nostromo.jpg" data-caption="The Nostromo, outbound.">
+    <img class="gallery__image" src="nostromo-thumb.jpg" alt="The Nostromo against the stars" width="1200" height="675" loading="lazy">
+  </a></li>
+</ul>
 ```
 
 #### Code

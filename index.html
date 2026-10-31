@@ -590,29 +590,29 @@
 
       <fieldset class="panel">
         <legend>Photo gallery</legend>
-      <section class="carousel carousel--multi" aria-roledescription="carousel" aria-label="Gallery">
+      <section class="carousel carousel--multi" aria-roledescription="carousel" aria-label="Gallery" data-gallery>
         <div class="carousel__track" tabindex="0" role="group" aria-label="Gallery photos">
         <div class="carousel__slide" id="gal-1" role="group" aria-roledescription="slide" aria-label="1 of 4">
           <figure class="media media--16x9">
-            <img src="docs/media/lv-426-surface.svg" alt="A barren plain under a storm-dark sky, a landing craft and one light on" width="1200" height="675" loading="lazy">
+            <a class="gallery__link" data-caption="LV-426, the landing site." href="docs/media/lv-426-surface.svg"><img src="docs/media/lv-426-surface.svg" alt="A barren plain under a storm-dark sky, a landing craft and one light on" width="1200" height="675" loading="lazy"></a>
             <figcaption>LV-426, the landing site.</figcaption>
           </figure>
         </div>
         <div class="carousel__slide" id="gal-2" role="group" aria-roledescription="slide" aria-label="2 of 4">
           <figure class="media media--16x9">
-            <img src="docs/media/hypersleep-bay.svg" alt="A row of hypersleep pods glowing blue in a dim bay" width="1200" height="675" loading="lazy">
+            <a class="gallery__link" data-caption="The hypersleep bay." href="docs/media/hypersleep-bay.svg"><img src="docs/media/hypersleep-bay.svg" alt="A row of hypersleep pods glowing blue in a dim bay" width="1200" height="675" loading="lazy"></a>
             <figcaption>The hypersleep bay.</figcaption>
           </figure>
         </div>
         <div class="carousel__slide" id="gal-3" role="group" aria-roledescription="slide" aria-label="3 of 4">
           <figure class="media media--16x9">
-            <img src="docs/media/ship-corridor.svg" alt="A long dark ship corridor with one red light over a sealed door" width="1200" height="675" loading="lazy">
+            <a class="gallery__link" data-caption="The corridor, on alert." href="docs/media/ship-corridor.svg"><img src="docs/media/ship-corridor.svg" alt="A long dark ship corridor with one red light over a sealed door" width="1200" height="675" loading="lazy"></a>
             <figcaption>The corridor, on alert.</figcaption>
           </figure>
         </div>
         <div class="carousel__slide" id="gal-4" role="group" aria-roledescription="slide" aria-label="4 of 4">
           <figure class="media media--16x9">
-            <img src="docs/media/nostromo-exterior.svg" alt="The Nostromo, a long tug towing its refinery, against the stars" width="1200" height="675" loading="lazy">
+            <a class="gallery__link" data-caption="The Nostromo, outbound." href="docs/media/nostromo-exterior.svg"><img src="docs/media/nostromo-exterior.svg" alt="The Nostromo, a long tug towing its refinery, against the stars" width="1200" height="675" loading="lazy"></a>
             <figcaption>The Nostromo, outbound.</figcaption>
           </figure>
         </div>
@@ -627,8 +627,28 @@
         </div>
       </section>
         <script type="text/plain" data-example="HTML">
-          <!-- carousel--multi: one slide on a phone, two from sm, three from lg (--carousel-per sets it) -->
-          <section class="carousel carousel--multi" aria-roledescription="carousel" aria-label="Gallery"> … </section>
+          <!-- carousel--multi: one slide on a phone, two from sm, three from lg (--carousel-per sets it).
+               data-gallery: each picture is a link to the full one, which opens in a dialog -->
+          <section class="carousel carousel--multi" aria-roledescription="carousel" aria-label="Gallery" data-gallery> … </section>
+        </script>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Gallery dialog</legend>
+        <p class="note">Thumbnails in a grid. Each is a plain link to the full picture, so without script it opens the picture itself. With script it opens in a modal dialog with the caption, Previous and Next keys (the Left and Right arrow keys too), a Close key and a polite "Photo 2 of 4" status. Esc or a click outside closes it, and focus goes back to the thumbnail you were on.</p>
+        <ul class="gallery" aria-label="Ship photos, open one larger">
+          <li class="gallery__item"><a class="gallery__link" href="docs/media/lv-426-surface.svg" data-caption="LV-426, the landing site."><img class="gallery__image" src="docs/media/lv-426-surface.svg" alt="A barren plain under a storm-dark sky, a landing craft and one light on" width="1200" height="675" loading="lazy"></a></li>
+          <li class="gallery__item"><a class="gallery__link" href="docs/media/hypersleep-bay.svg" data-caption="The hypersleep bay."><img class="gallery__image" src="docs/media/hypersleep-bay.svg" alt="A row of hypersleep pods glowing blue in a dim bay" width="1200" height="675" loading="lazy"></a></li>
+          <li class="gallery__item"><a class="gallery__link" href="docs/media/ship-corridor.svg" data-caption="The corridor, on alert."><img class="gallery__image" src="docs/media/ship-corridor.svg" alt="A long dark ship corridor with one red light over a sealed door" width="1200" height="675" loading="lazy"></a></li>
+          <li class="gallery__item"><a class="gallery__link" href="docs/media/nostromo-exterior.svg" data-caption="The Nostromo, outbound."><img class="gallery__image" src="docs/media/nostromo-exterior.svg" alt="The Nostromo, a long tug towing its refinery, against the stars" width="1200" height="675" loading="lazy"></a></li>
+        </ul>
+        <script type="text/plain" data-example="HTML">
+          <ul class="gallery" aria-label="Ship photos, open one larger">
+            <li class="gallery__item"><a class="gallery__link" href="nostromo.jpg" data-caption="The Nostromo, outbound.">
+              <img class="gallery__image" src="nostromo-thumb.jpg" alt="The Nostromo against the stars" width="1200" height="675" loading="lazy">
+            </a></li>
+            …
+          </ul>
         </script>
       </fieldset>
 

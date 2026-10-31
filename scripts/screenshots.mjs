@@ -97,6 +97,7 @@ await shoot('breadcrumb', [await panel('Breadcrumb')]);
 await shoot('media', [await panel('Media')]);
 await shoot('carousel', [await panel('Carousel')]);
 await shoot('gallery', [await panel('Photo gallery')]);
+await shoot('gallery-dialog', [await panel('Gallery dialog')]);
 await shoot('cards', [await panel('Cards')]);
 await shoot('button-group', [await panel('Button group')]);
 await shoot('theme-builder', [await panel('Theme builder')]);

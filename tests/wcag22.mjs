@@ -1639,6 +1639,20 @@ await settle();
 cs = await cState(0);
 cs.shown === 3 ? pass('End goes to the last slide (script adds Home and End, which only scroll the page on a plain row)') : fail(`carousel End: ${JSON.stringify(cs)}`);
 
+// Next walks every position the row can reach, then wraps (3 in view of 4 slides: two positions, not stuck on the second)
+await open(1280);
+const seen = [];
+for (let i = 0; i < 4; i++) { await page.$eval('section[aria-labelledby="carousels"] .carousel--multi [aria-label="Next slide"]', (b) => b.click()); await settle(); seen.push((await cState(1)).shown); }
+seen.join() === '1,0,1,0' ? pass('Next in the scrolling gallery moves on, wraps back to the first photo and goes on again (it does not stick on the second)') : fail(`gallery Next sequence: ${seen}`);
+await page.$eval('section[aria-labelledby="carousels"] .carousel--multi [aria-label="Previous slide"]', (b) => b.click());
+await settle();
+(await cState(1)).shown === 1 ? pass('Previous from the first photo wraps to the furthest the row can scroll') : fail('gallery Previous did not wrap');
+await open(700);
+const seen2 = [];
+for (let i = 0; i < 4; i++) { await page.$eval('section[aria-labelledby="carousels"] .carousel--multi [aria-label="Next slide"]', (b) => b.click()); await settle(); seen2.push((await cState(1)).shown); }
+seen2.join() === '1,2,0,1' ? pass('with two in view (tablet), Next steps through three positions and wraps') : fail(`gallery Next sequence at 700px: ${seen2}`);
+await open(1280);
+
 // the gallery shows 1, 2 or 3 slides by width
 const per = [];
 for (const [w, want] of [[375, 1], [700, 2], [1280, 3]]) { await open(w); per.push([w, want, (await cState(1)).visible]); }
@@ -1676,6 +1690,83 @@ await page.$eval('section[aria-labelledby="carousels"] .carousel .carousel__nav 
 await wait(900);
 const jumped = await page.evaluate(() => { const t = document.querySelector('section[aria-labelledby="carousels"] .carousel__track'); const s = t.querySelectorAll('.carousel__slide')[2]; return Math.abs(s.getBoundingClientRect().left - t.getBoundingClientRect().left) < 4; });
 jumped ? pass('with JavaScript off, the "Slide 3" link scrolls the row to slide 3') : fail('the jump link did not reach its slide without JavaScript');
+await open(1280);
+
+// ---- gallery dialog ---------------------------------------------------------------------------------
+console.log('\nGallery dialog');
+await open(1280);
+const gd = await page.evaluate(() => {
+  const g = document.querySelector('.gallery'); const d = g?.nextElementSibling;
+  return {
+    list: !!g?.getAttribute('aria-label'), n: g?.querySelectorAll('.gallery__link').length,
+    hrefs: [...g.querySelectorAll('.gallery__link')].every((a) => /\.svg$/.test(a.getAttribute('href')) && a.querySelector('img')?.alt.length > 10),
+    dialog: d?.tagName === 'DIALOG' && d.classList.contains('sheet--photo') && !!d.getAttribute('aria-label') && !d.open,
+    keys: [...(d?.querySelectorAll('button') ?? [])].map((b) => b.getAttribute('aria-label')),
+    status: d?.querySelector('[role="status"]') !== null,
+  };
+});
+gd.list && gd.n === 4 && gd.hrefs && gd.dialog && gd.keys.join() === 'Close,Previous photo,Next photo' && gd.status ? pass('the gallery is a named list of four links to full pictures (with alt text), plus a closed, named dialog with Close, Previous and Next keys and a status') : fail(`gallery markup: ${JSON.stringify(gd)}`);
+const gdState = () => page.evaluate(() => { const d = document.querySelector('.gallery + .sheet--photo'); return { open: d.open, count: d.querySelector('.photo__count').textContent, caption: d.querySelector('.photo__caption').textContent, src: d.querySelector('.photo__image').getAttribute('src'), alt: d.querySelector('.photo__image').alt, focus: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.className, modal: d.matches(':modal') }; });
+await page.focus('.gallery__item:nth-child(2) .gallery__link');
+await page.keyboard.press('Enter');
+await wait(400);
+let gs = await gdState();
+gs.open && gs.modal && gs.count === 'Photo 2 of 4' && gs.caption === 'The hypersleep bay.' && gs.src.endsWith('hypersleep-bay.svg') && gs.alt.length > 10 ? pass('Enter on a thumbnail opens a modal dialog with that picture, its alt text, caption and "Photo 2 of 4"') : fail(`gallery open: ${JSON.stringify(gs)}`);
+gs.focus === 'Close' ? pass('focus starts on the Close key') : fail(`gallery focus on open: ${gs.focus}`);
+await page.keyboard.press('ArrowRight');
+gs = await gdState();
+gs.count === 'Photo 3 of 4' && gs.src.endsWith('ship-corridor.svg') ? pass('the Right arrow key shows the next picture') : fail(`gallery ArrowRight: ${JSON.stringify(gs)}`);
+await page.$eval('.gallery + .sheet--photo [aria-label="Next photo"]', (b) => b.click());
+await page.$eval('.gallery + .sheet--photo [aria-label="Next photo"]', (b) => b.click());
+gs = await gdState();
+gs.count === 'Photo 1 of 4' ? pass('Next wraps round from the last picture to the first') : fail(`gallery wrap: ${JSON.stringify(gs)}`);
+await page.keyboard.press('ArrowLeft');
+gs = await gdState();
+gs.count === 'Photo 4 of 4' ? pass('the Left arrow key goes back, wrapping to the last') : fail(`gallery ArrowLeft: ${JSON.stringify(gs)}`);
+const tabbed = [];
+for (let i = 0; i < 5; i++) { await page.keyboard.press('Tab'); tabbed.push(await page.evaluate(() => !!document.activeElement.closest('.gallery + .sheet--photo'))); }
+tabbed.every(Boolean) ? pass('Tab stays inside the open dialog') : fail(`gallery focus escaped: ${tabbed}`);
+await page.keyboard.press('Escape');
+await wait(400);
+gs = await gdState();
+const back = await page.evaluate(() => document.activeElement.classList.contains('gallery__link') && document.activeElement.closest('.gallery__item') === document.querySelectorAll('.gallery__item')[3]);
+!gs.open && back ? pass('Esc closes it and focus returns to the thumbnail of the picture last shown') : fail(`gallery close: ${JSON.stringify(gs)}, focus back: ${back}`);
+await page.click('.gallery__item:nth-child(1) .gallery__link');
+await wait(400);
+await page.mouse.click(4, 4);
+await wait(400);
+(await gdState()).open === false ? pass('a click outside the dialog closes it') : fail('a click on the backdrop did not close the gallery dialog');
+// phone: the dialog fits the screen and the page does not scroll sideways
+await open(320);
+await page.click('.gallery__item:nth-child(1) .gallery__link');
+await wait(400);
+const fit = await page.evaluate(() => { const r = document.querySelector('.gallery + .sheet--photo').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth + 1; });
+fit ? pass('at 320px the open dialog fits the screen with no sideways scrolling') : fail('the gallery dialog overflows at 320px');
+await page.keyboard.press('Escape');
+await wait(300);
+// no script: the thumbnails are links to the pictures and no dialog is built
+await open(1280, '?js=off');
+const gBare = await page.evaluate(() => ({ dialogs: document.querySelectorAll('.sheet--photo').length, hrefs: [...document.querySelectorAll('.gallery .gallery__link')].map((a) => a.getAttribute('href')) }));
+gBare.dialogs === 0 && gBare.hrefs.length === 4 && gBare.hrefs.every((h) => h.endsWith('.svg')) ? pass('with JavaScript off there is no dialog, and each thumbnail is still a link that opens its picture') : fail(`gallery without JavaScript: ${JSON.stringify(gBare)}`);
+await open(1280);
+
+// the scrolling gallery opens the same dialog
+await open(1280);
+await page.evaluate(() => document.querySelector('.carousel[data-gallery]').scrollIntoView({ block: 'center' }));
+const sg = await page.evaluate(() => { const c = document.querySelector('.carousel[data-gallery]'); const d = c.nextElementSibling; return { links: c.querySelectorAll('.carousel__slide .gallery__link').length, dialog: d?.matches('dialog.sheet--photo') && d.getAttribute('aria-label') === 'Gallery' }; });
+sg.links === 4 && sg.dialog ? pass('each picture in the scrolling gallery is a link to the full picture, and the gallery has its own named dialog') : fail(`scrolling gallery: ${JSON.stringify(sg)}`);
+await page.focus('.carousel[data-gallery] .carousel__slide:nth-child(1) .gallery__link');
+await page.keyboard.press('Enter');
+await wait(400);
+const sd = await page.evaluate(() => { const d = document.querySelector('.carousel[data-gallery]').nextElementSibling; return { open: d.open, modal: d.matches(':modal'), count: d.querySelector('.photo__count').textContent, caption: d.querySelector('.photo__caption').textContent, alt: d.querySelector('.photo__image').alt.length > 10 }; });
+sd.open && sd.modal && sd.count === 'Photo 1 of 4' && sd.caption === 'LV-426, the landing site.' && sd.alt ? pass('Enter on a picture in the scrolling gallery opens it in the dialog with its alt text and caption') : fail(`scrolling gallery open: ${JSON.stringify(sd)}`);
+await page.keyboard.press('ArrowRight');
+// the first Esc dismisses the tooltip on the focused key, the second closes the dialog
+for (let i = 0; i < 2; i++) { await page.keyboard.press('Escape'); await wait(300); }
+const sb = await page.evaluate(() => document.activeElement.classList.contains('gallery__link') && document.activeElement.closest('.carousel__slide')?.id === 'gal-2');
+sb ? pass('after Next and Esc, focus is on the second picture in the row') : fail('focus did not return to the picture last shown in the scrolling gallery');
+await open(1280, '?js=off');
+(await page.evaluate(() => document.querySelectorAll('.carousel[data-gallery] .gallery__link[href$=".svg"]').length)) === 4 ? pass('with JavaScript off, each picture in the scrolling gallery is still a link to the full picture') : fail('scrolling gallery links missing without JavaScript');
 await open(1280);
 
 // ---- select with icons ----------------------------------------------------------------------------

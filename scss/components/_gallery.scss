@@ -1,0 +1,77 @@
+@use "../abstracts" as *;
+
+// Gallery: a grid of thumbnails, each a plain link to the full picture, so with no script it opens the picture
+// itself. Script (enhanceGalleries) opens it in a modal <dialog class="sheet sheet--photo"> instead, with the
+// caption, Previous and Next keys, a Close key and a polite "Photo 2 of 4" status.
+// Pattern: native <dialog> opened with showModal() (focus trapped, Esc closes, the page behind is inert).
+// Not the carousel: that scrolls a row; this is a grid that opens one picture larger.
+//
+//   <ul class="gallery" aria-label="Ship photos, open one larger">
+//     <li class="gallery__item"><a class="gallery__link" href="full.jpg" data-caption="The Nostromo, outbound.">
+//       <img class="gallery__image" src="thumb.jpg" alt="The Nostromo against the stars" width="1200" height="675">
+//     </a></li>
+//   </ul>
+//
+// Tokens: --gallery-min (smallest thumbnail width), --gallery-gap.
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--gallery-min, 12rem)), 1fr));
+  gap: var(--gallery-gap, 0.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item { min-width: 0; }
+
+  &__link {
+    display: block;
+    border-radius: var(--media-radius, var(--radius-lg));
+    &:focus-visible { @include focus-ring(3px); }
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--media-radius, var(--radius-lg));
+    box-shadow: 0 0 0 1px var(--hairline-strong);
+  }
+}
+
+// The dialog the script builds.
+.sheet--photo {
+  width: min(60rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+
+  .photo {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .photo__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .photo__nav { display: flex; align-items: center; gap: 0.5rem; }
+  .photo__count { margin: 0; color: var(--ink-soft); }
+
+  .photo__figure { margin: 0; display: grid; gap: 0.5rem; }
+
+  .photo__image {
+    display: block;
+    width: 100%;
+    max-height: 65dvh;
+    object-fit: contain;
+    border-radius: var(--media-radius, var(--radius-lg));
+    background: var(--surface-sunk, transparent);
+  }
+
+  .photo__caption { margin: 0; text-align: center; min-height: 1.5em; }
+}

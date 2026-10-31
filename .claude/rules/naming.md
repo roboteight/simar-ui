@@ -38,6 +38,7 @@ thing everywhere and a reader can guess the next name.
 | timepicker | a time field with a clock key that opens a popover of hour, minute and AM or PM keys (`timepicker__button`, `timepicker__pop`) |
 | picker, suggest, menu, tabs, tooltip | list-style components; `suggest` is autocomplete suggestions |
 | quote, blurb, media, card, timeline, list, prose, lead, display | content blocks and type styles; `media` is a figure holding an image, video or audio; `card` is an article with media, body and footer; `timeline` is an ordered list of events or steps on a rail; `list` is a styled `<ul>`, `<ol>` or `<dl>` |
+| gallery | a grid of thumbnail links that open each picture larger in a dialog (`gallery__item`, `gallery__link`, `gallery__image`; the dialog is `sheet--photo`). The sliding row of pictures is the `carousel`, not this |
 | bottom-nav, appbar | a bar of main places at the screen bottom (`bottom-nav__list`, keys like pagination); a bar kept at the top or bottom of its scroll area |
 | swipe-list | rows whose actions a swipe, or the row's Actions key, reveals (`swipe-list__main`, `swipe-list__actions`, `swipe-list__toggle`) |
 | avatar | a person or thing as a small round picture or initials; `avatar-group` overlaps several, ending with `avatar--more` |

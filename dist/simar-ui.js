@@ -2162,6 +2162,81 @@
       });
     }
   };
+  var enhanceGalleries = (claim) => {
+    const key = (label, icon3) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "key key--sq";
+      button.setAttribute("aria-label", label);
+      button.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-${icon3}"/></svg>`;
+      return button;
+    };
+    for (const root of claim(".gallery, .carousel[data-gallery] .carousel__track")) {
+      const links = [...root.querySelectorAll(".gallery__link")];
+      const host = root.closest(".carousel") ?? root;
+      if (!links.length || typeof HTMLDialogElement === "undefined") continue;
+      const dialog = document.createElement("dialog");
+      dialog.className = "sheet sheet--photo";
+      dialog.setAttribute("aria-label", host.getAttribute("aria-label") || "Photos");
+      const box = document.createElement("div");
+      box.className = "photo";
+      const bar = document.createElement("div");
+      bar.className = "photo__bar";
+      const close = key("Close", "x");
+      const nav = document.createElement("div");
+      nav.className = "photo__nav";
+      const prev = key("Previous photo", "chevron-left");
+      const next = key("Next photo", "chevron-right");
+      const count = document.createElement("p");
+      count.className = "photo__count";
+      count.setAttribute("role", "status");
+      nav.append(prev, count, next);
+      bar.append(close, nav);
+      const figure = document.createElement("figure");
+      figure.className = "photo__figure";
+      const image = document.createElement("img");
+      image.className = "photo__image";
+      const caption = document.createElement("figcaption");
+      caption.className = "photo__caption";
+      figure.append(image, caption);
+      box.append(bar, figure);
+      dialog.append(box);
+      host.after(dialog);
+      let index = 0;
+      const show = (i) => {
+        index = (i + links.length) % links.length;
+        const link = links[index];
+        image.src = link.href;
+        image.alt = link.querySelector("img")?.alt ?? "";
+        caption.textContent = link.dataset.caption ?? "";
+        prev.disabled = next.disabled = links.length < 2;
+        count.textContent = `Photo ${index + 1} of ${links.length}`;
+      };
+      links.forEach((link, i) => link.addEventListener("click", (e) => {
+        e.preventDefault();
+        show(i);
+        dialog.showModal();
+      }));
+      prev.addEventListener("click", () => show(index - 1));
+      next.addEventListener("click", () => show(index + 1));
+      close.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("keydown", (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey || links.length < 2) return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          show(index - 1);
+        }
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          show(index + 1);
+        }
+      });
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.addEventListener("close", () => links[index].focus());
+    }
+  };
   var enhanceCarousels = (claim) => {
     const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
     const key = (label, icon3) => {
@@ -2206,8 +2281,12 @@
         }, 250);
       };
       let target = 0;
+      const last = () => {
+        const room = track.scrollWidth - track.clientWidth;
+        return slides.reduce((best, _, i) => left(i) <= room + 2 ? i : best, 0);
+      };
       const go = (i, byPerson = true) => {
-        target = (i + slides.length) % slides.length;
+        target = Math.min(Math.max(i, 0), last());
         speak = byPerson;
         track.scrollTo({ left: left(target), behavior: calm() ? "auto" : "smooth" });
       };
@@ -2228,7 +2307,7 @@
         speak = true;
         if (e.key === "Home" || e.key === "End") {
           e.preventDefault();
-          go(e.key === "Home" ? 0 : slides.length - 1);
+          go(e.key === "Home" ? 0 : last());
         }
       });
       links.forEach((link, i) => link.addEventListener("click", (e) => {
@@ -2239,8 +2318,9 @@
       const next = key("Next slide", "chevron-right");
       bar.prepend(prev);
       bar.append(next);
-      prev.addEventListener("click", () => go(target - 1));
-      next.addEventListener("click", () => go(target + 1));
+      const step = (d) => go((target + d + last() + 1) % (last() + 1));
+      prev.addEventListener("click", () => step(-1));
+      next.addEventListener("click", () => step(1));
       const ms = Number(root.dataset.autoplay);
       if (ms >= 3e3) {
         const play = key("Pause slides", "pause");
@@ -2249,7 +2329,7 @@
         let running = false;
         let inside = false;
         let chosen = !calm();
-        const tick = () => go(target + 1, false);
+        const tick = () => go((target + 1) % (last() + 1), false);
         const sync = () => {
           const should = chosen && !inside;
           if (should && !running) timer2 = setInterval(tick, ms);
@@ -2438,6 +2518,7 @@
     enhanceSearchbars(claim);
     enhanceAppBars(claim);
     enhanceCarousels(claim);
+    enhanceGalleries(claim);
     enhanceTabs(claim);
     enhanceSpeedDials(claim);
     enhanceSwipeLists(claim);
