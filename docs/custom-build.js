@@ -10,7 +10,7 @@
 // the same choice as the box in the form: changing either changes the other. They are added here, so
 // without JavaScript (when there is no form to build with) they are not there at all.
 //
-// Once a part is picked, a floating Download key (beside Turn JS off) submits the same form from anywhere
+// Once a part is picked, a floating Download key (in the corner, with Turn JS off above it) submits the same form from anywhere
 // on the page. Its result is shown as a toast, since the form's own status line may be far off screen.
 
 (() => {

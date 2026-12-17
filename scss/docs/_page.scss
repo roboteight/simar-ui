@@ -33,6 +33,9 @@ body::before {
 // The floating toggles sit over the page, so keep focused controls scrolled clear of them.
 html { scroll-padding-block: 5.5rem 5rem; }
 html:has(.custom-build__fab:not([hidden])) { scroll-padding-block-end: 8.5rem; }
+.jsbar:has(.custom-build__fab:not([hidden])) > .well:has(#js-toggle) {
+  inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + var(--fab-size, 2.5rem) + 0.75rem);
+}
 
 body {
   margin: 0;
@@ -269,10 +272,13 @@ html:not([data-js="on"]) .needs-js { display: none; }
   }
   &__error:empty, &__done:empty { display: none; }
 
-  // The floating Download key, stacked just above the Turn JS off key. While it shows, focused controls
-  // are kept scrolled clear of both.
+  // The floating Download key. It matters more than Turn JS off, so while it shows it takes the corner and
+  // Turn JS off moves up above it. Without :has() the page can't tell when it shows, so there it simply sits
+  // above Turn JS off instead. Either way, focused controls are kept scrolled clear of both.
   &__fab {
     inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + var(--fab-size, 2.5rem) + 0.75rem);
+
+    @supports selector(:has(a)) { inset-block-end: max(1rem, env(safe-area-inset-bottom)); }
   }
   &__error { color: var(--error); font-weight: 600; }
 }

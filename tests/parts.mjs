@@ -257,17 +257,17 @@ const fromFab = await page.evaluate(async () => ({
 check(fromFab.file?.text.startsWith(`/*! simar-ui ${pkg.version} custom build: core, fader.`) && fromFab.toast?.includes(`Downloaded simar-ui-${pkg.version}-custom.min.js: core and 1 part`) && !fromFab.done,
   'Enter on the floating key downloads the build and says so in a toast', `from the key: ${JSON.stringify({ ...fromFab, file: fromFab.file?.text.slice(0, 80) })}`);
 
-// Narrow screens: no sideways scroll, and the two floating keys don't overlap.
+// Narrow screens: no sideways scroll, and the two floating keys don't overlap: Download in the corner, Turn JS off above it.
 await page.setViewport({ width: 320, height: 800 });
 await open(null);
 await page.click('input[data-part="fader"]');
 const wide = await page.evaluate(() => {
   const a = document.getElementById('custom-build-fab').getBoundingClientRect();
   const b = document.getElementById('js-toggle').closest('.well').getBoundingClientRect();
-  return [document.documentElement.scrollWidth, document.getElementById('custom-build-form').getBoundingClientRect().right, a.bottom <= b.top, a.right <= 320 && a.left >= 0];
+  return [document.documentElement.scrollWidth, document.getElementById('custom-build-form').getBoundingClientRect().right, b.bottom <= a.top && innerHeight - a.bottom < 40, a.right <= 320 && a.left >= 0];
 });
 check(wide[0] <= 320 && wide[1] <= 320, 'at 320px the form fits with no sideways scroll', `at 320px: page ${wide[0]}px, form right edge ${wide[1]}px`);
-check(wide[2] && wide[3], 'at 320px the Download key sits above Turn JS off, on screen', `at 320px: ${JSON.stringify(wide)}`);
+check(wide[2] && wide[3], 'at 320px the Download key takes the bottom corner, with Turn JS off above it', `at 320px: ${JSON.stringify(wide)}`);
 await page.setViewport({ width: 1280, height: 900 });
 
 // Without JavaScript: the form is hidden (it can't join files) and the whole-script link is there.

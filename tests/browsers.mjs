@@ -164,6 +164,56 @@ await b.press('Enter');
 await wait(150);
 check(await b.eval(() => ['LEGEND', 'FIELDSET'].includes(document.activeElement.tagName) && document.getElementById('manifest-done').textContent === ''), 'Enter goes to the next step (no early submit) and focus lands on its heading or group', 'wizard Enter/focus failed');
 
+// ---- custom build: the form, the boxes by each demo, the floating Download key ------------------------
+section('Custom build');
+await b.open('index.html');
+const build = () => b.eval(() => {
+  const form = [...document.querySelectorAll('#custom-build-form input[name="part"]')];
+  const demo = [...document.querySelectorAll('input[data-part]')];
+  const fab = document.getElementById('custom-build-fab');
+  return {
+    total: form.length, picked: form.filter((x) => x.checked).map((x) => x.value), demo: demo.length, demoPicked: demo.filter((x) => x.checked).length,
+    status: document.querySelector('#custom-build-form .checklist__status')?.textContent, size: document.getElementById('custom-build-size').textContent,
+    fab: !fab.hidden && fab.checkVisibility(), fabName: fab.querySelector('button').textContent.trim(),
+  };
+});
+let cb = await build();
+check(cb.total > 30 && cb.picked.length === 0 && cb.demo > cb.total && cb.demoPicked === 0 && !cb.fab, `every part starts off (${cb.total} in the list, ${cb.demo} by the demos) and the Download key is hidden`, `start: ${JSON.stringify(cb)}`);
+check(/^Core only: [\d.]+ kB minified/.test(cb.size), `the size line reads the manifest: "${cb.size}"`, `size line: ${cb.size}`);
+await b.eval(() => document.querySelector('input[data-part="knob"]').scrollIntoView({ block: 'center', behavior: 'instant' }));
+await b.focus('input[data-part="knob"]');
+await b.press(' '); // the space bar
+cb = await build();
+check(cb.picked.join() === 'knob' && cb.status === `1 of ${cb.total} parts chosen` && cb.fab && cb.fabName === 'Download build (1 part)', 'Space on the knob demo\'s box picks Knob in the list and shows the floating Download key', `after the demo box: ${JSON.stringify(cb)}`);
+await b.eval(() => document.querySelector('#custom-build-form .checklist__all input').scrollIntoView({ block: 'center', behavior: 'instant' }));
+await b.focus('#custom-build-form .checklist__all input');
+await b.press(' '); // the space bar
+cb = await build();
+check(cb.picked.length === cb.total && cb.demoPicked === cb.demo, 'Space on Select all picks every part, and every demo box follows', `after Select all: ${cb.picked.length} of ${cb.total}, demo ${cb.demoPicked} of ${cb.demo}`);
+await b.press(' '); // the space bar
+cb = await build();
+check(cb.picked.length === 0 && cb.demoPicked === 0 && !cb.fab, 'Space again clears them all and hides the Download key', `after clearing: ${JSON.stringify(cb)}`);
+// Download, from the floating key: catch the file instead of saving it, and check it is the core and the part.
+await b.focus('#custom-build-form input[value="fader"]');
+await b.press(' '); // the space bar
+await b.eval(() => {
+  window.caught = null;
+  HTMLAnchorElement.prototype.click = function click() {
+    const name = this.download;
+    window.caught = fetch(this.href).then((r) => r.text()).then((text) => ({ name, text }));
+  };
+  scrollTo(0, 0);
+});
+await b.focus('#custom-build-fab button');
+await b.press('Enter');
+await wait(800);
+const got = await b.eval(async () => {
+  const file = await window.caught;
+  return { name: file?.name, head: file?.text.slice(0, 80), size: file?.text.length, toast: document.querySelector('.toasts .toast')?.textContent.trim() };
+});
+check(/^simar-ui-[\d.]+-custom\.min\.js$/.test(got.name ?? '') && /custom build: core, fader\./.test(got.head ?? '') && got.size > 10000, `Enter on the floating key downloads ${got.name} (the core and Fader)`, `download: ${JSON.stringify(got)}`);
+check(/^Success\s*Downloaded simar-ui-/.test(got.toast ?? ''), 'and says so in a toast', `toast: ${got.toast}`);
+
 // ---- keyboard and focus -------------------------------------------------------------------------------
 section('Keyboard');
 await b.open('index.html');

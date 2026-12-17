@@ -50,7 +50,8 @@
 // $outline adds the style's ring: off for a well that holds a key (the key has its own), on for a
 // well that is the control itself, like a switch track.
 @mixin well-shadow($drop: 2px, $blur: 4px, $alpha: 0.12, $outline: false) {
-  $edge: if($outline, ring(), 0 0 0 0 #0000);
+  $edge: 0 0 0 0 #0000;
+  @if $outline { $edge: ring(); }
   box-shadow:
     $edge,
     inset 0 $drop $blur shade($alpha),

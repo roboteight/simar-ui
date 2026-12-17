@@ -36,6 +36,10 @@ html:has(.custom-build__fab:not([hidden])) {
   scroll-padding-block-end: 8.5rem;
 }
 
+.jsbar:has(.custom-build__fab:not([hidden])) > .well:has(#js-toggle) {
+  inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + var(--fab-size, 2.5rem) + 0.75rem);
+}
+
 body {
   margin: 0;
   background: var(--page);
@@ -311,6 +315,11 @@ html:not([data-js=on]) .needs-js {
 }
 .custom-build__fab {
   inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + var(--fab-size, 2.5rem) + 0.75rem);
+}
+@supports selector(:has(a)) {
+  .custom-build__fab {
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  }
 }
 .custom-build__error {
   color: var(--error);

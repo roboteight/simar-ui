@@ -1,3 +1,4 @@
+@use "sass:map";
 @use "../abstracts" as *;
 
 // The same breakpoints as the layout (sm 36, md 48, lg 62, xl 75, xxl 87.5 rem).
@@ -146,5 +147,5 @@ $bars: (sm: 36rem, md: 48rem, lg: 62rem, xl: 75rem, xxl: 87.5rem);
 }
 
 .appbar[data-menu=""].is-enhanced {
-  @media (max-width: #{map-get($bars, md) - 0.02rem}) { @include folded; }
+  @media (max-width: #{map.get($bars, md) - 0.02rem}) { @include folded; }
 }
