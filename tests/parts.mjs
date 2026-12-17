@@ -211,6 +211,7 @@ const demo = () => page.evaluate(() => {
     count: boxes.length,
     parts: [...new Set(boxes.map((b) => b.dataset.part))].sort(),
     checked: boxes.filter((b) => b.checked).map((b) => b.dataset.part),
+    mixed: boxes.filter((b) => b.indeterminate).map((b) => b.closest('section').getAttribute('aria-labelledby')),
     named: boxes.every((b) => /^Add .+ to custom build$/.test(b.labels[0]?.textContent.trim()) && b.closest('section[aria-labelledby]')),
     beside: boxes.every((b) => b.closest('.custom-build__row')?.querySelector(':scope > .snippet > summary') && b.dataset.tooltip === b.labels[0].textContent.trim()),
     form: [...document.querySelectorAll('#custom-build-form input[name="part"]:checked')].map((b) => b.value),
@@ -218,7 +219,20 @@ const demo = () => page.evaluate(() => {
   };
 });
 let shown = await demo();
-check(JSON.stringify(shown.parts) === JSON.stringify(ids) && shown.count === ids.length && shown.named && shown.beside, `every part has one "Add … to custom build" box, beside its demo's HTML key, with its name as a tooltip (${shown.count} boxes)`, `demo boxes: ${JSON.stringify(shown)}`);
+const components = Object.values(sectionsOf).flat().length; // one box for each section a part serves
+check(JSON.stringify(shown.parts) === JSON.stringify(ids) && shown.count === components && shown.named && shown.beside, `every scripted component has one "Add … to custom build" box, beside its demo's HTML key, with its name as a tooltip (${shown.count} boxes for ${ids.length} parts)`, `demo boxes: ${JSON.stringify(shown)}`);
+// Every component in Content, Forms and Components has a box or, with no script of its own, a note saying so.
+const cover = await page.evaluate(() => {
+  const groups = [...document.querySelectorAll('h2.group')];
+  const groupOf = (s) => groups.filter((h) => h.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING).pop()?.id;
+  return [...document.querySelectorAll('main section[aria-labelledby]')].filter((s) => s.querySelector(':scope > h3[id]') && ['content', 'forms', 'components'].includes(groupOf(s))).map((s) => ({
+    id: s.getAttribute('aria-labelledby'),
+    boxes: s.querySelectorAll('input[data-part]').length,
+    notes: [...s.querySelectorAll('.custom-build__note')].filter((n) => n.closest('.custom-build__row')?.querySelector(':scope > .snippet > summary') && !n.querySelector('a, button, input')).map((n) => n.textContent),
+  }));
+});
+const uncovered = cover.filter((c) => (c.boxes > 0) === (c.notes.length > 0) || c.notes.length > 1);
+check(!uncovered.length, `each of the ${cover.length} components has its box, or one note by its HTML key (${cover.filter((c) => c.notes[0] === 'Works without JS').length} say "Works without JS")`, `no box or note, or both: ${JSON.stringify(uncovered)}`);
 check(!shown.checked.length && !shown.fab, 'they all start off, and the Download key is not shown', `start: ${JSON.stringify(shown)}`);
 // By keyboard, on the knob's demo: Space checks the same part in the form, and the Download key appears.
 await page.focus('input[data-part="knob"]');
@@ -234,13 +248,32 @@ check(shown.checked.join() === 'knob,calendar' || shown.checked.sort().join() ==
 await page.click('section[aria-labelledby="calendars"] input[data-part="calendar"]');
 shown = await demo();
 check(!shown.form.includes('calendar') && !shown.checked.includes('calendar'), 'unchecking it by the demo clears it in the form', `after unchecking: ${JSON.stringify(shown)}`);
-// Select all reaches every demo box; clearing it clears them.
+// A part that serves several components: picking one puts the script in the build, and the others show a dash.
+const dialogBoxes = () => page.evaluate(() => Object.fromEntries(['dialogs', 'confirms', 'bottom-sheets'].map((id) => {
+  const b = document.querySelector(`section[aria-labelledby="${id}"] input[data-part="dialog"]`);
+  return [id, b.checked ? 'checked' : b.indeterminate ? 'mixed' : 'off'];
+})));
+await page.focus('section[aria-labelledby="bottom-sheets"] input[data-part="dialog"]');
+await page.keyboard.press('Space');
+let dlg = await dialogBoxes();
+shown = await demo();
+check(dlg['bottom-sheets'] === 'checked' && dlg.dialogs === 'mixed' && dlg.confirms === 'mixed' && shown.form.includes('dialog'), 'picking Bottom sheet adds the dialog part; Dialog and Confirmation dialog show a dash (already in the build)', `after Bottom sheet: ${JSON.stringify(dlg)} ${shown.form}`);
+await page.click('section[aria-labelledby="dialogs"] input[data-part="dialog"]');
+await page.click('section[aria-labelledby="bottom-sheets"] input[data-part="dialog"]');
+dlg = await dialogBoxes();
+shown = await demo();
+check(dlg.dialogs === 'checked' && dlg['bottom-sheets'] === 'mixed' && shown.form.includes('dialog'), 'unpicking Bottom sheet keeps the part while Dialog needs it, and leaves a dash', `after unpicking: ${JSON.stringify(dlg)} ${shown.form}`);
+await page.click('section[aria-labelledby="dialogs"] input[data-part="dialog"]');
+dlg = await dialogBoxes();
+shown = await demo();
+check(Object.values(dlg).every((v) => v === 'off') && !shown.form.includes('dialog'), 'unpicking the last one takes the part out, and every dialog box clears', `after the last: ${JSON.stringify(dlg)} ${shown.form}`);
+// Select all reaches every demo box (the part's own component checked, the others a dash); clearing it clears them.
 await page.click('#custom-build-form .checklist__all input');
 shown = await demo();
-check(shown.checked.length === shown.count && shown.fabName === `Download build (${ids.length} parts)`, 'Select all checks every demo box too', `after Select all: ${shown.checked.length} of ${shown.count}`);
+check(shown.checked.length === ids.length && shown.mixed.length === components - ids.length && shown.fabName === `Download build (${ids.length} parts)`, 'Select all checks every component\'s box, with a dash on those that share a part', `after Select all: ${shown.checked.length} checked, mixed ${shown.mixed}`);
 await page.click('#custom-build-form .checklist__all input');
 shown = await demo();
-check(!shown.checked.length && !shown.fab, 'clearing Select all clears them and hides the Download key', `after clearing: ${JSON.stringify(shown)}`);
+check(!shown.checked.length && !shown.mixed.length && !shown.fab, 'clearing Select all clears them and hides the Download key', `after clearing: ${JSON.stringify(shown)}`);
 // The floating key downloads from anywhere: from the top of the page, by keyboard, with the result in a toast.
 await page.click('input[data-part="fader"]');
 await page.evaluate(() => {
@@ -282,10 +315,10 @@ await page.goto(url, { waitUntil: 'networkidle0' });
 const off = await page.evaluate(() => ({
   form: !!document.getElementById('custom-build-form').getClientRects().length,
   link: document.querySelector('a[download][href="dist/simar-ui.min.js"]')?.getClientRects().length > 0,
-  demo: document.querySelectorAll('input[data-part]').length,
+  demo: document.querySelectorAll('input[data-part], .custom-build__note').length,
   fab: !!document.getElementById('custom-build-fab').getClientRects().length,
 }));
-check(!off.form && off.link && !off.demo && !off.fab, 'without JavaScript the form, the demo boxes and the Download key are gone and the whole-script link stays', `JavaScript off: ${JSON.stringify(off)}`);
+check(!off.form && off.link && !off.demo && !off.fab, 'without JavaScript the form, the demo boxes and notes, and the Download key are gone and the whole-script link stays', `JavaScript off: ${JSON.stringify(off)}`);
 
 await browser.close();
 server.close();

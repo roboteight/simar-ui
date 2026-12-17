@@ -624,6 +624,22 @@ await page.focus('.toast:last-child .alert__close');
 await wait(800);
 (await page.evaluate(() => [...document.querySelectorAll('.toast')].some((t) => t.textContent.includes('Hold on')))) ? pass('a toast waits while it has focus (WCAG 2.2.1)') : fail('the toast left while focused');
 await page.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove()));
+// A toast with an action key (Undo)
+await page.focus('[data-toast-action]');
+await page.keyboard.press('Enter');
+const act = await page.evaluate(() => { const k = document.querySelector('.toast .alert__action'); const r = k?.getBoundingClientRect(); return k && { tag: k.localName, type: k.type, name: k.textContent.trim(), w: r.width, h: r.height }; });
+act?.tag === 'button' && act.type === 'button' && act.name === 'Undo' && act.w >= 24 && act.h >= 24 ? pass('data-toast-action adds an action key: a native button named by its words, at least 24px (2.5.8)') : fail(`action key: ${JSON.stringify(act)}`);
+await page.evaluate(() => window.SimarUI.toast('Retry later', { action: 'Retry', duration: 300 }));
+await wait(800);
+(await page.evaluate(() => [...document.querySelectorAll('.toast')].some((t) => t.textContent.includes('Retry later')))) ? pass('a toast with an action stays until it is used or dismissed (WCAG 2.2.1)') : fail('the action toast timed out');
+await page.evaluate(() => document.querySelectorAll('.toast').forEach((t) => { if (t.textContent.includes('Retry later')) t.remove(); }));
+await page.focus('.toast .alert__action');
+await page.keyboard.press('Enter');
+const undone = await page.evaluate(() => ({ archived: [...document.querySelectorAll('.toast')].some((t) => t.textContent.includes('Archived')), restored: [...document.querySelectorAll('.toast')].some((t) => t.textContent.includes('Restored')), focus: document.activeElement.matches('[data-toast-action]') }));
+!undone.archived && undone.restored && undone.focus ? pass('Enter on the action key closes the toast, fires toast:action on its button, and focus goes back to that button (2.4.3)') : fail(`after Undo: ${JSON.stringify(undone)}`);
+const called = await page.evaluate(() => { let n = 0; const t = window.SimarUI.toast('Saved a draft for Laurie Strode.', { action: 'Undo', onAction: () => { n += 1; } }); t.querySelector('.alert__action').click(); return { n, gone: !t.isConnected }; });
+called.n === 1 && called.gone ? pass('the action option runs onAction once and closes the toast') : fail(`onAction: ${JSON.stringify(called)}`);
+await page.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove()));
 
 // ---- badge and table -------------------------------------------------------------------------------
 console.log('\nBadge and table');

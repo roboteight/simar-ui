@@ -1,8 +1,8 @@
 {
   "version": "1.3.1",
-  "whole": 88804,
+  "whole": 89209,
   "parts": {
-    "core": 15130,
+    "core": 15395,
     "alert": 384,
     "appbar": 1228,
     "calendar": 7827,
@@ -35,7 +35,7 @@
     "tabs": 1250,
     "tags": 17553,
     "timepicker": 3608,
-    "toast": 381,
+    "toast": 523,
     "wizard": 2312
   }
 }

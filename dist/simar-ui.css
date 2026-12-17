@@ -5045,6 +5045,33 @@ input[type=file].input:disabled::file-selector-button {
     color: ButtonText;
   }
 }
+.alert__action {
+  flex: none;
+  align-self: center;
+  min-height: 2rem;
+  margin: -0.25rem 0;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--alert-color) 45%, transparent);
+  border-radius: var(--key-radius, var(--radius));
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.alert__action:hover {
+  background: var(--hairline);
+}
+.alert__action:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .alert__action {
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+}
 @media (forced-colors: active) {
   .alert {
     border-color: CanvasText;

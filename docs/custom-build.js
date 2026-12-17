@@ -6,9 +6,10 @@
 // The checkboxes and Select all are the library's own check list (data-checklist). Without JavaScript
 // the form is hidden and the link to the whole script is still there.
 //
-// Each component's demo section also gets an "Add to custom build" checkbox for its part (or parts). It is
-// the same choice as the box in the form: changing either changes the other. They are added here, so
-// without JavaScript (when there is no form to build with) they are not there at all.
+// Each scripted component's demo also gets an "Add to custom build" checkbox, kept in step with the form. A dash
+// in it means the component's script is already in the build through another pick (Bottom sheet, once Dialog is
+// picked). Components with no script say "Works without JS" there instead. They are added here, so without
+// JavaScript (when there is no form to build with) they are not there at all.
 //
 // Once a part is picked, a floating Download key (in the corner, with Turn JS off above it) submits the same form from anywhere
 // on the page. Its result is shown as a toast, since the form's own status line may be far off screen.
@@ -52,7 +53,10 @@
   const inForm = (id) => form.querySelector(`input[name="part"][value="${id}"]`);
   const pickers = [];
 
-  // One box for each part, beside the HTML key of the first demo that uses it. The key and its boxes share a row.
+  // One box for each component, beside the HTML key of the first demo in its section that uses its part. A part
+  // can serve more than one component (the dialog part runs Dialog, Confirmation dialog and Bottom sheet): the
+  // first section in SECTIONS takes the part's own name, the others their heading. A box is checked when the reader
+  // picked that component, and mixed (a dash) when its script is already in the build through another pick.
   const rowFor = (snippet) => {
     if (snippet.parentElement.classList.contains('custom-build__row')) return snippet.parentElement;
     const row = document.createElement('div');
@@ -61,43 +65,85 @@
     row.append(snippet);
     return row;
   };
+  const components = []; // { part, home, box }
+  const picked = new Set(); // the components the reader picked
+  const render = () => {
+    for (const c of components) {
+      const on = inForm(c.part).checked;
+      c.box.checked = on && picked.has(c);
+      c.box.indeterminate = on && !picked.has(c);
+    }
+  };
+  const boxed = new Set();
   for (const [id, headings] of Object.entries(SECTIONS)) {
     const source = inForm(id);
     if (!source) continue;
-    const name = source.closest('label').textContent.trim();
-    const snippets = headings.flatMap((headingId) => {
-      const section = document.getElementById(headingId)?.closest('section');
-      return section ? [...section.querySelectorAll('.snippet')].map((snippet) => [section, snippet]) : [];
+    headings.forEach((headingId, i) => {
+      const heading = document.getElementById(headingId);
+      const section = heading?.closest('section');
+      if (!section) return;
+      const name = i === 0 ? source.closest('label').textContent.trim() : heading.textContent.trim();
+      for (const snippet of section.querySelectorAll('.snippet')) {
+        if (snippet.closest('dialog, .side-menu')) continue;
+        // The demo a key shows: the panel just before it, or the whole section when it has no panels.
+        const before = (snippet.parentElement.classList.contains('custom-build__row') ? snippet.parentElement : snippet).previousElementSibling;
+        const demo = before?.classList.contains('panel') ? before : section;
+        const uses = USES[id];
+        if (uses && !demo.matches(uses) && !demo.querySelector(uses)) continue;
+        const label = document.createElement('label');
+        label.className = 'check custom-build__pick';
+        label.innerHTML = BOX;
+        label.querySelector('.visually-hidden').textContent = `Add ${name} to custom build`;
+        const box = label.querySelector('input');
+        box.dataset.part = id;
+        box.dataset.tooltip = `Add ${name} to custom build`;
+        const component = { part: id, home: i === 0, box };
+        components.push(component);
+        // The form's box is the one that counts: set it and let it tell everyone (Select all, the size, the
+        // other boxes). Unpicking a component takes its part out only if no other picked component needs it.
+        box.addEventListener('change', () => {
+          if (box.checked) picked.add(component);
+          else picked.delete(component);
+          const needed = [...picked].some((c) => c.part === id);
+          if (source.checked !== needed) {
+            source.checked = needed;
+            source.dispatchEvent(new Event('change', { bubbles: true }));
+          } else render();
+        });
+        rowFor(snippet).append(label);
+        pickers.push(box);
+        boxed.add(section);
+        break;
+      }
     });
-    for (const [section, snippet] of snippets) {
-      if (snippet.closest('dialog, .side-menu')) continue;
-      // The demo a key shows: the panel just before it, or the whole section when it has no panels.
-      const before = (snippet.parentElement.classList.contains('custom-build__row') ? snippet.parentElement : snippet).previousElementSibling;
-      const demo = before?.classList.contains('panel') ? before : section;
-      const uses = USES[id];
-      if (uses && !demo.matches(uses) && !demo.querySelector(uses)) continue;
-      const label = document.createElement('label');
-      label.className = 'check custom-build__pick';
-      label.innerHTML = BOX;
-      label.querySelector('.visually-hidden').textContent = `Add ${name} to custom build`;
-      const box = label.querySelector('input');
-      box.dataset.part = id;
-      box.dataset.tooltip = `Add ${name} to custom build`;
-      box.checked = source.checked;
-      // The form's box is the one that counts: set it and let it tell everyone (Select all, the size, the
-      // other demo boxes for the same part).
-      box.addEventListener('change', () => {
-        source.checked = box.checked;
-        source.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-      rowFor(snippet).append(label);
-      pickers.push(box);
-      break;
-    }
+  }
+  // Sections with no script of their own say so, by the same HTML key.
+  const groups = [...document.querySelectorAll('h2.group')];
+  const groupOf = (section) => groups.filter((h) => h.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).pop()?.id;
+  const NOTES = { tooltips: 'In every build', charts: 'Uses the charts add-on', maps: 'Uses the maps add-on' };
+  for (const section of document.querySelectorAll('main section[aria-labelledby]')) {
+    if (!section.querySelector(':scope > h3[id]')) continue; // a component's section, not a tab panel inside one
+    if (boxed.has(section) || !['content', 'forms', 'components'].includes(groupOf(section))) continue;
+    const snippet = [...section.querySelectorAll('.snippet')].find((s) => !s.closest('dialog, .side-menu'));
+    if (!snippet) continue;
+    const note = document.createElement('p');
+    note.className = 'custom-build__note';
+    note.textContent = NOTES[section.getAttribute('aria-labelledby')] ?? 'Works without JS';
+    rowFor(snippet).append(note);
   }
   // Give the new boxes their tooltips (init on each box alone, so no other part runs again).
   for (const box of pickers) window.SimarUI?.init(box.closest('label'));
-  const syncPickers = () => { for (const box of pickers) box.checked = inForm(box.dataset.part).checked; };
+  // The form changed (a part's box, Select all, or a demo box through it): a part switched on there picks its own
+  // component, and a part switched off unpicks every component that uses it.
+  const syncPickers = () => {
+    for (const source of form.querySelectorAll('input[name="part"]')) {
+      const users = components.filter((c) => c.part === source.value);
+      if (source.checked && !users.some((c) => picked.has(c))) { const home = users.find((c) => c.home); if (home) picked.add(home); }
+      if (!source.checked) for (const c of users) picked.delete(c);
+    }
+    render();
+  };
+  syncPickers();
 
   const chosen = () => [...form.querySelectorAll('input[name="part"]:checked')].map((box) => box.value);
   const kB = (bytes) => `${(bytes / 1000).toFixed(1)} kB`;

@@ -112,7 +112,8 @@
     }
     return region;
   };
-  var toast = (message, { variant = "info", title = "", duration = 6e3 } = {}) => {
+  var toast = (message, { variant = "info", title = "", duration = 6e3, action = "", onAction } = {}) => {
+    const before = document.activeElement;
     const kind = ALERT_ICONS[variant] ? variant : "info";
     const node = el("div", `alert alert--${kind} toast`, toastRegion());
     if (kind === "danger") node.setAttribute("role", "alert");
@@ -121,14 +122,27 @@
     const label = { info: "Information", success: "Success", warning: "Warning", danger: "Error" }[kind];
     el("p", "alert__title", body).textContent = title || label;
     if (message) el("p", "alert__text", body).textContent = message;
+    let key;
+    if (action) {
+      key = el("button", "alert__action", node);
+      key.type = "button";
+      key.textContent = action;
+      duration = 0;
+    }
     const button = closeButton();
     node.append(button);
     let timer;
     let waiting = false;
     const remove = () => {
       clearTimeout(timer);
+      const hadFocus = node.contains(document.activeElement);
       node.remove();
+      if (hadFocus && before?.isConnected && before !== document.body) before.focus();
     };
+    key?.addEventListener("click", () => {
+      remove();
+      onAction?.();
+    });
     const start = () => {
       clearTimeout(timer);
       if (duration > 0) timer = setTimeout(() => {
@@ -2515,7 +2529,10 @@
       trigger.addEventListener("click", () => toast(trigger.dataset.toast, {
         variant: trigger.dataset.toastVariant,
         title: trigger.dataset.toastTitle,
-        duration: trigger.dataset.duration === void 0 ? void 0 : +trigger.dataset.duration
+        duration: trigger.dataset.duration === void 0 ? void 0 : +trigger.dataset.duration,
+        action: trigger.dataset.toastAction,
+        // data-toast-action: the action key fires toast:action on the button that showed the toast.
+        onAction: () => trigger.dispatchEvent(new CustomEvent("toast:action", { bubbles: true, detail: { action: trigger.dataset.toastAction } }))
       }));
     }
   };

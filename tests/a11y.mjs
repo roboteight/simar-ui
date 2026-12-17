@@ -264,7 +264,7 @@ const suite = async (theme) => {
   await page.$eval('#ac-country', (i) => { i.value = ''; i.blur(); });
 
   // toasts showing
-  await page.evaluate(() => { window.SimarUI.toast('Your changes are in.', { variant: 'success', duration: 0 }); window.SimarUI.toast('Check the card number.', { variant: 'danger', title: 'Payment failed', duration: 0 }); window.SimarUI.toast('Storage almost full.', { variant: 'warning', duration: 0 }); });
+  await page.evaluate(() => { window.SimarUI.toast('Your changes are in.', { variant: 'success', duration: 0 }); window.SimarUI.toast('Check the card number.', { variant: 'danger', title: 'Payment failed', duration: 0 }); window.SimarUI.toast('Storage almost full.', { variant: 'warning', duration: 0 }); window.SimarUI.toast('Archived the message from Joey Ramone.', { title: 'Archived', action: 'Undo' }); });
   await wait(300);
   add(await run(`${t}, toasts showing`));
   total += await gradientContrast(`${t}, toasts showing`);

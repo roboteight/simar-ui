@@ -52,7 +52,7 @@ import 'simar-ui'; // starts itself
 
 **Or copy the files:** `dist/simar-ui.min.css` and `dist/simar-ui.min.js`.
 
-**Or build a smaller script:** the whole script is about 80 kB minified. The demo page's **Custom build** section (under Getting started) has a checkbox for each component, all off to start, with **Select all** to pick every one. Every component also has one box beside its demo's **HTML** key (its tooltip says **Add … to custom build**), which is the same choice as its box in the list, so you can pick parts as you read. Once one is picked, a floating **Download build** key in the bottom corner (with **Turn JS off** moving up above it) downloads from anywhere on the page. **Download custom build** gives you one file, `simar-ui-<version>-custom.min.js`, holding the core and only the parts you picked. The core is in every build: the shared helpers, icons, tooltips, toasts (`SimarUI.toast`), haptics and the accessibility check, about 15 kB. Use the file in place of `simar-ui.min.js`. Pick a part for every component your markup uses, and **Declarative tags** too if you write `<simar-*>` tags. The custom build is the script only; the stylesheet stays one file. The pieces are in `dist/parts/` (`core.min.js`, one `<part>.min.js` per component, and `manifest.json` with their sizes). If you join them yourself, put the core first; the parts can follow in any order, and one loaded in a later script runs as soon as it arrives.
+**Or build a smaller script:** the whole script is about 80 kB minified. The demo page's **Custom build** section (under Getting started) has a checkbox for each component, all off to start, with **Select all** to pick every one. Every component with a script also has one box beside its demo's **HTML** key (its tooltip says **Add … to custom build**), kept in step with the list, so you can pick parts as you read. A dash in a box means that component's script is already in the build through another pick: Dialog, Confirmation dialog and Bottom sheet share the dialog part, so picking one gives the others a dash. Unpicking a component takes its part out only when no other picked component needs it. Components with no script say **Works without JS** by their HTML key instead (Tooltips are in every build, and Charts and Map use their own add-on script). Once one is picked, a floating **Download build** key in the bottom corner (with **Turn JS off** moving up above it) downloads from anywhere on the page. **Download custom build** gives you one file, `simar-ui-<version>-custom.min.js`, holding the core and only the parts you picked. The core is in every build: the shared helpers, icons, tooltips, toasts (`SimarUI.toast`), haptics and the accessibility check, about 15 kB. Use the file in place of `simar-ui.min.js`. Pick a part for every component your markup uses, and **Declarative tags** too if you write `<simar-*>` tags. The custom build is the script only; the stylesheet stays one file. The pieces are in `dist/parts/` (`core.min.js`, one `<part>.min.js` per component, and `manifest.json` with their sizes). If you join them yourself, put the core first; the parts can follow in any order, and one loaded in a later script runs as soon as it arrives.
 
 The script injects its own icons. To have icons also show with JavaScript off, paste `dist/simar-ui-icons.svg` into the page once, just inside `<body>`.
 
@@ -641,7 +641,7 @@ The icons come from [Lucide](https://lucide.dev), a free set of clean outline ic
 
 #### Alerts and toasts
 
-An alert is a banner in the page with an icon, a title and some words, so the kind of message never depends on color alone: `info`, `success`, `warning` and `danger`. Add `data-dismissible` for a close button. A toast is the same banner shown for a few seconds in a live region, so it is announced without moving focus. It waits while the pointer or focus is on it, can always be dismissed (Esc too), and an error interrupts while the others wait their turn.
+An alert is a banner in the page with an icon, a title and some words, so the kind of message never depends on color alone: `info`, `success`, `warning` and `danger`. Add `data-dismissible` for a close button. A toast is the same banner shown for a few seconds in a live region, so it is announced without moving focus. It waits while the pointer or focus is on it, can always be dismissed (Esc too), and an error interrupts while the others wait their turn. A toast can carry one action key, such as Undo: `data-toast-action="Undo"` on the button (the key fires a `toast:action` event on that button), or `action` and `onAction` in script. A toast with an action stays until it is used or dismissed, so there is time to reach it, and when a toast closes with focus inside it, focus goes back to where it was.
 
 <img src="docs/screenshots/alerts.png" alt="Four alerts: information, success, warning and error" width="640">
 
@@ -649,7 +649,11 @@ An alert is a banner in the page with an icon, a title and some words, so the ki
 <simar-alert variant="success" title="Saved" dismissible>Your changes are in.</simar-alert>
 
 <button type="button" class="key" data-toast="Your changes are in." data-toast-variant="success">Save</button>
-<script>SimarUI.toast("Your changes are in.", { variant: "success", duration: 6000 });</script>
+<button type="button" class="key" data-toast="Archived the message from Joey Ramone." data-toast-action="Undo">Archive</button>
+<script>
+  SimarUI.toast("Your changes are in.", { variant: "success", duration: 6000 });
+  SimarUI.toast("Archived the message from Joey Ramone.", { title: "Archived", action: "Undo", onAction: () => restore() });
+</script>
 ```
 
 #### App bars
@@ -1053,6 +1057,7 @@ Every color and size is a CSS custom property, so you can restyle without touchi
 | `data-autocomplete`, `list="id"` | text input | A themed suggestion list over a `<datalist>`; `data-autocomplete="first"` makes Enter take the top result |
 | `data-dismissible` | alert | Adds a close button |
 | `data-toast`, `data-toast-variant`, `data-duration` | button | Shows a toast when pressed; `SimarUI.toast(text, options)` does the same from script |
+| `data-toast-action` | button | Adds an action key (such as Undo) to the toast; pressing it closes the toast and fires `toast:action` on the button. The toast stays until used or dismissed |
 | `popovertarget`, `.menu__list` | dropdown menu | A native popover; the script adds the menu roles and keys |
 | `select[data-picker]`, `option[data-icon]` | select | A themed list that can show an icon (`data-icon`) or moving artwork (`data-art`, see the spinner picker) beside each choice |
 
@@ -1089,7 +1094,7 @@ Every control is a native element, so the keyboard, focus and screen-reader beha
   - an app test that serves the page, checks the manifest and icons and the service worker, and loads the page with the network off.
   - a rules test (`tests/rules.mjs`) that keeps the library agnostic: no runtime dependencies, no imports from outside `src/`, no framework code, no network requests, no storage, one global, plain built scripts and a stylesheet that loads nothing else. It also checks that every component has the same options: a contents link, a README entry and, if it has a script, its Custom build options;
   - a flows test (`tests/flows.mjs`) that runs axe over the suggested flows and drives the sign-in and checkout journeys;
-  - a custom build test (`tests/parts.mjs`). It checks that every component is built and offered. It runs the core with each part on its own, and checks that the core with every part enhances the demo exactly as the whole script does. It drives the Custom build form by keyboard (all off to start; Select all on, off and mixed; the size line; the downloaded file's contents, which must also run). It checks that the boxes by each demo stay in step with the form (the dialog's three included), and that the floating Download key appears, downloads by keyboard and reports in a toast. It also checks the error message, 320px and the no-JavaScript fallback. The keyboard pass runs with that key showing.
+  - a custom build test (`tests/parts.mjs`). It checks that every component is built and offered. It runs the core with each part on its own, and checks that the core with every part enhances the demo exactly as the whole script does. It drives the Custom build form by keyboard (all off to start; Select all on, off and mixed; the size line; the downloaded file's contents, which must also run). It checks that every component has its box or a "Works without JS" note, that the boxes by each demo stay in step with the form, and that components sharing a part (the dialog's three) show a dash while another pick has put the part in the build, and that the floating Download key appears, downloads by keyboard and reports in a toast. It also checks the error message, 320px and the no-JavaScript fallback. The keyboard pass runs with that key showing.
 
   `npm run test:firefox` and `npm run test:webkit` run the cross-browser smoke test (`tests/browsers.mjs`); they are not part of `npm test` because they need Firefox installed and Playwright's WebKit (`PLAYWRIGHT_DIR`).
 

@@ -56,6 +56,26 @@
     @include forced-colors { color: ButtonText; }
   }
 
+  // A toast's action key (Undo, Reload): words, so it reads as a key, with a 2rem target.
+  &__action {
+    flex: none;
+    align-self: center;
+    min-height: 2rem;
+    margin: -0.25rem 0;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--alert-color) 45%, transparent);
+    border-radius: var(--key-radius, var(--radius));
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover { background: var(--hairline); }
+    &:focus-visible { @include focus-ring(2px); }
+    @include forced-colors { border-color: ButtonText; color: ButtonText; }
+  }
+
   @include forced-colors { border-color: CanvasText; }
 }
 

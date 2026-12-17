@@ -280,6 +280,8 @@ html:not([data-js="on"]) .needs-js { display: none; }
     }
   }
   &__pick { align-self: center; }
+  // Beside a scriptless component's HTML key: "Works without JS" (or where its script comes from).
+  &__note { align-self: center; margin: 0; color: var(--ink-soft); font-size: 0.85rem; }
   &__error:empty, &__done:empty { display: none; }
 
   // The floating Download key. It matters more than Turn JS off, so while it shows it takes the corner and

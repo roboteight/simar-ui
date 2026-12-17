@@ -272,7 +272,7 @@
     </section>
     <section aria-labelledby="custom-build" data-no-html>
       <h3 id="custom-build">Custom build</h3>
-      <p class="note">The whole script is about 80 kB minified. A site that uses only a few components can download a smaller file instead: the core, which every build has (shared helpers, icons, tooltips, toasts, haptics and the accessibility check, about 15 kB), plus only the parts you pick. Pick a part for every component your markup uses, and <strong>Declarative tags</strong> too if you write <code>&lt;simar-*&gt;</code> tags. Everything starts off; <strong>Select all</strong> picks every part. Each component also has one box beside its demo's <strong>HTML</strong> key, which is the same choice as its box here. This is the script only: the stylesheet stays one file.</p>
+      <p class="note">The whole script is about 80 kB minified. A site that uses only a few components can download a smaller file instead: the core, which every build has (shared helpers, icons, tooltips, toasts, haptics and the accessibility check, about 15 kB), plus only the parts you pick. Pick a part for every component your markup uses, and <strong>Declarative tags</strong> too if you write <code>&lt;simar-*&gt;</code> tags. Everything starts off; <strong>Select all</strong> picks every part. Each component with a script also has one box beside its demo's <strong>HTML</strong> key, kept in step with its box here. A dash in it means its script is already in your build through another pick (Bottom sheet and Confirmation dialog share the dialog part, so picking one gives a dash to the others); check it to pick that component too. Components with no script say <strong>Works without JS</strong> there instead. This is the script only: the stylesheet stays one file.</p>
       <p class="note">Or <a href="dist/simar-ui.min.js" download>download the whole script (simar-ui.min.js)</a>.</p>
       <form class="custom-build needs-js" id="custom-build-form">
         <fieldset class="panel checklist" data-checklist data-all="Select all" data-done="parts chosen" data-no-html>
@@ -2393,7 +2393,7 @@
     </section>
     <section aria-labelledby="alerts">
       <h3 id="alerts">Alerts and toasts</h3>
-      <p class="note">An alert is a banner in the page with an icon, a title and some words, so the kind of message never depends on color alone. Add <code>data-dismissible</code> for a close button. A toast is the same banner shown for a few seconds in a live region, so it is announced without moving focus. It waits while the pointer or focus is on it, can always be dismissed (Esc too), and an error interrupts while the others wait their turn. Call <code>SimarUI.toast("Saved", { variant: "success" })</code>, or put <code>data-toast</code> on a button.</p>
+      <p class="note">An alert is a banner in the page with an icon, a title and some words, so the kind of message never depends on color alone. Add <code>data-dismissible</code> for a close button. A toast is the same banner shown for a few seconds in a live region, so it is announced without moving focus. It waits while the pointer or focus is on it, can always be dismissed (Esc too), and an error interrupts while the others wait their turn. Call <code>SimarUI.toast("Saved", { variant: "success" })</code>, or put <code>data-toast</code> on a button. A toast can carry one action key, such as Undo (<code>data-toast-action</code>, or the <code>action</code> and <code>onAction</code> options); a toast with an action stays until it is used or dismissed, so there is time to reach it, and when it closes, focus goes back to where it was.</p>
 
       <fieldset class="panel">
         <legend>Alerts</legend>
@@ -2423,12 +2423,17 @@
           <span class="well"><button type="button" class="key" data-toast="You have used 90% of your storage." data-toast-variant="warning">Warning</button></span>
           <span class="well"><button type="button" class="key" data-toast="Check the card number and try again." data-toast-variant="danger" data-toast-title="Payment failed">Error</button></span>
           <span class="well"><button type="button" class="key" data-toast="This one stays until you close it." data-duration="0">Stays</button></span>
+          <span class="well"><button type="button" class="key" data-toast="Archived the message from Joey Ramone." data-toast-title="Archived" data-toast-action="Undo">With Undo</button></span>
         </div>
         <script type="text/plain" data-example="HTML">
           <button type="button" class="key" data-toast="Your changes are in." data-toast-variant="success">Save</button>
+          <button type="button" class="key" data-toast="Archived the message from Joey Ramone." data-toast-title="Archived" data-toast-action="Undo">Archive</button>
         </script>
         <script type="text/plain" data-example="JavaScript">
           SimarUI.toast("Your changes are in.", { variant: "success", duration: 6000 });
+          SimarUI.toast("Archived the message from Joey Ramone.", { title: "Archived", action: "Undo", onAction: () => restore() });
+          // with data-toast-action, listen for the key instead:
+          archiveButton.addEventListener("toast:action", () => restore());
         </script>
       </fieldset>
     </section>
@@ -3472,7 +3477,8 @@
       </header>
       <ul class="whats-new__list">
         <li><strong>Calendar.</strong> Month grids in the page for picking a day, one or several months at a time. Events show as a count on each day; picking a booked day opens a dialog listing them, with an optional checkbox and Delete key for each. <a href="#calendars" data-whats-new-link>See the calendar</a></li>
-        <li><strong>Custom build.</strong> Each component has one box beside its demo’s HTML key, the same choice as its box in the Custom build list, and the Download build key now takes the bottom corner.</li>
+        <li><strong>Custom build.</strong> Each component with a script has one box beside its demo’s HTML key, kept in step with the Custom build list; a dash means its script is already in the build through another pick. Components with no script say Works without JS. The Download build key now takes the bottom corner.</li>
+        <li><strong>Toast actions.</strong> A toast can carry one action key, such as Undo, with <code>data-toast-action</code> or the <code>action</code> option. It stays until it is used or dismissed. <a href="#alerts" data-whats-new-link>See the toasts</a></li>
         <li><strong>Link color.</strong> Set <code>--link</code> to any color and links take it, kept readable in light and dark. The Theme builder has a Link color choice.</li>
         <li><strong>Date range.</strong> The chosen start and end days use the accent color, so their numbers read clearly in every palette.</li>
       </ul>

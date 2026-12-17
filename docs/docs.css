@@ -322,6 +322,12 @@ html:not([data-js=on]) .needs-js {
 .custom-build__pick {
   align-self: center;
 }
+.custom-build__note {
+  align-self: center;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
 .custom-build__error:empty, .custom-build__done:empty {
   display: none;
 }

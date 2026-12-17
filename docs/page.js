@@ -169,6 +169,11 @@ for (const form of document.querySelectorAll('form[data-demo-form]')) {
   });
 }
 
+// Toast demo: the Undo key on the archive toast says the message is back.
+document.addEventListener('toast:action', (e) => {
+  if (e.target.dataset.toastTitle === 'Archived') window.SimarUI?.toast('The message from Joey Ramone is back in your inbox.', { title: 'Restored', variant: 'success' });
+});
+
 // Studio bookings demo: a booking is a new item in the calendar's events list, which the calendar
 // shows at once. A day already booked can take more. Without JavaScript the form submits as usual.
 for (const form of document.querySelectorAll('form[data-booking]')) {
@@ -204,7 +209,7 @@ for (const form of document.querySelectorAll('form[data-booking]')) {
       try { localStorage.setItem('simar-ui:seen-version', news.dataset.version); } catch {}
     });
     // The link closes the dialog first, so the page can scroll to it.
-    news.querySelector('[data-whats-new-link]')?.addEventListener('click', () => news.close());
+    for (const link of news.querySelectorAll('[data-whats-new-link]')) link.addEventListener('click', () => news.close());
     news.showModal();
   }
 }

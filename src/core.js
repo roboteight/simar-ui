@@ -66,6 +66,9 @@ const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${nam
 // shown in a live region: SimarUI.toast("Saved", { variant: "success" }), or put data-toast="Saved" on
 // a button. It disappears after a few seconds (data-duration / the duration option, in ms; 0 keeps it),
 // waits while the pointer or focus is on it, and can always be dismissed. Esc dismisses the toast with focus.
+// An action key (the action option, or data-toast-action="Undo" on the button) runs onAction and closes the
+// toast; a toast with an action stays until it is used or dismissed, so there is time to reach it (WCAG 2.2.1).
+// When a toast closes with focus inside it, focus goes back to where it was when the toast appeared.
 const ALERT_ICONS = { info: 'info', success: 'circle-check', warning: 'triangle-alert', danger: 'circle-alert' };
 
 const closeButton = (label = 'Dismiss') => {
@@ -88,7 +91,8 @@ const toastRegion = () => {
   return region;
 };
 
-const toast = (message, { variant = 'info', title = '', duration = 6000 } = {}) => {
+const toast = (message, { variant = 'info', title = '', duration = 6000, action = '', onAction } = {}) => {
+  const before = document.activeElement;
   const kind = ALERT_ICONS[variant] ? variant : 'info';
   const node = el('div', `alert alert--${kind} toast`, toastRegion());
   if (kind === 'danger') node.setAttribute('role', 'alert'); // errors interrupt; the rest wait their turn
@@ -97,12 +101,25 @@ const toast = (message, { variant = 'info', title = '', duration = 6000 } = {}) 
   const label = { info: 'Information', success: 'Success', warning: 'Warning', danger: 'Error' }[kind];
   el('p', 'alert__title', body).textContent = title || label;
   if (message) el('p', 'alert__text', body).textContent = message;
+  let key;
+  if (action) {
+    key = el('button', 'alert__action', node);
+    key.type = 'button';
+    key.textContent = action;
+    duration = 0;
+  }
   const button = closeButton();
   node.append(button);
 
   let timer;
   let waiting = false;
-  const remove = () => { clearTimeout(timer); node.remove(); };
+  const remove = () => {
+    clearTimeout(timer);
+    const hadFocus = node.contains(document.activeElement);
+    node.remove();
+    if (hadFocus && before?.isConnected && before !== document.body) before.focus();
+  };
+  key?.addEventListener('click', () => { remove(); onAction?.(); });
   const start = () => {
     clearTimeout(timer);
     if (duration > 0) timer = setTimeout(() => { if (!waiting) remove(); else start(); }, duration);
