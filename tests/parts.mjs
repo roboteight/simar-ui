@@ -51,7 +51,11 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}/`;
 
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: ['--no-sandbox'] });
+// The docs page also loads Chartist and Leaflet styles from a CDN and map tiles from OpenStreetMap. This test counts
+// what each part enhances and needs none of them, so every host but the local server fails at once: a slow remote
+// server can't stall a page load past its timeout.
+const REMOTE_OFF = '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1';
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: ['--no-sandbox', REMOTE_OFF] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 900 });
 let errors = [];
