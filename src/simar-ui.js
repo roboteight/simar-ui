@@ -15,6 +15,7 @@ import './components/range-knob.js';
 import './components/knob.js';
 import './components/dialog.js';
 import './components/daterange.js';
+import './components/calendar.js';
 import './components/timepicker.js';
 import './components/code.js';
 import './components/check.js';

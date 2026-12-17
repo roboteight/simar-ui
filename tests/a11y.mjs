@@ -138,6 +138,18 @@ const suite = async (theme) => {
     total += await gradientContrast(`${t}, highlight ${preset}`);
   }
   await page.evaluate(() => { delete document.documentElement.dataset.lit; });
+  // Links take --link (the Theme builder's Link color): every preset as a link color must stay readable.
+  for (const preset of ['blue', 'amber', 'red', 'violet', 'deep-orange', 'orange', 'yellow', 'lime', 'light-green', 'teal', 'cyan', 'light-blue', 'indigo', 'deep-purple', 'purple', 'pink', 'brown', 'blue-grey']) {
+    await page.evaluate((name) => {
+      const probe = document.createElement('span');
+      probe.dataset.lit = name;
+      document.body.append(probe);
+      document.documentElement.style.setProperty('--link', getComputedStyle(probe).getPropertyValue('--lit'));
+      probe.remove();
+    }, preset);
+    total += await gradientContrast(`${t}, links ${preset}`);
+  }
+  await page.evaluate(() => document.documentElement.style.removeProperty('--link'));
   // Every whole-page theme has to pass too, with its own surfaces and highlight.
   for (const palette of ['indigo', 'teal', 'rose', 'amber', 'forest', 'ocean']) {
     await page.evaluate((name) => { document.documentElement.dataset.palette = name; }, palette);

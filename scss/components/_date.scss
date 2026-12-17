@@ -57,6 +57,110 @@
   }
 }
 
+// Calendar: one native date field and, with the script, a month grid in the page to pick one day from.
+.calendar {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  max-width: 100%;
+
+  // The same LCD field as the date range.
+  &__field { @extend .daterange__field; }
+
+  &.is-enhanced input::-webkit-calendar-picker-indicator { display: none; }
+
+  // The grid narrows on small screens, keeping each day 24px or larger.
+  &__cal {
+    max-width: 100%;
+
+    .cal__grid { grid-template-columns: repeat(7, minmax(1.5rem, 2.4rem)); }
+
+    .day {
+      width: 100%;
+      min-width: 1.5rem;
+    }
+  }
+
+  // The events: a plain list without the script (the script hides it and shows them by day).
+  &__events,
+  &__list {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__event,
+  &__events > li,
+  &__note-text {
+    time {
+      display: block;
+      color: var(--ink-soft);
+      @include label-caps(0.72rem, 700, 0.06em);
+    }
+  }
+
+  // In the dialog: [checkbox] the event's words [Delete], in one row.
+  &__list > .calendar__event {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__event-body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  &__event-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__list > li + li {
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  // Under the grid: the chosen day's event, or a key that lists several.
+  &__note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    max-width: 22rem;
+    margin-top: 0.75rem;
+
+    &:empty { display: none; }
+  }
+
+  &__note-text { margin: 0; }
+
+  &__sheet {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  &__dialog .sheet__head h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  // Previous and Next stay focusable at the ends of min and max, and look switched off.
+  .key[aria-disabled="true"] {
+    --k-top: var(--disabled-top);
+    --k-bottom: var(--disabled-bottom);
+    color: var(--ink-disabled);
+    text-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
 .cal {
   &__months {
     display: flex;
@@ -145,14 +249,15 @@
     background: color-mix(in srgb, var(--lit) 12%, transparent);
   }
 
-  // The ends of a range are flat blocks of the highlight colour, not keys.
+  // The ends of a range (and a calendar's chosen day) are flat blocks of the accent, the highlight kept light
+  // enough for dark text: the plain highlight fill is too dark for text in some palettes (2.3:1 with blue).
   &.is-start,
   &.is-end,
   &.is-start:active:not(:disabled),
   &.is-end:active:not(:disabled) {
     transform: none;
-    background: var(--lit-fill);
-    color: var(--on-lit);
+    background: grad(var(--accent-top), var(--accent));
+    color: var(--on-accent);
     font-weight: 800;
     box-shadow: none;
   }
@@ -160,6 +265,29 @@
   // and sit flush against the band between them.
   &.is-range-start { border-radius: var(--day-radius, var(--radius)) 0 0 var(--day-radius, var(--radius)); }
   &.is-range-end { border-radius: 0 var(--day-radius, var(--radius)) var(--day-radius, var(--radius)) 0; }
+
+  // A day with events shows how many: a small outlined badge at its top corner (a number, not a color).
+  &[data-events]::before {
+    content: attr(data-events);
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 0.95rem;
+    height: 0.95rem;
+    padding: 0 0.2rem;
+    box-sizing: border-box;
+    // A light grey edge, mixed from the theme's ink and surface so it suits light and dark.
+    border: 1.5px solid color-mix(in srgb, var(--ink) 35%, var(--surface-bottom));
+    border-radius: 999px;
+    background: var(--surface-bottom);
+    color: var(--ink);
+    font-size: 0.6rem;
+    font-weight: 800;
+    line-height: calc(0.95rem - 3px);
+    text-align: center;
+
+    @include forced-colors { border-color: CanvasText; background: Canvas; color: CanvasText; }
+  }
 
   &.is-today::after {
     content: "";

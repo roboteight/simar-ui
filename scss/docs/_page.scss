@@ -263,13 +263,23 @@ html:not([data-js="on"]) .needs-js { display: none; }
     .check-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
   }
   &__size { margin: 0 0 0.75rem; }
-  // The "Add to custom build" boxes under a demo section's heading.
-  &__picks {
+  // A demo's HTML key with its "Add to custom build" boxes beside it (named, with the same words as a tooltip).
+  &__row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem 1.5rem;
-    margin: 0.25rem 0 0.75rem;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 1rem 0 1.5rem;
+
+    > .snippet {
+      flex: 0 1 auto;
+      min-width: 0;
+      margin: 0;
+
+      &[open] { flex: 1 1 0; }
+    }
   }
+  &__pick { align-self: center; }
   &__error:empty, &__done:empty { display: none; }
 
   // The floating Download key. It matters more than Turn JS off, so while it shows it takes the corner and
@@ -352,4 +362,40 @@ html:not([data-js="on"]) .needs-js { display: none; }
   &:focus-visible { @include focus-ring(3px); }
   &__body { padding: 1rem; }
   &__body p { margin: 0 0 1rem; }
+}
+
+// Studio bookings demo (Calendar section): the calendar, then the time and band fields and the Book key.
+.booking {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+
+  &__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+}
+
+// What's new dialog: the release's changes as a short list.
+.whats-new {
+  .sheet__head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  &__list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  // Focus starts on the heading (so the title is read first and one Esc closes it); it needs no ring.
+  h2:focus { outline: none; }
+
+  a {
+    @include link;
+    text-decoration-line: underline;
+  }
 }

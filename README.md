@@ -52,7 +52,7 @@ import 'simar-ui'; // starts itself
 
 **Or copy the files:** `dist/simar-ui.min.css` and `dist/simar-ui.min.js`.
 
-**Or build a smaller script:** the whole script is about 80 kB minified. The demo page's **Custom build** section (under Getting started) has a checkbox for each component, all off to start, with **Select all** to pick every one. Every component's demo also has an **Add … to custom build** box, which is the same choice as its box in the list, so you can pick parts as you read. Once one is picked, a floating **Download build** key in the bottom corner (with **Turn JS off** moving up above it) downloads from anywhere on the page. **Download custom build** gives you one file, `simar-ui-<version>-custom.min.js`, holding the core and only the parts you picked. The core is in every build: the shared helpers, icons, tooltips, toasts (`SimarUI.toast`), haptics and the accessibility check, about 15 kB. Use the file in place of `simar-ui.min.js`. Pick a part for every component your markup uses, and **Declarative tags** too if you write `<simar-*>` tags. The custom build is the script only; the stylesheet stays one file. The pieces are in `dist/parts/` (`core.min.js`, one `<part>.min.js` per component, and `manifest.json` with their sizes). If you join them yourself, put the core first; the parts can follow in any order, and one loaded in a later script runs as soon as it arrives.
+**Or build a smaller script:** the whole script is about 80 kB minified. The demo page's **Custom build** section (under Getting started) has a checkbox for each component, all off to start, with **Select all** to pick every one. Every component also has one box beside its demo's **HTML** key (its tooltip says **Add … to custom build**), which is the same choice as its box in the list, so you can pick parts as you read. Once one is picked, a floating **Download build** key in the bottom corner (with **Turn JS off** moving up above it) downloads from anywhere on the page. **Download custom build** gives you one file, `simar-ui-<version>-custom.min.js`, holding the core and only the parts you picked. The core is in every build: the shared helpers, icons, tooltips, toasts (`SimarUI.toast`), haptics and the accessibility check, about 15 kB. Use the file in place of `simar-ui.min.js`. Pick a part for every component your markup uses, and **Declarative tags** too if you write `<simar-*>` tags. The custom build is the script only; the stylesheet stays one file. The pieces are in `dist/parts/` (`core.min.js`, one `<part>.min.js` per component, and `manifest.json` with their sizes). If you join them yourself, put the core first; the parts can follow in any order, and one loaded in a later script runs as soon as it arrives.
 
 The script injects its own icons. To have icons also show with JavaScript off, paste `dist/simar-ui-icons.svg` into the page once, just inside `<body>`.
 
@@ -68,11 +68,11 @@ Write the native markup, or use short tags that expand into it:
 
 The tags are replaced with real inputs, so values submit with their form and `input` / `change` events work as usual. Tags need JavaScript; the native markup doesn't. For markup added after page load, call `SimarUI.init(element)`.
 
-Open `index.html` for the live demo: a contents list that floats on the left (below 75rem it folds into a side menu on the left edge), a sticky header with in-page search (Ctrl or Cmd + K) and an Appearance dropdown (Auto, Light, Dark), and a settings side menu on the right edge that appears once you scroll past Page settings. Every component has an **HTML** key that shows exactly how it was added to the page, with the tag form and JavaScript examples.
+Open `index.html` for the live demo: a contents list that floats on the left (below 75rem it folds into a side menu on the left edge), a sticky header with in-page search (Ctrl or Cmd + K) and an Appearance dropdown (Auto, Light, Dark), and a settings side menu on the right edge that appears once you scroll past Page settings. Every component has an **HTML** key that shows exactly how it was added to the page, with the tag form and JavaScript examples. After each new version, a **What’s new** dialog lists its changes once; closing it remembers the version (in the page’s own storage), so it comes back only for the next version or after site data is cleared. Add `?whats-new` to the address to see it again.
 
 ## What's inside
 
-**Content:** avatar, card, carousel and gallery, gallery dialog, code, divider, empty state, embed, layout and breakpoints, lists, media, quotes, refreshable list, skeleton, steps, swipe list, text blurbs, tile list, timeline, typography. **Forms:** check list, checkboxes and switches, datalist and autocomplete, date range, form control, input group, knobs, radio buttons, range pickers, rating, search bar, select, time picker, validation, wizard. **Components:** accordion, alerts and toasts, app bars, badge, bottom navigation, bottom sheet, breadcrumb, button group, buttons, charts (an optional add-on), chips, confirmation dialog, dialog, dropdown menu, floating button, speed dial, map (an optional add-on), meter, pagination, progress, side menu, spinners, table, tabs, tooltips. **Customize:** design tokens, styles, themes, fonts, highlight colors, configuration.
+**Content:** avatar, card, carousel and gallery, gallery dialog, code, divider, empty state, embed, layout and breakpoints, lists, media, quotes, refreshable list, skeleton, steps, swipe list, text blurbs, tile list, timeline, typography. **Forms:** calendar, check list, checkboxes and switches, datalist and autocomplete, date range, form control, input group, knobs, radio buttons, range pickers, rating, search bar, select, time picker, validation, wizard. **Components:** accordion, alerts and toasts, app bars, badge, bottom navigation, bottom sheet, breadcrumb, button group, buttons, charts (an optional add-on), chips, confirmation dialog, dialog, dropdown menu, floating button, speed dial, map (an optional add-on), meter, pagination, progress, side menu, spinners, table, tabs, tooltips. **Customize:** design tokens, styles, themes, fonts, highlight colors, configuration.
 
 The demo page, its contents list and this README share one order: Getting started, then Customize, then Content, Forms and Components, each of those three alphabetical (a few close relatives, such as Button group beside Buttons, happen to fall together).
 
@@ -379,6 +379,21 @@ Headings, display type, a lead paragraph and running text. Use the classes anywh
 ```
 
 ### Forms
+
+#### Calendar
+
+One native date input stays the source of truth, so typing, `min`/`max` and form submission all work without JavaScript. With JavaScript, month grids show in the page under the field for picking one day (`data-months` shows several at once). It follows the date picker grid of the WAI-ARIA Authoring Practices: the arrow keys move between days, Home and End go to the ends of the week, Page Up and Page Down change the month, and Shift with Page Up or Page Down changes the year. The days are native buttons; the chosen day is pressed and today is marked as the current date.
+
+Events are a plain list of `<time datetime>` items inside the calendar, readable as they are without JavaScript. With it, the list becomes marks on the days: each booked day shows how many events it holds, and the count is part of its name ("Saturday, December 19, 2026, 3 events"). Picking a booked day opens a modal dialog that lists its events in time order, and a **Show** key under the grid reopens it. Add `data-event-check` for a checkbox by each event in the dialog (a checked event gets `data-checked` on its list item) and `data-event-delete` for a Delete key, which fires a cancelable `calendar:delete` event (its `detail` has the `item` and the `date`) and then removes the item. A booked day can still be picked, so a day can take any number of events. The list stays the source: add or remove an item and the calendar follows.
+
+<img src="docs/screenshots/calendar.png" alt="A session date field above December 2026 and January 2027, with booked days counted and the 19th chosen" width="640">
+
+```html
+<simar-calendar label="Session date" name="session-date" value="2026-12-19" min="2026-12-01" months="2" first-day="1" event-check event-delete>
+  <simar-event date="2026-12-19T12:00" title="The Damned">Rehearsal in the live room, 3 hours</simar-event>
+  <simar-event date="2026-12-19T16:00" title="X">Mixing in the control room, 2 hours</simar-event>
+</simar-calendar>
+```
 
 #### Check list
 
@@ -971,7 +986,8 @@ Shape and depth are CSS custom properties, so a developer can change one thing w
 - **Global tokens:** `--radius` (controls), `--radius-lg` (surfaces), `--depth` (every soft shadow, 0 is none), `--fade` (every gradient, 0% is a flat color), `--travel` (how tall a key stands), `--bevel`, `--cap-drop`, `--cap-blur`, `--ring-w` and `--ring-mix` (an outline round everything), `--wall-ink`, `--wall-far-mix` and `--elev-*` (the shadow under panels).
 - **Component tokens:** each component has its own radius (`--key-radius`, `--input-radius`, `--panel-radius`, `--card-radius`, `--sheet-radius`, `--menu-radius` and more, all listed on the demo page). If you don't set one, it falls back to the global radius.
 - **Styles:** `data-style="basic | brutal | classic | crisp | deep | flat | line | round | soft"` on `<html>` or any element sets a whole bundle of these tokens. With no `data-style` you get `flat`. Colors stay with `data-theme`, `data-palette` and `data-lit`, so every style works in light and dark and with every palette. `basic` is plain, functional HTML: flat fills, a thin outline and a 2px radius. A new style is one more entry in `scss/themes/_styles.scss`.
-- **Theme builder:** the demo page has sliders that change the main tokens on a preview and give you the CSS to copy. The Style select in Page settings switches the whole page.
+- **Theme builder:** the demo page has sliders that change the main tokens on a preview, and a **Link color** choice, and gives you the CSS to copy.
+- **Link color:** set `--link` to any color (`:root { --link: #3f51b5; }`) and links take it, made readable in light and dark the same way as the highlight's text. Without it, links follow the highlight. `--link-color` sets an exact color instead. The Style select in Page settings switches the whole page.
 
 <img src="docs/screenshots/theme-builder.png" alt="Sliders for radius, depth, key height and outline width beside a preview of a key, a field and a card, with the generated CSS below" width="640">
 
@@ -1020,6 +1036,9 @@ Every color and size is a CSS custom property, so you can restyle without touchi
 | `data-style="basic"`, `"brutal"`, `"classic"`, `"crisp"`, `"deep"`, `"flat"`, `"line"`, `"round"`, `"soft"` | any element | Shape and depth of every component; leave off for `flat` |
 | `data-haptic="off"` | any element | Vibration: `on`, `off`, `tick`, `click`, `heavy`, or milliseconds like `10,30,10` |
 | `data-months`, `data-max-span`, `data-first-day` | date range | Months shown, longest range in days, week start |
+| `data-months`, `data-first-day` | calendar | Months shown, week start: 0 is Sunday, 1 is Monday |
+| `data-event-check`, `data-event-delete` | calendar | A checkbox and a Delete key by each event in the dialog |
+| `.calendar__events` | calendar | A list of `<li>` items, each with a `<time datetime>`: the calendar's events |
 | `name="faq"` / `multiple` | accordion | Items open one at a time, or several at once |
 | `data-paused` | spinner, loader (or an ancestor) | Freezes the loading motion |
 | `data-tooltip="Text"` | button, link, radio key | A tooltip on hover and keyboard focus (Esc dismisses). On a tag: `tooltip="Text"` |

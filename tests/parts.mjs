@@ -93,7 +93,7 @@ const partsIn = {};
 for (const [id, sections] of Object.entries(sectionsOf)) for (const s of sections) (partsIn[s] ??= new Set(['code', 'tags', ...(NESTED[s] ?? [])])).add(id); // code: every section's HTML snippet
 const sectionShape = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('main section[aria-labelledby]')].map((s) => [
   s.getAttribute('aria-labelledby'),
-  [...s.querySelectorAll('*')].filter((n) => !n.closest('.custom-build__picks')).map((n) => `${n.localName}[${[...n.attributes].map((a) => `${a.name}=${a.value.replace(/\d+/g, '#')}`).sort()}]`).join('|'),
+  [...s.querySelectorAll('*')].filter((n) => !n.closest('.custom-build__pick')).map((n) => `${n.localName}[${[...n.attributes].map((a) => `${a.name}=${a.value.replace(/\d+/g, '#')}`).sort()}]`).join('|'),
 ])));
 await open(null);
 const wholeShape = await sectionShape();
@@ -208,12 +208,13 @@ const demo = () => page.evaluate(() => {
     parts: [...new Set(boxes.map((b) => b.dataset.part))].sort(),
     checked: boxes.filter((b) => b.checked).map((b) => b.dataset.part),
     named: boxes.every((b) => /^Add .+ to custom build$/.test(b.labels[0]?.textContent.trim()) && b.closest('section[aria-labelledby]')),
+    beside: boxes.every((b) => b.closest('.custom-build__row')?.querySelector(':scope > .snippet > summary') && b.dataset.tooltip === b.labels[0].textContent.trim()),
     form: [...document.querySelectorAll('#custom-build-form input[name="part"]:checked')].map((b) => b.value),
     fab: !fab.hidden && !!fab.getClientRects().length, fabName: fab.querySelector('button').textContent.trim(),
   };
 });
 let shown = await demo();
-check(JSON.stringify(shown.parts) === JSON.stringify(ids) && shown.named, `every part has an "Add … to custom build" box by its demo (${shown.count} boxes)`, `demo boxes: ${JSON.stringify(shown)}`);
+check(JSON.stringify(shown.parts) === JSON.stringify(ids) && shown.count === ids.length && shown.named && shown.beside, `every part has one "Add … to custom build" box, beside its demo's HTML key, with its name as a tooltip (${shown.count} boxes)`, `demo boxes: ${JSON.stringify(shown)}`);
 check(!shown.checked.length && !shown.fab, 'they all start off, and the Download key is not shown', `start: ${JSON.stringify(shown)}`);
 // By keyboard, on the knob's demo: Space checks the same part in the form, and the Download key appears.
 await page.focus('input[data-part="knob"]');
@@ -222,13 +223,13 @@ shown = await demo();
 state = await form();
 check(JSON.stringify(shown.form) === '["knob"]' && state.status === `1 of ${ids.length} parts chosen` && shown.fab && shown.fabName === 'Download build (1 part)',
   `Space on the knob demo's box picks Knob in the form (${state.status}) and shows "${shown.fabName}"`, `after the demo box: ${JSON.stringify(shown)} ${state.status}`);
-// The dialog part is shown in three sections; its boxes stay in step with the form and each other.
-await page.click('#custom-build-form input[value="dialog"]');
+// A part's box in the form and its box by the demo are the same choice, both ways.
+await page.click('#custom-build-form input[value="calendar"]');
 shown = await demo();
-check(shown.checked.filter((id) => id === 'dialog').length === 3, 'checking Dialog in the form checks its box in all three demo sections', `dialog boxes: ${JSON.stringify(shown.checked)}`);
-await page.click('#confirms ~ .custom-build__picks input, #confirms + .custom-build__picks input');
+check(shown.checked.join() === 'knob,calendar' || shown.checked.sort().join() === 'calendar,knob', 'checking Calendar in the form checks its box by the Calendar demo', `calendar box: ${JSON.stringify(shown.checked)}`);
+await page.click('section[aria-labelledby="calendars"] input[data-part="calendar"]');
 shown = await demo();
-check(!shown.form.includes('dialog') && !shown.checked.includes('dialog'), 'unchecking it by the Confirmation dialog demo clears it in the form and the other two', `after unchecking: ${JSON.stringify(shown)}`);
+check(!shown.form.includes('calendar') && !shown.checked.includes('calendar'), 'unchecking it by the demo clears it in the form', `after unchecking: ${JSON.stringify(shown)}`);
 // Select all reaches every demo box; clearing it clears them.
 await page.click('#custom-build-form .checklist__all input');
 shown = await demo();

@@ -59,6 +59,9 @@
   // Text in the highlight colour has to stay readable: darker on the light keys, lighter on the
   // dark readout screens. tests/a11y.mjs checks every preset.
   --lit-ink: color-mix(in srgb, var(--lit) var(--lit-ink-mix), var(--lit-ink-end));
+  // Links: --link sets their color (any color; it is made readable the same way as the highlight's text).
+  // Without it, links follow the highlight.
+  --link-ink: color-mix(in srgb, var(--link, var(--lit)) var(--lit-ink-mix), var(--lit-ink-end));
   --lit-screen: color-mix(in srgb, var(--lit) 75%, #fff);
   --on-lit: #000;
 }
@@ -74,6 +77,7 @@
     --accent: oklch(from var(--lit) clamp(0.74, l, 0.84) c h);
     --accent-top: oklch(from var(--lit) clamp(0.82, calc(l + 0.1), 0.93) c h);
     --lit-ink: oklch(from var(--lit) clamp(var(--lit-ink-min-l), l, var(--lit-ink-max-l)) c h);
+    --link-ink: oklch(from var(--link, var(--lit)) clamp(var(--lit-ink-min-l), l, var(--lit-ink-max-l)) c h);
     --lit-screen: oklch(from var(--lit) max(l, 0.82) c h);
     --on-lit: oklch(from var(--lit-fill) clamp(0, (0.6 - l) * 100, 1) 0 0);
   }

@@ -153,7 +153,9 @@ const enhanceTooltips = (scope) => {
     tip.setAttribute('popover', 'manual');
     tip.textContent = text;
 
-    const name = (trigger.getAttribute('aria-label') ?? trigger.textContent ?? '').trim();
+    // Named already: by aria-label, aria-labelledby, its own words, or (for a form control) its <label>.
+    const labelled = trigger.getAttribute('aria-labelledby')?.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
+    const name = (trigger.getAttribute('aria-label') || labelled || trigger.textContent || [...(trigger.labels ?? [])].map((l) => l.textContent).join(' ') || '').trim();
     if (!name) {
       // Still named, but only while this script runs. Without it the control has no name.
       trigger.setAttribute('aria-label', text);
@@ -276,7 +278,7 @@ let started = false;
 // The order the parts run in, which is the order they always ran in: tags first, since they write the
 // markup the rest enhance, and form validation last, once every control inside a form is built.
 const ORDER = [
-  'tags', 'fader', 'range', 'range-knob', 'knob', 'dialog', 'daterange', 'timepicker', 'code', 'check',
+  'tags', 'fader', 'range', 'range-knob', 'knob', 'dialog', 'daterange', 'calendar', 'timepicker', 'code', 'check',
   'checklist', 'chip', 'searchbar', 'appbar', 'carousel', 'gallery', 'tabs', 'speed-dial', 'swipe-list',
   'wizard', 'refresh', 'side-menu', 'embed', 'menu', 'alert', 'table', 'toast', 'suggest', 'stepper',
   'reveal', 'color', 'picker', 'form'

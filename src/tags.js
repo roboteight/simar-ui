@@ -399,6 +399,28 @@ const builders = {
       attr(node, 'max-span', 'data-max-span')}${attr(node, 'first-day', 'data-first-day')}>${field('from', 'From')}${
       field('to', 'To')}</div>`;
   },
+
+  // <simar-calendar label="Session date" name="session-date" value="2026-12-19" min="2026-12-01" months="2" first-day="1">
+  //   <simar-event date="2026-12-19T12:00" title="The Damned">Rehearsal in the live room</simar-event>
+  // </simar-calendar>
+  'simar-calendar': (node) => {
+    const lang = document.documentElement.lang || undefined;
+    const events = [...node.querySelectorAll('simar-event')].map((event) => {
+      const date = event.getAttribute('date') ?? '';
+      const [y, m, d, h, min] = date.split(/[-T:]/).map(Number);
+      const when = Number.isNaN(d) || d === undefined ? date : new Intl.DateTimeFormat(lang, h === undefined || Number.isNaN(h)
+        ? { dateStyle: 'medium' } : { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(y, m - 1, d, h || 0, min || 0));
+      const title = event.getAttribute('title');
+      const detail = event.innerHTML.trim();
+      return `<li><time datetime="${esc(date)}">${esc(when)}</time> ${title ? `<strong>${esc(title)}</strong>` : ''}${
+        title && detail ? ', ' : ''}${detail}</li>`;
+    });
+    return `<div${rootAttrs(node, 'calendar')} data-calendar${attr(node, 'months', 'data-months')}${attr(node, 'first-day', 'data-first-day')}${
+      flag(node, 'event-check').replace(' event-check', ' data-event-check')}${flag(node, 'event-delete').replace(' event-delete', ' data-event-delete')}>` +
+      `<label class="calendar__field"><span class="field__label">${esc(node.getAttribute('label') ?? 'Date')}</span>` +
+      `<input type="date"${attr(node, 'name')}${attr(node, 'value')}${attr(node, 'min')}${attr(node, 'max')}${
+        flag(node, 'required')}></label>${events.length ? `<ul class="calendar__events" aria-label="${esc(node.getAttribute('events-label') ?? 'Events')}">${events.join('')}</ul>` : ''}</div>`;
+  },
 };
 
 export const expandTags = (scope = document) => {

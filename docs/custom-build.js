@@ -28,36 +28,61 @@
   const SECTIONS = {
     tags: ['tags'], carousel: ['carousels'], gallery: ['carousels'], code: ['code'], embed: ['embeds'],
     refresh: ['refreshes'], 'swipe-list': ['swipe-lists'], suggest: ['datalist'], check: ['checks'],
-    checklist: ['checklists'], color: ['form-control'], daterange: ['dates'], fader: ['ranges'],
+    checklist: ['checklists'], calendar: ['calendars'], color: ['form-control'], daterange: ['dates'], fader: ['ranges'],
     range: ['ranges'], knob: ['knobs'], 'range-knob': ['knobs'], stepper: ['input-group'],
     reveal: ['input-group'], searchbar: ['searchbars'], picker: ['selects'], timepicker: ['timepickers'],
     form: ['validation'], wizard: ['wizards'], alert: ['alerts'], toast: ['alerts'], appbar: ['appbars'],
     chip: ['chips'], dialog: ['dialogs', 'confirms', 'bottom-sheets'], menu: ['menus'],
     'side-menu': ['side-menus'], table: ['tables'], 'speed-dial': ['speed-dials'], tabs: ['tabs'],
   };
-  const BOX = '<span class="well"><input type="checkbox"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text"></span>';
+  // What each part enhances (the selector in its claim() call), so a demo's box is only offered for the parts
+  // that demo uses. Tags have no selector of their own: every demo in their section is written with them.
+  const USES = {
+    alert: '.alert[data-dismissible]', appbar: '.appbar[data-menu]', calendar: '[data-calendar]', carousel: '.carousel',
+    check: 'input[type="checkbox"][data-indeterminate]', checklist: '[data-checklist]', chip: '[data-chips]', code: '.code',
+    color: '.color input[type="color"]', daterange: '[data-daterange]', dialog: 'dialog, [data-dialog-open]', embed: '.embed',
+    fader: 'input.fader', form: 'form[data-validate]', gallery: '.gallery, .carousel[data-gallery]', knob: '[data-knob]',
+    menu: '.menu', picker: 'select[data-picker]', 'range-knob': '[data-range-knob]', range: '[data-range]',
+    refresh: '[data-refresh]', reveal: '[data-reveal]', searchbar: '.searchbar', 'side-menu': '[data-side-menu]',
+    'speed-dial': '.speed-dial', stepper: '[data-step]', suggest: 'input[data-autocomplete]', 'swipe-list': '[data-swipe-list]',
+    table: 'table[data-sortable]', tabs: '[data-tabs]', timepicker: '[data-timepicker]', toast: '[data-toast]', wizard: '[data-wizard]',
+    tags: null,
+  };
+  const BOX = '<span class="well"><input type="checkbox"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="visually-hidden"></span>';
   const inForm = (id) => form.querySelector(`input[name="part"][value="${id}"]`);
   const pickers = [];
 
+  // One box for each part, beside the HTML key of the first demo that uses it. The key and its boxes share a row.
+  const rowFor = (snippet) => {
+    if (snippet.parentElement.classList.contains('custom-build__row')) return snippet.parentElement;
+    const row = document.createElement('div');
+    row.className = 'custom-build__row';
+    snippet.before(row);
+    row.append(snippet);
+    return row;
+  };
   for (const [id, headings] of Object.entries(SECTIONS)) {
     const source = inForm(id);
     if (!source) continue;
     const name = source.closest('label').textContent.trim();
-    for (const headingId of headings) {
-      const heading = document.getElementById(headingId);
-      if (!heading) continue;
-      let row = heading.nextElementSibling;
-      if (!row?.classList.contains('custom-build__picks')) {
-        row = document.createElement('div');
-        row.className = 'custom-build__picks';
-        heading.after(row);
-      }
+    const snippets = headings.flatMap((headingId) => {
+      const section = document.getElementById(headingId)?.closest('section');
+      return section ? [...section.querySelectorAll('.snippet')].map((snippet) => [section, snippet]) : [];
+    });
+    for (const [section, snippet] of snippets) {
+      if (snippet.closest('dialog, .side-menu')) continue;
+      // The demo a key shows: the panel just before it, or the whole section when it has no panels.
+      const before = (snippet.parentElement.classList.contains('custom-build__row') ? snippet.parentElement : snippet).previousElementSibling;
+      const demo = before?.classList.contains('panel') ? before : section;
+      const uses = USES[id];
+      if (uses && !demo.matches(uses) && !demo.querySelector(uses)) continue;
       const label = document.createElement('label');
-      label.className = 'check';
+      label.className = 'check custom-build__pick';
       label.innerHTML = BOX;
-      label.querySelector('.check__text').textContent = `Add ${name} to custom build`;
+      label.querySelector('.visually-hidden').textContent = `Add ${name} to custom build`;
       const box = label.querySelector('input');
       box.dataset.part = id;
+      box.dataset.tooltip = `Add ${name} to custom build`;
       box.checked = source.checked;
       // The form's box is the one that counts: set it and let it tell everyone (Select all, the size, the
       // other demo boxes for the same part).
@@ -65,10 +90,13 @@
         source.checked = box.checked;
         source.dispatchEvent(new Event('change', { bubbles: true }));
       });
-      row.append(label);
+      rowFor(snippet).append(label);
       pickers.push(box);
+      break;
     }
   }
+  // Give the new boxes their tooltips (init on each box alone, so no other part runs again).
+  for (const box of pickers) window.SimarUI?.init(box.closest('label'));
   const syncPickers = () => { for (const box of pickers) box.checked = inForm(box.dataset.part).checked; };
 
   const chosen = () => [...form.querySelectorAll('input[name="part"]:checked')].map((box) => box.value);

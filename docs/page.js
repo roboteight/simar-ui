@@ -169,6 +169,46 @@ for (const form of document.querySelectorAll('form[data-demo-form]')) {
   });
 }
 
+// Studio bookings demo: a booking is a new item in the calendar's events list, which the calendar
+// shows at once. A day already booked can take more. Without JavaScript the form submits as usual.
+for (const form of document.querySelectorAll('form[data-booking]')) {
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const date = form.elements['session-date'].value;
+    const time = form.elements['session-time'];
+    const band = form.elements.band.value.trim();
+    if (!date || !band) return;
+    const [y, m, d] = date.split('-').map(Number);
+    const [h, min] = time.value.split(':').map(Number);
+    const when = new Date(y, m - 1, d, h, min);
+    const label = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(when);
+    const item = document.createElement('li');
+    item.innerHTML = `<time datetime="${date}T${time.value}">${label}</time> <strong></strong>, session in the live room`;
+    item.querySelector('strong').textContent = band;
+    form.querySelector('.calendar__events').append(item);
+    form.elements.band.value = '';
+    window.SimarUI?.toast(`${band}, ${label}.`, { title: 'Session booked', variant: 'success' });
+  });
+}
+
+// What's new: once per version. Closing it (Got it, Close, Esc or the backdrop) remembers the version, so it
+// shows again only for a newer one or once site data is cleared. ?whats-new opens it regardless. A browser
+// driven by automation (tests, screenshots) doesn't get it unasked, so it never covers the page under test.
+{
+  const news = document.getElementById('whats-new');
+  const forced = new URLSearchParams(location.search).has('whats-new');
+  let seen = null;
+  try { seen = localStorage.getItem('simar-ui:seen-version'); } catch {}
+  if (news && (forced || (seen !== news.dataset.version && !navigator.webdriver))) {
+    news.addEventListener('close', () => {
+      try { localStorage.setItem('simar-ui:seen-version', news.dataset.version); } catch {}
+    });
+    // The link closes the dialog first, so the page can scroll to it.
+    news.querySelector('[data-whats-new-link]')?.addEventListener('click', () => news.close());
+    news.showModal();
+  }
+}
+
 // Table of contents: mark the link for the section being read with aria-current="location".
 // The links themselves are plain anchors and work without any of this.
 const toc = document.querySelector('.toc');
@@ -235,6 +275,18 @@ const tokenPreview = document.getElementById('token-preview');
 if (tokenPreview) {
   const sliders = [...document.querySelectorAll('[data-token]')];
   const cssBox = document.getElementById('tb-css');
+  // Link color: a highlight preset's color as --link, which the library keeps readable in light and dark.
+  const linkSelect = document.getElementById('tb-link');
+  const presetColor = (name) => {
+    // Green is the default highlight (--lit on :root in scss/base/_root.scss), not a data-lit preset.
+    if (name === 'green') return '#36d27a';
+    const probe = document.createElement('span');
+    probe.dataset.lit = name;
+    tokenPreview.append(probe);
+    const color = getComputedStyle(probe).getPropertyValue('--lit').trim();
+    probe.remove();
+    return color;
+  };
   const tbStatus = document.getElementById('tb-status');
   const defaults = new Map();
   let syncing = false;
@@ -249,6 +301,13 @@ if (tokenPreview) {
         tokenPreview.style.removeProperty(slider.dataset.token);
       }
     }
+    const link = linkSelect?.value ? presetColor(linkSelect.value) : '';
+    if (link) {
+      tokenPreview.style.setProperty('--link', link);
+      lines.push(`  --link: ${link}; /* ${linkSelect.selectedOptions[0].text}: links, kept readable in light and dark */`);
+    } else {
+      tokenPreview.style.removeProperty('--link');
+    }
     cssBox.value = lines.length ? `:root {\n${lines.join('\n')}\n}` : '/* No changes: these are the current style\'s values. */';
   };
   // Start from what the page uses now (it differs by style), and show it on the sliders.
@@ -261,11 +320,13 @@ if (tokenPreview) {
       defaults.set(slider, slider.value);
       slider.dispatchEvent(new Event('input', { bubbles: true })); // so the fader's readout follows
     }
+    if (linkSelect) linkSelect.value = '';
     syncing = false;
     update();
     tbStatus.textContent = '';
   };
   for (const slider of sliders) slider.addEventListener('input', () => { if (!syncing) update(); });
+  linkSelect?.addEventListener('change', update);
   document.getElementById('tb-reset').addEventListener('click', () => { readDefaults(); tbStatus.textContent = 'Back to the current style.'; });
   document.getElementById('tb-copy').addEventListener('click', async () => {
     try {

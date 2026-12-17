@@ -82,6 +82,7 @@ await shoot('sticky-table', [await panel('Sticky header and footer')]);
 await shoot('bottom-nav', [await panel('Bottom navigation')]);
 await shoot('chips', [await panel('Chips')]);
 await shoot('rating', [await panel('Rating')]);
+await shoot('calendar', [await panel('Studio bookings, two months')]);
 await shoot('steps', [await panel('Steps')]);
 await shoot('wizard', [await panel('Wizard')]);
 await shoot('refresh', [await panel('Refreshable list')]);

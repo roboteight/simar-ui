@@ -113,7 +113,7 @@ ul.plain li {
 }
 
 main a:not([class]) {
-  color: var(--link-color, var(--lit-ink));
+  color: var(--link-color, var(--link-ink));
   font-weight: var(--link-weight, 600);
   text-decoration: none;
   text-decoration-thickness: 2px;
@@ -304,11 +304,23 @@ html:not([data-js=on]) .needs-js {
 .custom-build__size {
   margin: 0 0 0.75rem;
 }
-.custom-build__picks {
+.custom-build__row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 1.5rem;
-  margin: 0.25rem 0 0.75rem;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+}
+.custom-build__row > .snippet {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.custom-build__row > .snippet[open] {
+  flex: 1 1 0;
+}
+.custom-build__pick {
+  align-self: center;
 }
 .custom-build__error:empty, .custom-build__done:empty {
   display: none;
@@ -409,6 +421,56 @@ html:not([data-js=on]) .needs-js {
 }
 .demo-scroll__body p {
   margin: 0 0 1rem;
+}
+
+.booking {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+}
+.booking__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.whats-new .sheet__head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.whats-new__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.whats-new h2:focus {
+  outline: none;
+}
+.whats-new a {
+  color: var(--link-color, var(--link-ink));
+  font-weight: var(--link-weight, 600);
+  text-decoration: none;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.whats-new a:hover {
+  text-decoration-line: underline;
+}
+.whats-new a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+  text-decoration-line: underline;
+}
+@media (forced-colors: active) {
+  .whats-new a {
+    color: LinkText;
+    text-decoration-line: underline;
+  }
+}
+.whats-new a {
+  text-decoration-line: underline;
 }
 
 .jsbar .note {

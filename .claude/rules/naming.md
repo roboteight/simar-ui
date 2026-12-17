@@ -30,11 +30,13 @@ thing everywhere and a reader can guess the next name.
 | fader / knob / rknob / range2 | the slider, the dial, the two-handle dial, the two-handle slider |
 | lcd | a small readout screen |
 | groove, tick, grip, knurl, dish, metal, arc | the fine parts of faders and knobs (`--groove-*`, `--metal-*`) |
+| link | a link's color: `--link` is the base color (any color), `--link-ink` the readable text made from it the same way as `--lit-ink` (it follows `--lit` when `--link` is unset); `--link-color` sets an exact color |
 | ink | text color (`--ink`, `--ink-soft`, `--ink-disabled`); `on-*` is text on a colored surface |
 | surface / sheet | page and floating backgrounds (`--surface-*`, `--sheet-*`) |
 | input / field / form | text-like controls, a labelled control with its hint and error, and the form |
 | hairline, lip, wall, shade, tint | edges, light rims, extrusion sides, and the shadow and highlight mixers |
 | searchbar | the native `<search>` landmark with a search field, a Clear key and a Search key (`searchbar__field`, `searchbar__clear`) |
+| calendar / event | month grids in the page for picking one day from a native date field (`calendar__field`, `calendar__cal`); an `event` is a dated item in its `calendar__events` list, shown by day, with a dialog (`calendar__dialog`) for a day that holds several |
 | timepicker | a time field with a clock key that opens a popover of hour, minute and AM or PM keys (`timepicker__button`, `timepicker__pop`) |
 | picker, suggest, menu, tabs, tooltip | list-style components; `suggest` is autocomplete suggestions |
 | quote, blurb, media, card, timeline, list, prose, lead, display | content blocks and type styles; `media` is a figure holding an image, video or audio; `card` is an article with media, body and footer; `timeline` is an ordered list of events or steps on a rail; `list` is a styled `<ul>`, `<ol>` or `<dl>` |

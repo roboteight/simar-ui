@@ -993,6 +993,305 @@ await page.keyboard.press('Escape');
 await wait(250);
 await page.setViewport({ width: 1280, height: 800 });
 
+// ---- calendar -------------------------------------------------------------------------------------
+console.log('\nCalendar');
+await open(1280);
+const calRoot = 'section[aria-labelledby="calendars"] .panel:nth-of-type(1) [data-calendar]';
+const calState = () => page.evaluate((sel) => {
+  const root = document.querySelector(sel), input = root.querySelector('input'), grid = root.querySelector('.cal__grid');
+  const tabbable = [...grid.querySelectorAll('.day')].filter((d) => d.tabIndex === 0);
+  return {
+    value: input.value, title: root.querySelector('.cal__title').textContent, grid: grid.getAttribute('aria-label'),
+    pressed: [...grid.querySelectorAll('[aria-pressed="true"]')].map((d) => d.dataset.date),
+    tabbable: tabbable.map((d) => d.dataset.date), focus: document.activeElement.dataset.date ?? document.activeElement.dataset.nav ?? document.activeElement.localName,
+    prev: root.querySelector('[data-nav="-1"]').getAttribute('aria-disabled'), next: root.querySelector('[data-nav="1"]').getAttribute('aria-disabled'),
+  };
+}, calRoot);
+await page.$eval(calRoot, (n) => n.scrollIntoView({ block: 'center', behavior: 'instant' }));
+const cal1 = await page.evaluate((sel) => {
+  const root = document.querySelector(sel), grid = root.querySelector('.cal__grid'), days = [...grid.querySelectorAll('.day')];
+  const keys = [...root.querySelectorAll('.cal__head .key')];
+  return {
+    type: root.querySelector('input').type, label: root.querySelector('input').labels[0]?.textContent, role: grid.getAttribute('role'),
+    buttons: days.every((d) => d.localName === 'button' && d.type === 'button' && /\d{4}/.test(d.getAttribute('aria-label'))),
+    count: days.length, dow: [...grid.querySelectorAll('.cal__dow')].every((d) => d.getAttribute('aria-hidden') === 'true'), first: grid.querySelector('.cal__dow').textContent,
+    keys: keys.map((k) => k.getAttribute('aria-label')), live: root.querySelector('.cal [aria-live="polite"]')?.textContent,
+    big: [...keys, ...days].every((n) => { const r = n.getBoundingClientRect(); return r.width >= 24 && r.height >= 24; }),
+  };
+}, calRoot);
+cal1.type === 'date' && cal1.label === 'Screening night' && cal1.role === 'group' && cal1.buttons && cal1.count === 31 && cal1.dow && cal1.first === 'Mon'
+  ? pass('the native date field stays, labelled; the month is a named group of 31 native day buttons, each named with its full date, weeks from Monday') : fail(`calendar structure: ${JSON.stringify(cal1)}`);
+cal1.keys.join() === 'Previous month,Next month' && cal1.live === 'October 2026' && cal1.big ? pass('Previous and Next month keys are named, a polite live region says the month shown, and every target is 24px or larger') : fail(`calendar keys: ${JSON.stringify(cal1)}`);
+const cal2 = await calState();
+cal2.title === 'October 2026' && cal2.grid === 'October 2026' && cal2.pressed.join() === '2026-10-31' && cal2.tabbable.join() === '2026-10-31' && cal2.prev === 'true' && cal2.next === 'false'
+  ? pass('it opens on the chosen day (31 October), which is pressed and the only day in the Tab order; Previous is switched off at the min month') : fail(`calendar start: ${JSON.stringify(cal2)}`);
+const todayCheck = await page.evaluate(() => {
+  const root = document.querySelector('section[aria-labelledby="calendars"] .panel:nth-of-type(2) [data-calendar]'), d = new Date();
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const current = [...root.querySelectorAll('[aria-current]')];
+  return { ok: current.length === 1 && current[0].dataset.date === key && current[0].getAttribute('aria-current') === 'date' && current[0].tabIndex === 0, first: root.querySelector('.cal__dow').textContent };
+});
+todayCheck.ok && todayCheck.first === 'Sun' ? pass('with no value it opens on this month, today is aria-current="date" and is the day in the Tab order; weeks start on Sunday by default') : fail(`calendar today: ${JSON.stringify(todayCheck)}`);
+// Keyboard: after the field come Previous, Next, then the one day in the Tab order.
+await page.focus(`${calRoot} [data-nav="-1"]`);
+for (let i = 0; i < 2; i++) await page.keyboard.press('Tab');
+const cal3 = await calState();
+cal3.focus === '2026-10-31' ? pass('Tab goes from Previous to Next to the chosen day (Previous stays focusable at the min month)') : fail(`calendar tab: ${JSON.stringify(cal3)}`);
+await page.keyboard.press('ArrowLeft');
+await page.keyboard.press('ArrowUp');
+const cal4 = await calState();
+cal4.focus === '2026-10-23' && cal4.tabbable.join() === '2026-10-23' && cal4.value === '2026-10-31' ? pass('Left and Up move a day and a week, carrying the one Tab stop, without changing the value') : fail(`calendar arrows: ${JSON.stringify(cal4)}`);
+await page.keyboard.press('Home');
+const homeAt = (await calState()).focus;
+await page.keyboard.press('End');
+const endAt = (await calState()).focus;
+homeAt === '2026-10-19' && endAt === '2026-10-25' ? pass('Home and End go to the Monday and Sunday of that week') : fail(`calendar home/end: ${homeAt} ${endAt}`);
+await page.$eval(`${calRoot} input`, (n) => { window.__calChanges = 0; n.addEventListener('change', () => window.__calChanges++); });
+await page.keyboard.press('Enter');
+const cal5 = await calState();
+const fired = await page.evaluate(() => window.__calChanges);
+cal5.value === '2026-10-25' && cal5.pressed.join() === '2026-10-25' && fired === 1 && cal5.focus === '2026-10-25' ? pass('Enter picks the day: the field gets 2026-10-25, it alone is pressed, one change event fires, focus stays') : fail(`calendar enter: ${JSON.stringify({ ...cal5, fired })}`);
+await page.keyboard.press('PageDown');
+const cal6 = await calState();
+cal6.focus === '2026-11-25' && cal6.title === 'November 2026' && cal6.prev === 'false' ? pass('Page Down goes to the same day next month, and the title says November 2026') : fail(`calendar pagedown: ${JSON.stringify(cal6)}`);
+await page.keyboard.down('Shift');
+await page.keyboard.press('PageDown');
+await page.keyboard.up('Shift');
+const cal7 = await calState();
+cal7.focus === '2027-03-31' && cal7.title === 'March 2027' && cal7.next === 'true' ? pass('Shift + Page Down goes a year on, stopping at the max (31 March 2027), where Next is switched off') : fail(`calendar year: ${JSON.stringify(cal7)}`);
+await page.keyboard.press('ArrowRight');
+const cal8 = await calState();
+cal8.focus === '2027-03-31' ? pass('an arrow past the max stays on the last day that can be picked') : fail(`calendar max: ${JSON.stringify(cal8)}`);
+await page.$eval(`${calRoot} [data-nav="1"]`, (k) => k.click());
+const cal9 = await calState();
+cal9.title === 'March 2027' ? pass('Next does nothing at the max month') : fail(`calendar next at max: ${JSON.stringify(cal9)}`);
+await page.click(`${calRoot} [data-nav="-1"]`);
+const cal10 = await calState();
+cal10.title === 'February 2027' && cal10.focus === '-1' ? pass('Previous shows the month before, and keeps focus') : fail(`calendar previous: ${JSON.stringify(cal10)}`);
+await page.click(`${calRoot} [data-date="2027-02-14"]`);
+const cal11 = await calState();
+cal11.value === '2027-02-14' && cal11.pressed.join() === '2027-02-14' ? pass('clicking a day picks it') : fail(`calendar click: ${JSON.stringify(cal11)}`);
+await page.$eval(`${calRoot} input`, (n) => { n.value = '2026-12-25'; n.dispatchEvent(new Event('input', { bubbles: true })); });
+const cal12 = await calState();
+cal12.title === 'December 2026' && cal12.pressed.join() === '2026-12-25' && cal12.tabbable.join() === '2026-12-25' ? pass('typing a date in the field moves the grid to it and presses it') : fail(`calendar typed: ${JSON.stringify(cal12)}`);
+const calDisabled = await page.evaluate((sel) => { const root = document.querySelector(sel); root.querySelector('input').value = '2026-10-05'; root.querySelector('input').dispatchEvent(new Event('change')); return [...root.querySelectorAll('.day:disabled')].map((d) => d.dataset.date); }, calRoot);
+calDisabled.length === 0 ? pass('no day inside min and max is switched off') : fail(`calendar disabled days: ${calDisabled}`);
+const calTag = await page.evaluate(() => {
+  const host = document.createElement('div');
+  host.innerHTML = '<simar-calendar label="Last seen" name="last-seen" value="2027-01-13" min="2027-01-10" first-day="1" lit="red"></simar-calendar>';
+  document.querySelector('main').append(host);
+  SimarUI.init(host);
+  const root = host.querySelector('[data-calendar]'), input = root?.querySelector('input');
+  const out = { input: input?.type, name: input?.name, value: input?.value, min: input?.min, label: input?.labels[0]?.textContent, lit: root?.dataset.lit, first: root?.querySelector('.cal__dow')?.textContent,
+    off: [...(root?.querySelectorAll('.day:disabled') ?? [])].map((d) => d.textContent).join(), pressed: root?.querySelector('[aria-pressed="true"]')?.dataset.date };
+  host.remove();
+  return out;
+});
+calTag.input === 'date' && calTag.name === 'last-seen' && calTag.value === '2027-01-13' && calTag.label === 'Last seen' && calTag.lit === 'red' && calTag.first === 'Mon' && calTag.off === '1,2,3,4,5,6,7,8,9' && calTag.pressed === '2027-01-13'
+  ? pass('<simar-calendar> expands to the same markup, with its label, name, value, min, first-day and lit') : fail(`calendar tag: ${JSON.stringify(calTag)}`);
+await page.setViewport({ width: 320, height: 700 });
+await wait(150);
+const cal13 = await page.evaluate(() => [...document.querySelectorAll('[data-calendar]')].map((root) => {
+  const r = root.querySelector('.cal').getBoundingClientRect();
+  return r.left >= 0 && r.right <= innerWidth && [...root.querySelectorAll('.cal .day, .cal .key')].every((n) => { const b = n.getBoundingClientRect(); return b.width >= 24 && b.height >= 24; });
+}).every(Boolean) && document.documentElement.scrollWidth <= innerWidth + 1);
+cal13 ? pass('the calendar fits a 320px screen and its days and keys stay 24px or larger') : fail('calendar overflows at 320px');
+await page.setViewport({ width: 1280, height: 800 });
+const calNoJs = await (async () => {
+  await page.setJavaScriptEnabled(false);
+  await page.goto(url());
+  const out = await page.evaluate(() => { const root = document.querySelector('[data-calendar]'); return { input: root.querySelector('input').type, value: root.querySelector('input').value, grid: !!root.querySelector('.cal') }; });
+  await page.setJavaScriptEnabled(true);
+  return out;
+})();
+calNoJs.input === 'date' && calNoJs.value === '2026-10-31' && !calNoJs.grid ? pass('without JavaScript it is the native date field, with its value') : fail(`calendar without JS: ${JSON.stringify(calNoJs)}`);
+
+// Events, several months, the dialog for a day with several, and booking more on the same day.
+await open(1280);
+const bk = '#booking [data-calendar]';
+await page.$eval(bk, (n) => n.scrollIntoView({ block: 'center', behavior: 'instant' }));
+const ev1 = await page.evaluate((sel) => {
+  const root = document.querySelector(sel);
+  const day = (key) => root.querySelector(`[data-date="${key}"]`);
+  return {
+    months: [...root.querySelectorAll('.cal__grid')].map((g) => g.getAttribute('aria-label')), live: root.querySelector('.cal [aria-live]').textContent,
+    navs: [...root.querySelectorAll('[data-nav]')].map((k) => k.closest('.cal__month') === root.querySelectorAll('.cal__month')[k.dataset.nav === '-1' ? 0 : 1]),
+    listHidden: root.querySelector('.calendar__events').hidden,
+    d19: [day('2026-12-19')?.dataset.events, day('2026-12-19')?.getAttribute('aria-label'), day('2026-12-19')?.disabled],
+    d5: day('2026-12-05')?.getAttribute('aria-label'), d6: day('2026-12-06')?.getAttribute('aria-label'),
+    note: root.querySelector('.calendar__note').textContent.trim(), noteRole: root.querySelector('.calendar__note').getAttribute('role'),
+  };
+}, bk);
+ev1.months.join() === 'December 2026,January 2027' && ev1.live === 'December 2026 to January 2027' && ev1.navs.every(Boolean)
+  ? pass('data-months="2" shows two named months, Previous on the first and Next on the last, and the live region names both') : fail(`calendar months: ${JSON.stringify(ev1)}`);
+ev1.listHidden && ev1.d19[0] === '3' && /December 19, 2026, 3 events$/.test(ev1.d19[1]) && ev1.d19[2] === false && /December 5, 2026, 1 event$/.test(ev1.d5) && !/event/.test(ev1.d6)
+  ? pass('the events list becomes marks on the days: a count in each booked day\'s name (3 events, 1 event), and a booked day stays pickable') : fail(`calendar events: ${JSON.stringify(ev1)}`);
+ev1.noteRole === 'status' && /^3 events on Saturday, December 19, 2026\.\s*Show 3 events$/.test(ev1.note) ? pass('under the grid, a status says the chosen day holds 3 events, with a key to show them') : fail(`calendar note: ${JSON.stringify(ev1)}`);
+await page.focus(`${bk} [data-date="2026-12-19"]`);
+await page.keyboard.press('Enter');
+await wait(300);
+const ev2 = await page.evaluate(() => {
+  const dialog = document.querySelector('#booking .calendar__dialog');
+  return { open: dialog.open, modal: dialog.matches(':modal'), name: document.getElementById(dialog.getAttribute('aria-labelledby'))?.textContent,
+    items: [...dialog.querySelectorAll('.calendar__list > li')].map((li) => li.querySelector('strong').textContent), focus: dialog.contains(document.activeElement) && document.activeElement.tagName };
+});
+ev2.open && ev2.modal && ev2.name === 'Saturday, December 19, 2026: 3 events' && ev2.items.join() === 'The Damned,X,The Cramps' && ev2.focus === 'H2'
+  ? pass('picking a day with several events opens a modal dialog, named for the day, listing them in time order, with focus on its heading') : fail(`calendar dialog: ${JSON.stringify(ev2)}`);
+await page.keyboard.press('Escape');
+await wait(300);
+const ev3 = await page.evaluate(() => ({ open: document.querySelector('#booking .calendar__dialog').open, focus: document.activeElement.dataset.date }));
+!ev3.open && ev3.focus === '2026-12-19' ? pass('Esc closes it and focus returns to the day') : fail(`calendar dialog Esc: ${JSON.stringify(ev3)}`);
+await page.click('#booking [data-show-events]');
+await wait(300);
+await page.click('#booking .calendar__dialog .key--accent');
+await wait(300);
+const ev4 = await page.evaluate(() => ({ open: document.querySelector('#booking .calendar__dialog').open, submitted: location.search }));
+!ev4.open && ev4.submitted === '' ? pass('the Show key reopens it, and Done closes it without submitting the form around the calendar') : fail(`calendar dialog Done: ${JSON.stringify(ev4)}`);
+await page.click(`${bk} [data-date="2026-12-05"]`);
+await wait(300);
+const ev5 = await page.evaluate(() => ({ open: document.querySelector('#booking .calendar__dialog').open, title: document.querySelector('#booking .calendar__dialog h2').textContent, items: document.querySelectorAll('#booking .calendar__list > li').length, note: document.querySelector('#booking .calendar__note').textContent.trim() }));
+ev5.open && ev5.title === 'Saturday, December 5, 2026: 1 event' && ev5.items === 1 && /^1 event on Saturday, December 5, 2026\.\s*Show 1 event$/.test(ev5.note) ? pass('a day with one event opens the dialog too, and the status under the grid counts it') : fail(`calendar one event: ${JSON.stringify(ev5)}`);
+await page.keyboard.press('Escape');
+await wait(250);
+await page.click(`${bk} [data-date="2026-12-06"]`);
+const ev6 = await page.evaluate(() => document.querySelector('#booking .calendar__note').textContent.trim());
+ev6 === 'No events on Sunday, December 6, 2026.' ? pass('a day with none says so') : fail(`calendar no events: ${ev6}`);
+await page.click(`${bk} [data-date="2026-12-19"]`);
+await wait(300);
+await page.keyboard.press('Escape');
+await wait(250);
+await page.select('#booking-time', '18:00');
+await page.type('#booking-band', 'Black Flag');
+await page.click('#booking button[type="submit"]');
+await wait(300);
+const ev7 = await page.evaluate(() => ({ count: document.querySelector('#booking [data-date="2026-12-19"]').dataset.events, name: document.querySelector('#booking [data-date="2026-12-19"]').getAttribute('aria-label'),
+  note: document.querySelector('#booking .calendar__note').textContent.trim(), search: location.search }));
+ev7.count === '4' && /4 events$/.test(ev7.name) && /^4 events on/.test(ev7.note) && ev7.search === '' ? pass('booking a fourth session on 19 December adds it to the list, and the day, its name and the status count 4') : fail(`calendar booking: ${JSON.stringify(ev7)}`);
+await page.click('#booking [data-show-events]');
+await wait(300);
+const ev8 = await page.evaluate(() => [...document.querySelectorAll('#booking .calendar__dialog .calendar__list strong')].map((n) => n.textContent).join());
+ev8 === 'The Damned,X,Black Flag,The Cramps' ? pass('the dialog lists the new session in time order (6 PM, between 4 PM and 8 PM)') : fail(`calendar booked order: ${ev8}`);
+await page.keyboard.press('Escape');
+await wait(250);
+await page.click('#booking [data-show-events]');
+await wait(300);
+const badge = await page.evaluate(() => { const st = getComputedStyle(document.querySelector('#booking [data-date="2026-12-19"]'), '::before'); return { text: st.content, border: parseFloat(st.borderTopWidth), style: st.borderTopStyle }; });
+badge.text === '"4"' && badge.border >= 1 && badge.style === 'solid' ? pass('the count sits in an outlined badge at the day\'s corner') : fail(`calendar badge: ${JSON.stringify(badge)}`);
+// Each event in the dialog has a checkbox (its words are its label) and a Delete key.
+const ck1 = await page.evaluate(() => [...document.querySelectorAll('#booking .calendar__list > li')].map((row) => {
+  const box = row.querySelector('input[type="checkbox"]'), del = row.querySelector('.calendar__event-delete');
+  return { box: !!box && box.labels[0]?.textContent.replace(/\s+/g, ' ').trim(), del: del?.getAttribute('aria-label'), big: [box?.closest('.well'), del].every((n) => { const r = n?.getBoundingClientRect(); return r && r.width >= 24 && r.height >= 24; }) };
+}));
+ck1.length === 4 && ck1.every((r) => r.box && r.del === `Delete ${r.box}` && r.big) && /^Sat 19 Dec, 4:00 PM X, mixing/.test(ck1[1].box)
+  ? pass('every event in the dialog has a checkbox labelled by its words and a Delete key named "Delete" plus those words, both 24px or larger') : fail(`calendar event controls: ${JSON.stringify(ck1)}`);
+await page.click('#booking .calendar__list > li:nth-child(2) input[type="checkbox"]');
+const ck2 = await page.evaluate(() => [...document.querySelectorAll('#booking .calendar__events > li[data-checked]')].map((li) => li.querySelector('strong').textContent));
+ck2.join() === 'X' ? pass('checking an event sets data-checked on its item in the list') : fail(`calendar check: ${ck2}`);
+await page.evaluate(() => document.querySelector('#booking [data-calendar]').addEventListener('calendar:delete', (e) => e.preventDefault(), { once: true }));
+await page.click('#booking .calendar__list > li:nth-child(2) .calendar__event-delete');
+const ck3 = await page.evaluate(() => document.querySelectorAll('#booking .calendar__events > li').length);
+ck3 === 8 ? pass('a page that cancels calendar:delete keeps the event') : fail(`calendar delete cancel: ${ck3} items`);
+await page.focus('#booking .calendar__list > li:nth-child(2) .calendar__event-delete');
+await page.keyboard.press('Enter');
+await wait(100);
+const ck4 = await page.evaluate(() => ({
+  items: [...document.querySelectorAll('#booking .calendar__events > li strong')].map((n) => n.textContent).join(), rows: [...document.querySelectorAll('#booking .calendar__list strong')].map((n) => n.textContent).join(),
+  title: document.querySelector('#booking .calendar__dialog h2').textContent, status: document.querySelector('#booking .calendar__dialog [role="status"]').textContent,
+  focus: document.activeElement.getAttribute('aria-label'), count: document.querySelector('#booking [data-date="2026-12-19"]').dataset.events,
+}));
+!/\bX\b/.test(ck4.items) && ck4.rows === 'The Damned,Black Flag,The Cramps' && ck4.title === 'Saturday, December 19, 2026: 3 events' && /^Deleted Sat 19 Dec, 4:00 PM X/.test(ck4.status) && /^Delete .*Black Flag/.test(ck4.focus) && ck4.count === '3'
+  ? pass('Delete removes the event from the list and the dialog, says so in a status, counts 3 again, and moves focus to the next Delete key') : fail(`calendar delete: ${JSON.stringify(ck4)}`);
+await page.click('#booking .calendar__dialog .key--accent');
+await wait(300);
+await page.click(`${bk} [data-date="2026-12-28"]`);
+await wait(300);
+await page.click('#booking .calendar__list .calendar__event-delete');
+await wait(200);
+const ck5 = await page.evaluate(() => ({ open: document.querySelector('#booking .calendar__dialog').open, focus: document.activeElement.dataset.date, count: document.querySelector('#booking [data-date="2026-12-28"]').dataset.events ?? null, note: document.querySelector('#booking .calendar__note').textContent.trim() }));
+!ck5.open && ck5.focus === '2026-12-28' && ck5.count === null && ck5.note === 'No events on Monday, December 28, 2026.' ? pass('deleting a day\'s last event closes the dialog, returns focus to the day, and the day shows none') : fail(`calendar last delete: ${JSON.stringify(ck5)}`);
+await page.focus(`${bk} [data-date="2026-12-31"]`);
+await page.keyboard.press('ArrowRight');
+const ev9 = await page.evaluate((sel) => ({ focus: document.activeElement.dataset.date, months: [...document.querySelectorAll(`${sel} .cal__grid`)].map((g) => g.getAttribute('aria-label')).join() }), bk);
+ev9.focus === '2027-01-01' && ev9.months === 'December 2026,January 2027' ? pass('the arrows cross from one shown month into the next without moving the view') : fail(`calendar cross month: ${JSON.stringify(ev9)}`);
+await page.keyboard.press('PageDown');
+const ev10 = await page.evaluate((sel) => ({ focus: document.activeElement.dataset.date, months: [...document.querySelectorAll(`${sel} .cal__grid`)].map((g) => g.getAttribute('aria-label')).join() }), bk);
+ev10.focus === '2027-02-01' && ev10.months === 'January 2027,February 2027' ? pass('Page Down past the last shown month moves the view on by one') : fail(`calendar view shift: ${JSON.stringify(ev10)}`);
+const evTag = await page.evaluate(() => {
+  const host = document.createElement('div');
+  host.innerHTML = '<simar-calendar label="Night" name="night" value="2027-01-13" months="3"><simar-event date="2027-01-13T21:00" title="Ramones">At CBGB</simar-event><simar-event date="2027-01-13T23:00" title="Blondie"></simar-event></simar-calendar>';
+  document.querySelector('main').append(host);
+  SimarUI.init(host);
+  const root = host.querySelector('[data-calendar]');
+  const out = { months: root.querySelectorAll('.cal__grid').length, items: [...root.querySelectorAll('.calendar__events > li')].map((li) => li.textContent.trim()), count: root.querySelector('[data-date="2027-01-13"]').dataset.events };
+  host.remove();
+  return out;
+});
+evTag.months === 3 && evTag.count === '2' && evTag.items.length === 2 && /Ramones, At CBGB$/.test(evTag.items[0]) && /Blondie$/.test(evTag.items[1])
+  ? pass('<simar-calendar months="3"> with <simar-event> children expands to three months and an events list') : fail(`calendar event tag: ${JSON.stringify(evTag)}`);
+await page.setViewport({ width: 320, height: 700 });
+await wait(150);
+const ev11 = await page.evaluate(() => {
+  return document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('#booking .cal__month')].every((m) => { const r = m.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; });
+});
+ev11 ? pass('at 320px the two months stack and fit, with no sideways scroll') : fail('calendar months overflow at 320px');
+await page.setViewport({ width: 1280, height: 800 });
+const evNoJs = await (async () => {
+  await page.setJavaScriptEnabled(false);
+  await page.goto(url());
+  const out = await page.evaluate(() => { const list = document.querySelector('#booking .calendar__events'); const r = list.getBoundingClientRect(); return { items: list.children.length, shown: r.height > 0 && getComputedStyle(list).visibility !== 'hidden', times: [...list.querySelectorAll('time')].every((t) => t.dateTime) }; });
+  await page.setJavaScriptEnabled(true);
+  return out;
+})();
+evNoJs.items === 7 && evNoJs.shown && evNoJs.times ? pass('without JavaScript the events are a visible list of 7 dated items') : fail(`calendar events without JS: ${JSON.stringify(evNoJs)}`);
+
+// ---- what's new (docs page) ------------------------------------------------------------------------
+console.log("\nWhat's new dialog");
+{
+  const version = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+  // A tab that looks like an ordinary visitor's browser (no automation flag), so the first visit is real.
+  const visitor = await browser.newPage();
+  await visitor.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+  await visitor.setViewport({ width: 1280, height: 900 });
+  const state = () => visitor.evaluate(() => {
+    const d = document.getElementById('whats-new');
+    return { open: d.open, modal: d.matches(':modal'), name: document.getElementById(d.getAttribute('aria-labelledby'))?.textContent, focus: d.contains(document.activeElement) && document.activeElement.localName, seen: localStorage.getItem('simar-ui:seen-version') };
+  });
+  await visitor.goto(url());
+  await visitor.evaluate(() => localStorage.removeItem('simar-ui:seen-version'));
+  await visitor.reload();
+  await wait(700);
+  const wn1 = await state();
+  wn1.open && wn1.modal && wn1.name === `What’s new in ${version}` && wn1.focus === 'h2' && wn1.seen === null ? pass(`a first visit opens it as a modal dialog named "What’s new in ${version}", with focus on its heading`) : fail(`what's new first visit: ${JSON.stringify(wn1)}`);
+  await visitor.keyboard.press('Escape');
+  await wait(300);
+  const wn2 = await state();
+  !wn2.open && wn2.seen === version ? pass('Esc closes it and the version is remembered') : fail(`what's new Esc: ${JSON.stringify(wn2)}`);
+  await visitor.reload();
+  await wait(700);
+  const wn3 = await state();
+  !wn3.open ? pass('it is not shown again for the same version') : fail(`what's new shown twice: ${JSON.stringify(wn3)}`);
+  await visitor.evaluate(() => localStorage.setItem('simar-ui:seen-version', '1.0.0'));
+  await visitor.reload();
+  await wait(700);
+  const wn4 = await state();
+  wn4.open ? pass('a visitor who saw an older version gets it again') : fail(`what's new after an older version: ${JSON.stringify(wn4)}`);
+  await visitor.click('#whats-new [data-whats-new-link]');
+  await wait(400);
+  const wn5 = await visitor.evaluate(() => ({ open: document.getElementById('whats-new').open, hash: location.hash, seen: localStorage.getItem('simar-ui:seen-version') }));
+  !wn5.open && wn5.hash === '#calendars' && wn5.seen === version ? pass('its link closes it (remembering the version) and goes to the calendar') : fail(`what's new link: ${JSON.stringify(wn5)}`);
+  await visitor.goto(url('?whats-new'));
+  await wait(700);
+  const wn6 = await state();
+  await visitor.click('#whats-new .key--accent');
+  await wait(300);
+  const wn7 = await state();
+  wn6.open && !wn7.open ? pass('?whats-new opens it even once seen, and Got it closes it') : fail(`what's new forced: ${JSON.stringify({ wn6, wn7 })}`);
+  await visitor.close();
+}
+await open(1280);
+const wn8 = await page.evaluate(() => document.getElementById('whats-new').open);
+!wn8 ? pass('a browser driven by tests never gets it unasked, so it cannot cover the page under test') : fail('what\'s new opened under automation');
+
 // ---- speed dial -----------------------------------------------------------------------------------
 console.log('\nSpeed dial');
 await open(1280);
@@ -1260,6 +1559,20 @@ const tb = await page.evaluate(async () => {
 });
 /No changes/.test(tb.before) && /--radius: 12px/.test(tb.during.css) && tb.during.radius === '12px' && tb.during.page !== '12px' ? pass('the theme builder changes only its preview and writes the CSS for what changed') : fail(`builder: ${JSON.stringify(tb)}`);
 /No changes/.test(tb.after) && tb.label && tb.cssLabel ? pass('Reset returns to the current style, and the sliders and CSS box are labelled') : fail(`builder reset: ${JSON.stringify(tb)}`);
+// Link color: a preset becomes --link on the preview only, written into the CSS, and Reset clears it.
+const tbLink = await page.evaluate(async () => {
+  const select = document.querySelector('#tb-link'), css = document.querySelector('#tb-css');
+  const link = document.querySelector('#token-preview a'), other = document.querySelector('main p a:not([class])');
+  const before = { preview: getComputedStyle(link).color, page: getComputedStyle(other).color };
+  select.value = 'indigo';
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  const during = { css: css.value, preview: getComputedStyle(link).color, page: getComputedStyle(other).color };
+  document.querySelector('#tb-reset').click();
+  return { label: select.labels[0]?.textContent, first: select.options[0].text, before, during, after: { value: select.value, css: css.value, preview: getComputedStyle(link).color } };
+});
+tbLink.label === 'Link color' && tbLink.first === 'Default (follows Highlight)' && /--link: #3f51b5;/.test(tbLink.during.css) && tbLink.during.preview !== tbLink.before.preview && tbLink.during.page === tbLink.before.page
+  ? pass('Link color sets --link on the preview\'s link only and writes it into the CSS') : fail(`builder link: ${JSON.stringify(tbLink)}`);
+tbLink.after.value === '' && /No changes/.test(tbLink.after.css) && tbLink.after.preview === tbLink.before.preview ? pass('Reset puts Link color back to Default') : fail(`builder link reset: ${JSON.stringify(tbLink)}`);
 
 // ---- tabs, traditional ----------------------------------------------------------------------------
 console.log('\nTabs, traditional');
@@ -1734,6 +2047,15 @@ for (let i = 0; i < 5; i++) {
   tabbed.push(await page.evaluate(() => { const a = document.activeElement; return !a || a === document.body ? 'browser' : a.closest('.gallery + .sheet--photo') ? 'dialog' : 'page'; }));
 }
 !tabbed.includes('page') && tabbed.filter((where) => where === 'dialog').length >= 3 ? pass('Tab stays inside the open dialog (never reaching the page behind it)') : fail(`gallery focus escaped: ${tabbed}`);
+// Where those Tabs end depends on whether the browser's toolbar takes a stop. If they end on a key, its tooltip
+// is open, and the first Esc dismisses the tooltip (WCAG 1.4.13); the next one closes the dialog.
+await wait(100);
+if (await page.evaluate(() => !!document.querySelector('.tooltip:popover-open'))) {
+  await page.keyboard.press('Escape');
+  await wait(100);
+  const tipOnly = await page.evaluate(() => ({ tip: !!document.querySelector('.tooltip:popover-open'), open: document.querySelector('.gallery + .sheet--photo').open }));
+  !tipOnly.tip && tipOnly.open ? pass('with a key\'s tooltip open, the first Esc dismisses only the tooltip') : fail(`gallery tooltip Esc: ${JSON.stringify(tipOnly)}`);
+}
 await page.keyboard.press('Escape');
 await wait(400);
 gs = await gdState();
@@ -2106,6 +2428,15 @@ expect('the closed bottom sheet is not in the tree', nodes.find((n) => n.role ==
 expect('an initials avatar is read as the person\'s name, not the letters', find('StaticText', 'Ellen Ripley') ?? nodes.find((n) => /Ellen Ripley/.test(n.name ?? '') && !/ER/.test(n.name ?? '')), Boolean);
 expect('rating stars are radios named in words ("3 stars")', find('radio', '3 stars'), (n) => n.checked === true);
 expect('the refresh key is a named button', find('button', 'Refresh'));
+expect('the calendar\'s date field is named "Screening night"', find('Date', 'Screening night'));
+expect('the chosen day is a pressed button named with its full date', find(/button/i, /October 31, 2026/), (n) => n.pressed === true);
+expect('the calendar\'s Previous month key is a named button', find('button', 'Previous month'));
+// Chrome leaves plain groups out of the filtered tree, so read the calendar's full tree for its month.
+const calTree = await page.accessibility.snapshot({ root: await page.$('[data-calendar] .cal'), interestingOnly: false });
+const calNodes = [];
+(function walk(n) { if (n) { calNodes.push(n); (n.children ?? []).forEach(walk); } })(calTree);
+expect('the calendar\'s month is a group named "October 2026"', calNodes.find((n) => n.role === 'group' && n.name === 'October 2026'));
+expect('a day with events is named with its count ("Saturday, December 19, 2026, 3 events")', find(/button/i, /December 19, 2026, 3 events/));
 const unnamed = nodes.filter((n) => ['button', 'slider', 'radio', 'checkbox', 'combobox', 'textbox', 'spinbutton'].includes(n.role) && !(n.name ?? '').trim());
 unnamed.length ? fail(`${unnamed.length} control(s) with no name: ${unnamed.slice(0, 4).map((n) => n.role).join(', ')}`) : pass('no control is nameless');
 

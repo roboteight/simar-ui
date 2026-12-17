@@ -64,6 +64,7 @@
     <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
   </svg>
   <header class="appbar">
     <a class="appbar__brand" href="#top"><svg class="appbar__mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 13Q32 4 55 13L53 33Q51 49 32 60Q13 49 11 33Z" fill="currentColor"/><path d="M13 21L30 26M51 21L34 26" stroke="var(--page)" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M15 28L28 30.5L26 34L16 32.5ZM49 28L36 30.5L38 34L48 32.5Z" fill="#36d27a"/><path d="M32 29L27.5 42H36.5Z" fill="none" stroke="var(--page)" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 38Q23 46 29.5 47M47 38Q41 46 34.5 47" stroke="var(--page)" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M21 49Q32 55 43 49" stroke="var(--page)" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M25 50.6V53M29 51.6V54.4M32 52V54.8M35 51.6V54.4M39 50.6V53" stroke="var(--page)" stroke-width="1.5" stroke-linecap="round"/></svg>simar-ui</a>
@@ -130,6 +131,7 @@
         <li>
           <span class="toc__group">Forms</span>
           <ul>
+          <li><a href="#calendars">Calendar</a></li>
           <li><a href="#checklists">Check list</a></li>
           <li><a href="#checks">Checkboxes and switches</a></li>
           <li><a href="#datalist">Datalist and autocomplete</a></li>
@@ -270,7 +272,7 @@
     </section>
     <section aria-labelledby="custom-build" data-no-html>
       <h3 id="custom-build">Custom build</h3>
-      <p class="note">The whole script is about 80 kB minified. A site that uses only a few components can download a smaller file instead: the core, which every build has (shared helpers, icons, tooltips, toasts, haptics and the accessibility check, about 15 kB), plus only the parts you pick. Pick a part for every component your markup uses, and <strong>Declarative tags</strong> too if you write <code>&lt;simar-*&gt;</code> tags. Everything starts off; <strong>Select all</strong> picks every part. This is the script only: the stylesheet stays one file.</p>
+      <p class="note">The whole script is about 80 kB minified. A site that uses only a few components can download a smaller file instead: the core, which every build has (shared helpers, icons, tooltips, toasts, haptics and the accessibility check, about 15 kB), plus only the parts you pick. Pick a part for every component your markup uses, and <strong>Declarative tags</strong> too if you write <code>&lt;simar-*&gt;</code> tags. Everything starts off; <strong>Select all</strong> picks every part. Each component also has one box beside its demo's <strong>HTML</strong> key, which is the same choice as its box here. This is the script only: the stylesheet stays one file.</p>
       <p class="note">Or <a href="dist/simar-ui.min.js" download>download the whole script (simar-ui.min.js)</a>.</p>
       <form class="custom-build needs-js" id="custom-build-form">
         <fieldset class="panel checklist" data-checklist data-all="Select all" data-done="parts chosen" data-no-html>
@@ -296,6 +298,7 @@
             <legend>Forms</legend>
             <div class="check-list">
               <label class="check"><span class="well"><input type="checkbox" name="part" value="suggest"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Autocomplete</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="calendar"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Calendar</span></label>
               <label class="check"><span class="well"><input type="checkbox" name="part" value="check"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Checkbox (mixed state)</span></label>
               <label class="check"><span class="well"><input type="checkbox" name="part" value="checklist"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Check list</span></label>
               <label class="check"><span class="well"><input type="checkbox" name="part" value="color"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Color field</span></label>
@@ -431,6 +434,7 @@
             <div class="field"><div class="field__head"><label class="field__label" for="tb-depth">Depth</label></div><input class="fader" id="tb-depth" type="range" min="0" max="2" step="0.1" value="1" data-token="--depth"></div>
             <div class="field"><div class="field__head"><label class="field__label" for="tb-travel">Key height</label></div><input class="fader" id="tb-travel" type="range" min="0" max="6" value="1" data-token="--travel" data-unit="px"></div>
             <div class="field"><div class="field__head"><label class="field__label" for="tb-ring">Outline width</label></div><input class="fader" id="tb-ring" type="range" min="0" max="4" step="0.5" value="0" data-token="--ring-w" data-unit="px"></div>
+            <div class="field"><div class="field__head"><label class="field__label" for="tb-link">Link color</label></div><span class="select"><select class="input" id="tb-link"><option value="" selected>Default (follows Highlight)</option><option value="green">Green</option><option value="blue">Blue</option><option value="amber">Amber</option><option value="red">Red</option><option value="violet">Violet</option><option value="deep-orange">Deep orange</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="lime">Lime</option><option value="light-green">Light green</option><option value="teal">Teal</option><option value="cyan">Cyan</option><option value="light-blue">Light blue</option><option value="indigo">Indigo</option><option value="deep-purple">Deep purple</option><option value="purple">Purple</option><option value="pink">Pink</option><option value="brown">Brown</option><option value="blue-grey">Blue grey</option></select><svg class="icon select__icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></div>
           </div>
           <div class="col-12 col-md-7">
             <div class="token-preview" id="token-preview">
@@ -439,7 +443,7 @@
                 <span class="well"><button type="button" class="key key--accent">Go</button></span>
               </div>
               <div class="field"><div class="field__head"><label class="field__label" for="tb-sample">Name</label></div><input class="input" id="tb-sample" value="Dallas"></div>
-              <article class="card"><div class="card__body"><h4 class="card__title">Jones</h4><p class="card__text">A card in the same settings.</p></div></article>
+              <article class="card"><div class="card__body"><h4 class="card__title">Jones</h4><p class="card__text">A card in the same settings, with <a href="#tokens">a link in its text</a>.</p></div></article>
             </div>
           </div>
         </div>
@@ -471,6 +475,7 @@
             <tr><th scope="row"><code>--wall-far-mix</code></th><td><code>0%</code></td><td>A second, darker wall line under a key.</td></tr>
             <tr><th scope="row"><code>--elev-y, --elev-blur, --elev-spread, --elev-a</code></th><td><code>1px, 2px, 0px, 8%</code></td><td>The shadow under panels, cards and blurbs.</td></tr>
             <tr><th scope="row"><code>--lit</code></th><td><code>#36d27a</code></td><td>The highlight color. Everything lit derives from it.</td></tr>
+            <tr><th scope="row"><code>--link</code></th><td>the highlight</td><td>The link color. Any color: links get a readable shade of it in light and dark. <code>--link-color</code> sets an exact color instead.</td></tr>
           </tbody>
         </table>
       </div>
@@ -537,10 +542,10 @@
           <tr><td><code>nolines</code> / <code>nocopy</code></td><td>code block</td><td>Leave off the line numbers (shown on blocks of two or more lines) or the copy button.</td></tr>
           <tr><td><code>data-months="2"</code></td><td>date range</td><td>Months shown side by side in the calendar.</td></tr>
           <tr><td><code>data-max-span="7"</code></td><td>date range</td><td>Longest allowed range, in days.</td></tr>
-          <tr><td><code>data-first-day="1"</code></td><td>date range</td><td>First day of the week: 0 is Sunday, 1 is Monday.</td></tr>
+          <tr><td><code>data-first-day="1"</code></td><td>date range, calendar</td><td>First day of the week: 0 is Sunday, 1 is Monday.</td></tr>
           <tr><td><code>name="faq"</code></td><td>accordion item</td><td>Items sharing a name open one at a time. Leave it off to let several stay open.</td></tr>
           <tr><td><code>command="show-modal" commandfor="id"</code></td><td>button</td><td>Opens the dialog with that id, no JavaScript needed.</td></tr>
-          <tr><td><code>&lt;simar-fader&gt;</code>, <code>&lt;simar-knob&gt;</code>, <code>&lt;simar-range&gt;</code>, <code>&lt;simar-range-knob&gt;</code>, <code>&lt;simar-keys&gt;</code>, <code>&lt;simar-button&gt;</code>, <code>&lt;simar-accordion&gt;</code>, <code>&lt;simar-code&gt;</code>, <code>&lt;simar-date-range&gt;</code></td><td>page</td><td>Short tags that expand to the full markup. Attributes: <code>label</code>, <code>name</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>value</code> (or <code>low</code>/<code>high</code>, <code>from</code>/<code>to</code>), <code>unit</code>, <code>prefix</code>, <code>marks</code>, <code>ticks</code>, <code>labels</code>, <code>lit</code>, <code>haptic</code>.</td></tr>
+          <tr><td><code>&lt;simar-fader&gt;</code>, <code>&lt;simar-knob&gt;</code>, <code>&lt;simar-range&gt;</code>, <code>&lt;simar-range-knob&gt;</code>, <code>&lt;simar-keys&gt;</code>, <code>&lt;simar-button&gt;</code>, <code>&lt;simar-accordion&gt;</code>, <code>&lt;simar-code&gt;</code>, <code>&lt;simar-date-range&gt;</code>, <code>&lt;simar-calendar&gt;</code></td><td>page</td><td>Short tags that expand to the full markup. Attributes: <code>label</code>, <code>name</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>value</code> (or <code>low</code>/<code>high</code>, <code>from</code>/<code>to</code>), <code>unit</code>, <code>prefix</code>, <code>marks</code>, <code>ticks</code>, <code>labels</code>, <code>lit</code>, <code>haptic</code>.</td></tr>
           <tr><td><code>SimarUI.init(element)</code></td><td>script</td><td>Enhances markup added after page load, such as from a framework.</td></tr>
           <tr><td><code>html[data-js="on"]</code></td><td>CSS</td><td>Set by the script when it runs, so your own CSS can style the with-JavaScript and without-JavaScript cases.</td></tr>
         </tbody>
@@ -1432,6 +1437,94 @@
     </section>
 
 <h2 class="group" id="forms">Forms</h2>
+
+    <section aria-labelledby="calendars">
+      <h3 id="calendars">Calendar</h3>
+      <p class="note">One native <code>&lt;input type="date"&gt;</code> stays the source of truth, so typing, <code>min</code>/<code>max</code> and form submission all work without JavaScript. With JS, a month grid shows in the page under the field (<code>data-months</code> shows more than one): click a day, or move with the arrow keys and press Enter. Home and End go to the start and end of the week, Page Up and Page Down change the month, and Shift with Page Up or Page Down changes the year. It follows the date picker grid of the WAI-ARIA Authoring Practices, with native buttons for the days. Events are a plain list of <code>&lt;time datetime&gt;</code> items, readable without JavaScript; with it, each day shows how many it holds in a small outlined badge, and picking a booked day opens a dialog listing its events. In the dialog, <code>data-event-check</code> gives each event a checkbox and <code>data-event-delete</code> a Delete key. A booked day can still be picked, so it can take more.</p>
+
+      <fieldset class="panel">
+        <legend>Midnight screening</legend>
+        <div class="calendar" data-calendar data-first-day="1">
+          <label class="calendar__field"><span class="field__label">Screening night</span><input type="date" name="screening" value="2026-10-31" min="2026-10-01" max="2027-03-31"></label>
+        </div>
+        <script type="text/plain" data-example="Tag">
+          <simar-calendar label="Screening night" name="screening" value="2026-10-31"
+                          min="2026-10-01" max="2027-03-31" first-day="1"></simar-calendar>
+        </script>
+        <script type="text/plain" data-example="JavaScript">
+          const night = document.querySelector('[name="screening"]');
+
+          // The date input is the source of truth. "change" fires when a day is picked
+          // in the grid or typed in the field. The value is YYYY-MM-DD.
+          night.addEventListener('change', () => console.log(night.value));
+        </script>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Any date, weeks from Sunday</legend>
+        <div class="calendar" data-calendar data-lit="blue">
+          <label class="calendar__field"><span class="field__label">Gig date</span><input type="date" name="gig"></label>
+        </div>
+        <script type="text/plain" data-example="Tag">
+          <!-- No value: the grid opens on this month. lit recolours just this component -->
+          <simar-calendar label="Gig date" name="gig" lit="blue"></simar-calendar>
+        </script>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Studio bookings, two months</legend>
+        <form class="booking" id="booking" data-booking>
+          <div class="calendar" data-calendar data-months="2" data-first-day="1" data-event-check data-event-delete>
+            <label class="calendar__field"><span class="field__label">Session date</span><input type="date" name="session-date" value="2026-12-19" min="2026-12-01" required></label>
+            <ul class="calendar__events" aria-label="Booked sessions">
+            <li><time datetime="2026-12-05T18:00">Sat 5 Dec, 6:00 PM</time> <strong>Bad Brains</strong>, rehearsal in the live room, 3 hours</li>
+            <li><time datetime="2026-12-19T12:00">Sat 19 Dec, 12:00 PM</time> <strong>The Damned</strong>, rehearsal in the live room, 3 hours</li>
+            <li><time datetime="2026-12-19T16:00">Sat 19 Dec, 4:00 PM</time> <strong>X</strong>, mixing in the control room, 2 hours</li>
+            <li><time datetime="2026-12-19T20:00">Sat 19 Dec, 8:00 PM</time> <strong>The Cramps</strong>, recording in the live room, 4 hours</li>
+            <li><time datetime="2026-12-28T15:00">Mon 28 Dec, 3:00 PM</time> <strong>Television</strong>, mixing in the control room, 2 hours</li>
+            <li><time datetime="2027-01-09T14:00">Sat 9 Jan, 2:00 PM</time> <strong>Siouxsie and the Banshees</strong>, recording in the live room, 4 hours</li>
+            <li><time datetime="2027-01-09T19:00">Sat 9 Jan, 7:00 PM</time> <strong>The Germs</strong>, rehearsal in the live room, 2 hours</li>
+            </ul>
+          </div>
+          <div class="booking__fields">
+            <div class="field">
+              <div class="field__head"><label class="field__label" for="booking-time">Time</label></div>
+              <span class="select"><select class="input" id="booking-time" name="session-time"><option value="10:00">10:00 AM</option><option value="12:00">12:00 PM</option><option value="14:00">2:00 PM</option><option value="16:00">4:00 PM</option><option value="18:00">6:00 PM</option><option value="20:00">8:00 PM</option></select><svg class="icon select__icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+            </div>
+            <div class="field">
+              <div class="field__head"><label class="field__label" for="booking-band">Band</label><span class="field__flag">Required</span></div>
+              <input class="input" id="booking-band" name="band" type="text" required autocomplete="off">
+            </div>
+          </div>
+          <span class="well"><button class="key key--accent" type="submit">Book session</button></span>
+        </form>
+        <script type="text/plain" data-example="Tag">
+          <!-- Events are a list of <time datetime> items, and a day can hold several. Picking a booked day
+               opens a dialog listing them; event-check and event-delete add a checkbox and a Delete key to each. -->
+          <simar-calendar label="Session date" name="session-date" value="2026-12-19" min="2026-12-01" months="2" first-day="1"
+                          event-check event-delete>
+            <simar-event date="2026-12-19T12:00" title="The Damned">Rehearsal in the live room, 3 hours</simar-event>
+            <simar-event date="2026-12-19T16:00" title="X">Mixing in the control room, 2 hours</simar-event>
+          </simar-calendar>
+        </script>
+        <script type="text/plain" data-example="JavaScript">
+          const list = document.querySelector('#booking .calendar__events');
+
+          // The list is the source of the events: add an item and the grid shows it.
+          const item = document.createElement('li');
+          item.innerHTML = '<time datetime="2026-12-19T22:00">Sat 19 Dec, 10:00 PM</time> <strong>Black Flag</strong>';
+          list.append(item);
+
+          // Delete asks first: cancel the event to keep the item (or to delete it on your server first).
+          list.closest('[data-calendar]').addEventListener('calendar:delete', (e) => {
+            if (!confirm(`Delete ${e.detail.item.textContent.trim()}?`)) e.preventDefault();
+          });
+
+          // A checked event has data-checked on its list item.
+          const done = list.querySelectorAll('li[data-checked]');
+        </script>
+      </fieldset>
+    </section>
 
     <section aria-labelledby="checks">
       <h3 id="checks">Checkboxes and switches</h3>
@@ -3369,6 +3462,25 @@
       </fieldset>
     </section>
   </main>
+  <!-- What's new: shown once per version (docs/page.js remembers the version seen). Keep data-version in step
+       with package.json; tests/pwa.mjs checks it. -->
+  <dialog class="sheet whats-new" id="whats-new" data-version="1.3.1" aria-labelledby="whats-new-title">
+    <form method="dialog">
+      <header class="sheet__head">
+        <h2 id="whats-new-title" tabindex="-1" autofocus>What’s new in 1.3.1</h2>
+        <span class="well"><button class="key key--sq" value="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></span>
+      </header>
+      <ul class="whats-new__list">
+        <li><strong>Calendar.</strong> Month grids in the page for picking a day, one or several months at a time. Events show as a count on each day; picking a booked day opens a dialog listing them, with an optional checkbox and Delete key for each. <a href="#calendars" data-whats-new-link>See the calendar</a></li>
+        <li><strong>Custom build.</strong> Each component has one box beside its demo’s HTML key, the same choice as its box in the Custom build list, and the Download build key now takes the bottom corner.</li>
+        <li><strong>Link color.</strong> Set <code>--link</code> to any color and links take it, kept readable in light and dark. The Theme builder has a Link color choice.</li>
+        <li><strong>Date range.</strong> The chosen start and end days use the accent color, so their numbers read clearly in every palette.</li>
+      </ul>
+      <footer class="sheet__actions">
+        <span class="well"><button class="key key--accent" value="close">Got it</button></span>
+      </footer>
+    </form>
+  </dialog>
   <aside class="side-menu side-menu--end needs-js" id="settings-menu" data-side-menu aria-label="Page settings" hidden>
     <button type="button" class="key key--sq side-menu__toggle" id="settings-toggle" aria-label="Page settings" aria-expanded="false" aria-controls="settings-drawer"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
     <div class="panel side-menu__panel" id="settings-drawer" data-haptic="off" hidden>

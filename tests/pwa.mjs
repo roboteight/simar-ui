@@ -21,6 +21,8 @@ manifest.name && manifest.start_url && manifest.display === 'standalone' && !mis
   ? pass('the manifest names the app and lists 192, 512 and maskable icons that exist') : fail(`manifest problem; missing: ${missing.map((m) => m.src)}`);
 const swSource = readFileSync(path.join(root, 'sw.js'), 'utf8');
 swSource.includes(`const VERSION = '${pkg.version}'`) ? pass(`sw.js VERSION matches package.json (${pkg.version})`) : fail(`sw.js VERSION is out of step with package.json ${pkg.version}`);
+const newsVersion = readFileSync(path.join(root, 'index.html'), 'utf8').match(/id="whats-new" data-version="([^"]+)"/)?.[1];
+newsVersion === pkg.version && readFileSync(path.join(root, 'index.html'), 'utf8').includes(`What’s new in ${pkg.version}`) ? pass(`the What's new dialog is for this version (${pkg.version})`) : fail(`the What's new dialog says ${newsVersion}, package.json says ${pkg.version}: write its notes for the new version`);
 const listed = [...swSource.matchAll(/^\s+'([^']+)',$/gm)].map((m) => m[1]).filter((f) => f !== './');
 const notThere = listed.filter((f) => !existsSync(path.join(root, f)));
 !notThere.length ? pass(`all ${listed.length} cached files exist`) : fail(`sw.js lists files that don't exist: ${notThere}`);

@@ -1,6 +1,6 @@
 (() => {
   // src/icons.svg
-  var icons_default = '<svg xmlns="http://www.w3.org/2000/svg" hidden>\n  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10" /><path d="M18.4 6.6a9 9 0 1 1-12.77.04" /></symbol>\n  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>\n  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></symbol>\n  <symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /><path d="M3 20V4" /></symbol>\n  <symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="M21 4v16" /><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /></symbol>\n  <symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol>\n  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01" /><path d="M3 18h.01" /><path d="M3 6h.01" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M8 6h13" /></symbol>\n  <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></symbol>\n  <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>\n  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>\n  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></symbol>\n  <symbol id="i-align-left" viewBox="0 0 24 24"><path d="M21 5H3" /><path d="M15 12H3" /><path d="M17 19H3" /></symbol>\n  <symbol id="i-align-center" viewBox="0 0 24 24"><path d="M21 5H3" /><path d="M17 12H7" /><path d="M19 19H5" /></symbol>\n  <symbol id="i-align-right" viewBox="0 0 24 24"><path d="M21 5H3" /><path d="M21 12H9" /><path d="M21 19H7" /></symbol>\n  <symbol id="i-align-justify" viewBox="0 0 24 24"><path d="M3 5h18" /><path d="M3 12h18" /><path d="M3 19h18" /></symbol>\n  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>\n  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>\n  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></symbol>\n  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></symbol>\n  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>\n  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>\n  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></symbol>\n  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>\n  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></symbol>\n  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></symbol>\n  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>\n  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>\n  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>\n  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></symbol>\n  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>\n  <symbol id="i-locate-fixed" viewBox="0 0 24 24"><line x1="2" x2="5" y1="12" y2="12" /><line x1="19" x2="22" y1="12" y2="12" /><line x1="12" x2="12" y1="2" y2="5" /><line x1="12" x2="12" y1="19" y2="22" /><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="3" /></symbol>\n  <symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>\n  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>\n  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>\n  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>\n  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>\n  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>\n  <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol>\n  <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>\n  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>\n</svg>\n';
+  var icons_default = '<svg xmlns="http://www.w3.org/2000/svg" hidden>\n  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10" /><path d="M18.4 6.6a9 9 0 1 1-12.77.04" /></symbol>\n  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>\n  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></symbol>\n  <symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /><path d="M3 20V4" /></symbol>\n  <symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="M21 4v16" /><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /></symbol>\n  <symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol>\n  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01" /><path d="M3 18h.01" /><path d="M3 6h.01" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M8 6h13" /></symbol>\n  <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></symbol>\n  <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>\n  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>\n  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></symbol>\n  <symbol id="i-align-left" viewBox="0 0 24 24"><path d="M21 5H3" /><path d="M15 12H3" /><path d="M17 19H3" /></symbol>\n  <symbol id="i-align-center" viewBox="0 0 24 24"><path d="M21 5H3" /><path d="M17 12H7" /><path d="M19 19H5" /></symbol>\n  <symbol id="i-align-right" viewBox="0 0 24 24"><path d="M21 5H3" /><path d="M21 12H9" /><path d="M21 19H7" /></symbol>\n  <symbol id="i-align-justify" viewBox="0 0 24 24"><path d="M3 5h18" /><path d="M3 12h18" /><path d="M3 19h18" /></symbol>\n  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>\n  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>\n  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></symbol>\n  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></symbol>\n  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>\n  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>\n  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></symbol>\n  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>\n  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></symbol>\n  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></symbol>\n  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>\n  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>\n  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>\n  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></symbol>\n  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>\n  <symbol id="i-locate-fixed" viewBox="0 0 24 24"><line x1="2" x2="5" y1="12" y2="12" /><line x1="19" x2="22" y1="12" y2="12" /><line x1="12" x2="12" y1="2" y2="5" /><line x1="12" x2="12" y1="19" y2="22" /><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="3" /></symbol>\n  <symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>\n  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>\n  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>\n  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>\n  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>\n  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>\n  <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol>\n  <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>\n  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>\n  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>\n</svg>\n';
 
   // src/audit.js
   var seen = /* @__PURE__ */ new WeakSet();
@@ -172,7 +172,8 @@
       tip.setAttribute("role", "tooltip");
       tip.setAttribute("popover", "manual");
       tip.textContent = text;
-      const name = (trigger.getAttribute("aria-label") ?? trigger.textContent ?? "").trim();
+      const labelled = trigger.getAttribute("aria-labelledby")?.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+      const name = (trigger.getAttribute("aria-label") || labelled || trigger.textContent || [...trigger.labels ?? []].map((l) => l.textContent).join(" ") || "").trim();
       if (!name) {
         trigger.setAttribute("aria-label", text);
         report(trigger, "is named only by its tooltip, which needs JavaScript. Add an aria-label in the markup so it is named without it.");
@@ -280,6 +281,7 @@
     "knob",
     "dialog",
     "daterange",
+    "calendar",
     "timepicker",
     "code",
     "check",
@@ -651,6 +653,21 @@
         node.getAttribute(`${side}-label`) ?? label
       )}</span><input type="date"${attr(node, "min")}${attr(node, "max")}${attr(node, side, "value")}${name ? ` name="${esc(name)}-${side}"` : ""}${flag(node, "required")}></label>`;
       return `<div${rootAttrs(node, "daterange")} data-daterange${attr(node, "months", "data-months")}${attr(node, "max-span", "data-max-span")}${attr(node, "first-day", "data-first-day")}>${field("from", "From")}${field("to", "To")}</div>`;
+    },
+    // <simar-calendar label="Session date" name="session-date" value="2026-12-19" min="2026-12-01" months="2" first-day="1">
+    //   <simar-event date="2026-12-19T12:00" title="The Damned">Rehearsal in the live room</simar-event>
+    // </simar-calendar>
+    "simar-calendar": (node) => {
+      const lang = document.documentElement.lang || void 0;
+      const events = [...node.querySelectorAll("simar-event")].map((event) => {
+        const date = event.getAttribute("date") ?? "";
+        const [y, m, d, h, min] = date.split(/[-T:]/).map(Number);
+        const when = Number.isNaN(d) || d === void 0 ? date : new Intl.DateTimeFormat(lang, h === void 0 || Number.isNaN(h) ? { dateStyle: "medium" } : { dateStyle: "medium", timeStyle: "short" }).format(new Date(y, m - 1, d, h || 0, min || 0));
+        const title = event.getAttribute("title");
+        const detail = event.innerHTML.trim();
+        return `<li><time datetime="${esc(date)}">${esc(when)}</time> ${title ? `<strong>${esc(title)}</strong>` : ""}${title && detail ? ", " : ""}${detail}</li>`;
+      });
+      return `<div${rootAttrs(node, "calendar")} data-calendar${attr(node, "months", "data-months")}${attr(node, "first-day", "data-first-day")}${flag(node, "event-check").replace(" event-check", " data-event-check")}${flag(node, "event-delete").replace(" event-delete", " data-event-delete")}><label class="calendar__field"><span class="field__label">${esc(node.getAttribute("label") ?? "Date")}</span><input type="date"${attr(node, "name")}${attr(node, "value")}${attr(node, "min")}${attr(node, "max")}${flag(node, "required")}></label>${events.length ? `<ul class="calendar__events" aria-label="${esc(node.getAttribute("events-label") ?? "Events")}">${events.join("")}</ul>` : ""}</div>`;
     }
   };
   var expandTags = (scope = document) => {
@@ -1155,6 +1172,283 @@
     }
   };
   register("daterange", enhanceDateRanges);
+
+  // src/components/calendar.js
+  var iso2 = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  var parseISO2 = (text) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text ?? "")) return null;
+    const [y, m, d] = text.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  };
+  var addDays2 = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  var monthStart2 = (d, offset = 0) => new Date(d.getFullYear(), d.getMonth() + offset, 1);
+  var shiftMonths = (d, n) => {
+    const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate();
+    return new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last));
+  };
+  var plural = (n) => `${n} ${n === 1 ? "event" : "events"}`;
+  var calendars = 0;
+  var enhanceCalendars = (claim) => {
+    for (const root of claim("[data-calendar]")) {
+      const input = root.querySelector('input[type="date"]');
+      if (!input) continue;
+      const index = calendars++;
+      const months = Math.max(1, num(root.dataset.months, 1));
+      const firstDay = num(root.dataset.firstDay, 0);
+      const minDate = parseISO2(input.min);
+      const maxDate = parseISO2(input.max);
+      const now = /* @__PURE__ */ new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const lang = document.documentElement.lang || void 0;
+      const monthName = new Intl.DateTimeFormat(lang, { month: "long", year: "numeric" });
+      const weekday = new Intl.DateTimeFormat(lang, { weekday: "short" });
+      const fullDate = new Intl.DateTimeFormat(lang, { dateStyle: "full" });
+      const list = root.querySelector(".calendar__events");
+      const canCheck = root.hasAttribute("data-event-check");
+      const canDelete = root.hasAttribute("data-event-delete");
+      const inBounds = (d) => (!minDate || d >= minDate) && (!maxDate || d <= maxDate);
+      const clamp = (d) => minDate && d < minDate ? minDate : maxDate && d > maxDate ? maxDate : d;
+      let events = /* @__PURE__ */ new Map();
+      const readEvents = () => {
+        events = /* @__PURE__ */ new Map();
+        for (const item of list?.querySelectorAll(":scope > li") ?? []) {
+          const key = item.querySelector("time[datetime]")?.getAttribute("datetime").slice(0, 10);
+          if (!parseISO2(key)) continue;
+          if (!events.has(key)) events.set(key, []);
+          events.get(key).push(item);
+        }
+        for (const items of events.values()) items.sort((a, b) => a.querySelector("time").getAttribute("datetime").localeCompare(b.querySelector("time").getAttribute("datetime")));
+      };
+      let chosen = parseISO2(input.value);
+      let view = monthStart2(chosen ?? clamp(today));
+      root.classList.add("is-enhanced");
+      const cal = el("div", "calendar__cal cal", root);
+      const body = el("div", "cal__months", cal);
+      const shown = el("span", "visually-hidden", cal);
+      shown.setAttribute("aria-live", "polite");
+      let note = null;
+      let dialog = null;
+      let dialogList = null;
+      let dialogTitle = null;
+      let dialogStatus = null;
+      if (list) {
+        list.hidden = true;
+        note = el("div", "calendar__note", cal);
+        note.setAttribute("role", "status");
+        dialog = el("dialog", "sheet calendar__dialog", root);
+        dialog.setAttribute("closedby", "any");
+        dialog.setAttribute("aria-labelledby", `calendar-${index}-title`);
+        dialog.innerHTML = `<div class="calendar__sheet"><header class="sheet__head"><h2 id="calendar-${index}-title" tabindex="-1" autofocus>Events</h2>
+        <span class="well"><button type="button" class="key key--sq" data-close aria-label="Close">${icon("x")}</button></span></header>
+        <ul class="calendar__list" role="list"></ul><p class="visually-hidden" role="status"></p>
+        <footer class="sheet__actions"><span class="well"><button type="button" class="key key--accent" data-close>Done</button></span></footer></div>`;
+        dialogList = dialog.querySelector(".calendar__list");
+        dialogStatus = dialog.querySelector('[role="status"]');
+        dialogTitle = dialog.querySelector("h2");
+        dialog.addEventListener("click", (e) => {
+          if (e.target.closest("[data-close]") || e.target === dialog) dialog.close();
+        });
+      }
+      const day = (d) => {
+        const key = iso2(d);
+        const count = events.get(key)?.length ?? 0;
+        const isChosen = chosen && +d === +chosen;
+        const classes = ["day", isChosen && "is-start is-end", +d === +today && "is-today", count && "has-events"].filter(Boolean).join(" ");
+        return `<button type="button" class="${classes}" data-date="${key}" tabindex="-1" aria-pressed="${Boolean(isChosen)}"${+d === +today ? ' aria-current="date"' : ""}${count ? ` data-events="${count}"` : ""} aria-label="${fullDate.format(d)}${count ? `, ${plural(count)}` : ""}"${inBounds(d) ? "" : " disabled"}>${d.getDate()}</button>`;
+      };
+      const nav = (dir) => {
+        const off = dir < 0 ? minDate && view <= monthStart2(minDate) : maxDate && monthStart2(view, months - 1) >= monthStart2(maxDate);
+        return `<span class="well"><button type="button" class="key key--sq" data-nav="${dir}" aria-label="${dir < 0 ? "Previous" : "Next"} month"
+        aria-disabled="${Boolean(off)}">${icon(dir < 0 ? "chevron-left" : "chevron-right")}</button></span>`;
+      };
+      const cell = (key) => key && body.querySelector(`[data-date="${key}"]:not(:disabled)`);
+      let tips = [];
+      const render = (focusKey) => {
+        const parts2 = [];
+        for (let m = 0; m < months; m++) {
+          const first = monthStart2(view, m);
+          const length = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+          let cells = "";
+          for (let i = 0; i < 7; i++) {
+            cells += `<span class="cal__dow" aria-hidden="true">${weekday.format(new Date(2023, 0, 1 + (firstDay + i) % 7))}</span>`;
+          }
+          cells += "<span></span>".repeat((first.getDay() - firstDay + 7) % 7);
+          for (let n = 1; n <= length; n++) cells += day(new Date(first.getFullYear(), first.getMonth(), n));
+          const title = monthName.format(first);
+          parts2.push(`<div class="cal__month"><div class="cal__head">${m === 0 ? nav(-1) : "<span></span>"}
+          <span class="cal__title">${title}</span>${m === months - 1 ? nav(1) : "<span></span>"}</div>
+          <div class="cal__grid" role="group" aria-label="${title}">${cells}</div></div>`);
+        }
+        body.innerHTML = parts2.join("");
+        const span = months === 1 ? monthName.format(view) : `${monthName.format(view)} to ${monthName.format(monthStart2(view, months - 1))}`;
+        if (shown.textContent !== span) shown.textContent = span;
+        for (const old of tips) {
+          if (tipState.showing === old) tipState.showing = null;
+          old.remove();
+        }
+        tips = enhanceTooltips(body);
+        const target = cell(focusKey) ?? cell(chosen && iso2(chosen)) ?? cell(iso2(today)) ?? body.querySelector(".day:not(:disabled)");
+        if (target) {
+          target.tabIndex = 0;
+          if (focusKey) target.focus();
+        }
+      };
+      const showNote = () => {
+        if (!note) return;
+        const items = chosen ? events.get(iso2(chosen)) ?? [] : [];
+        note.replaceChildren();
+        if (!chosen) return;
+        const when = fullDate.format(chosen);
+        if (!items.length) {
+          el("p", "calendar__note-text", note).textContent = `No events on ${when}.`;
+          return;
+        }
+        el("p", "calendar__note-text", note).textContent = `${plural(items.length)} on ${when}.`;
+        const well = el("span", "well", note);
+        const key = el("button", "key", well);
+        key.type = "button";
+        key.dataset.showEvents = "";
+        key.textContent = `Show ${plural(items.length)}`;
+      };
+      const BOX = `<span class="well"><input type="checkbox"><span class="key key--box">${icon("check")}${icon("minus")}</span></span>`;
+      const words = (item) => item.textContent.replace(/\s+/g, " ").trim();
+      const eventRow = (item) => {
+        const row = el("li", "calendar__event");
+        row.source = item;
+        const body2 = el(canCheck ? "label" : "div", canCheck ? "check calendar__event-body" : "calendar__event-body", row);
+        if (canCheck) {
+          body2.innerHTML = BOX;
+          const box = body2.querySelector("input");
+          box.checked = item.hasAttribute("data-checked");
+          box.addEventListener("change", () => item.toggleAttribute("data-checked", box.checked));
+        }
+        el("span", "calendar__event-text", body2).innerHTML = item.innerHTML;
+        if (canDelete) {
+          const well = el("span", "well", row);
+          const key = el("button", "key key--sq calendar__event-delete", well);
+          key.type = "button";
+          key.setAttribute("aria-label", `Delete ${words(item)}`);
+          key.dataset.tooltip = "Delete";
+          key.innerHTML = icon("trash");
+        }
+        return row;
+      };
+      const titleDialog = (count) => {
+        dialogTitle.textContent = `${fullDate.format(chosen)}: ${plural(count)}`;
+      };
+      let rowTips = [];
+      const openDialog = () => {
+        const items = chosen && events.get(iso2(chosen));
+        if (!dialog || !items?.length) return;
+        titleDialog(items.length);
+        dialogStatus.textContent = "";
+        for (const old of rowTips) {
+          if (tipState.showing === old) tipState.showing = null;
+          old.remove();
+        }
+        dialogList.replaceChildren(...items.map(eventRow));
+        rowTips = enhanceTooltips(dialogList);
+        dialog.showModal();
+      };
+      dialog?.addEventListener("click", (e) => {
+        const key = e.target.closest(".calendar__event-delete");
+        if (!key) return;
+        const row = key.closest(".calendar__event");
+        const item = row.source;
+        const go = root.dispatchEvent(new CustomEvent("calendar:delete", { bubbles: true, cancelable: true, detail: { item, date: iso2(chosen) } }));
+        if (!go) return;
+        const next = row.nextElementSibling ?? row.previousElementSibling;
+        const name = words(item);
+        if (tipState.showing?.matches(":popover-open")) tipState.showing.hidePopover();
+        row.remove();
+        item.remove();
+        if (!dialogList.children.length) {
+          dialog.close();
+          return;
+        }
+        titleDialog(dialogList.children.length);
+        dialogStatus.textContent = `Deleted ${name}.`;
+        (next?.querySelector(".calendar__event-delete") ?? dialogTitle).focus();
+      });
+      dialog?.addEventListener("close", () => setTimeout(() => {
+        if (!root.contains(document.activeElement) || document.activeElement === dialog) cell(chosen && iso2(chosen))?.focus();
+      }));
+      const write = (d) => {
+        chosen = d;
+        input.value = iso2(d);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      cal.addEventListener("click", (e) => {
+        const key = e.target.closest("[data-nav]");
+        if (key) {
+          if (key.getAttribute("aria-disabled") === "true") return;
+          view = monthStart2(view, +key.dataset.nav);
+          render();
+          body.querySelector(`[data-nav="${key.dataset.nav}"]`)?.focus();
+          return;
+        }
+        if (e.target.closest("[data-show-events]")) {
+          openDialog();
+          return;
+        }
+        const button = e.target.closest(".day");
+        if (!button || button.disabled) return;
+        write(parseISO2(button.dataset.date));
+        render(button.dataset.date);
+        showNote();
+        openDialog();
+      });
+      body.addEventListener("keydown", (e) => {
+        const button = e.target.closest(".day");
+        if (!button) return;
+        const d = parseISO2(button.dataset.date);
+        const offset = (d.getDay() - firstDay + 7) % 7;
+        const years = e.shiftKey ? 12 : 1;
+        const moves = {
+          ArrowLeft: addDays2(d, -1),
+          ArrowRight: addDays2(d, 1),
+          ArrowUp: addDays2(d, -7),
+          ArrowDown: addDays2(d, 7),
+          Home: addDays2(d, -offset),
+          End: addDays2(d, 6 - offset),
+          PageUp: shiftMonths(d, -years),
+          PageDown: shiftMonths(d, years)
+        };
+        const target = moves[e.key];
+        if (!target) return;
+        e.preventDefault();
+        const land = clamp(target);
+        if (+land === +d) return;
+        if (land < view) view = monthStart2(land);
+        else if (land >= monthStart2(view, months)) view = monthStart2(land, 1 - months);
+        render(iso2(land));
+      });
+      const read = () => {
+        const typed = parseISO2(input.value);
+        if (typed && chosen && +typed === +chosen) return;
+        chosen = typed;
+        if (typed && (typed < view || typed >= monthStart2(view, months))) view = monthStart2(typed);
+        render();
+        showNote();
+      };
+      input.addEventListener("input", read);
+      input.addEventListener("change", read);
+      if (list) {
+        new MutationObserver(() => {
+          readEvents();
+          const focused = body.contains(document.activeElement) ? document.activeElement : null;
+          render(focused?.dataset.date);
+          if (focused?.dataset.nav) body.querySelector(`[data-nav="${focused.dataset.nav}"]`)?.focus();
+          showNote();
+        }).observe(list, { childList: true, subtree: true, characterData: true, attributes: true });
+      }
+      readEvents();
+      render();
+      showNote();
+    }
+  };
+  register("calendar", enhanceCalendars);
 
   // src/components/timepicker.js
   var timePickers = 0;

@@ -1,10 +1,11 @@
 {
   "version": "1.3.1",
-  "whole": 79570,
+  "whole": 88804,
   "parts": {
-    "core": 14732,
+    "core": 15130,
     "alert": 384,
     "appbar": 1228,
+    "calendar": 7827,
     "carousel": 2689,
     "check": 247,
     "checklist": 1582,
@@ -32,7 +33,7 @@
     "swipe-list": 3027,
     "table": 1084,
     "tabs": 1250,
-    "tags": 16444,
+    "tags": 17553,
     "timepicker": 3608,
     "toast": 381,
     "wizard": 2312

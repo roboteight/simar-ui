@@ -129,9 +129,10 @@
 
 // A themed link: the highlight's ink color in a heavier weight, no underline until it is hovered or has focus.
 // The weight is the cue besides color (WCAG 1.4.1), and in forced-colors mode it is underlined always.
-// Set --link-color or --link-weight to change it; link--underline keeps the underline on.
+// Set --link to recolor links (kept readable in light and dark), --link-color for an exact color, or
+// --link-weight; link--underline keeps the underline on.
 @mixin link {
-  color: var(--link-color, var(--lit-ink));
+  color: var(--link-color, var(--link-ink));
   font-weight: var(--link-weight, 600);
   text-decoration: none;
   text-decoration-thickness: 2px;
