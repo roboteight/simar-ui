@@ -89,6 +89,7 @@
           <span class="toc__group">Getting started</span>
           <ul>
           <li><a href="#install">Install</a></li>
+          <li><a href="#custom-build">Custom build</a></li>
           <li><a href="#tags">Declarative tags</a></li>
           <li><a href="#accessibility">Accessibility</a></li>
           <li><a href="docs/flows.html">Suggested flows</a></li>
@@ -182,6 +183,7 @@
   <main class="fab-space">
     <div class="jsbar">
       <span class="well fab"><a class="key" id="js-toggle" href="?js=off">Turn JS off</a></span>
+      <span class="well fab custom-build__fab needs-js" id="custom-build-fab" hidden><button class="key key--accent" type="submit" form="custom-build-form">Download build</button></span>
       <p class="note" id="js-note" hidden></p>
       <noscript><p class="note">JavaScript is disabled in this browser, so this is the plain HTML fallback: native controls, styled by CSS alone.</p></noscript>
     </div>
@@ -265,6 +267,73 @@
       /* ...or on any one element and everything inside it. */
       .alerts { --lit: #ffb020; }
       </script>
+    </section>
+    <section aria-labelledby="custom-build" data-no-html>
+      <h3 id="custom-build">Custom build</h3>
+      <p class="note">The whole script is about 80 kB minified. A site that uses only a few components can download a smaller file instead: the core, which every build has (shared helpers, icons, tooltips, toasts, haptics and the accessibility check, about 15 kB), plus only the parts you pick. Pick a part for every component your markup uses, and <strong>Declarative tags</strong> too if you write <code>&lt;simar-*&gt;</code> tags. Everything starts off; <strong>Select all</strong> picks every part. This is the script only: the stylesheet stays one file.</p>
+      <p class="note">Or <a href="dist/simar-ui.min.js" download>download the whole script (simar-ui.min.js)</a>.</p>
+      <form class="custom-build needs-js" id="custom-build-form">
+        <fieldset class="panel checklist" data-checklist data-all="Select all" data-done="parts chosen" data-no-html>
+          <legend>Parts</legend>
+          <fieldset class="custom-build__group">
+            <legend>Markup</legend>
+            <div class="check-list">
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="tags"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Declarative tags</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="custom-build__group">
+            <legend>Content</legend>
+            <div class="check-list">
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="carousel"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Carousel</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="code"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Code (copy key)</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="embed"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Embed</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="gallery"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Gallery</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="refresh"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Refreshable list</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="swipe-list"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Swipe list</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="custom-build__group">
+            <legend>Forms</legend>
+            <div class="check-list">
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="suggest"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Autocomplete</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="check"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Checkbox (mixed state)</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="checklist"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Check list</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="color"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Color field</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="daterange"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Date range</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="fader"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Fader (slider)</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="knob"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Knob (dial)</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="stepper"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Number stepper</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="reveal"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Password reveal</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="searchbar"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Search bar</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="picker"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Select with icons</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="timepicker"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Time picker</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="range-knob"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Two-handle dial</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="range"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Two-handle slider</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="form"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Validation</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="wizard"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Wizard</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="custom-build__group">
+            <legend>Components</legend>
+            <div class="check-list">
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="alert"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Alert (dismiss key)</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="appbar"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">App bar menu</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="chip"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Chips</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="dialog"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Dialog</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="menu"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Dropdown menu</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="side-menu"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Side menu</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="table"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Sortable table</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="speed-dial"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Speed dial</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="tabs"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Tabs</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="toast"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Toast keys</span></label>
+            </div>
+          </fieldset>
+        </fieldset>
+        <p class="custom-build__size" id="custom-build-size">Core only.</p>
+        <p class="custom-build__error" id="custom-build-error" role="alert"></p>
+        <p class="custom-build__done" id="custom-build-done" role="status"></p>
+        <span class="well"><button class="key key--accent" type="submit">Download custom build</button></span>
+      </form>
     </section>
     <section class="needs-js" aria-labelledby="tags">
       <h3 id="tags">Declarative tags</h3>

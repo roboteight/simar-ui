@@ -1,0 +1,7 @@
+#!/bin/sh
+# simar-ui: every test must pass before anything is pushed (see CONTRIBUTING.md). This is the whole
+# npm test: the build, the repo rules, axe, contrast, WCAG 2.2, the custom build and keyboard checks,
+# in light and dark. It takes several minutes. If it fails, fix the cause; don't skip the hook.
+set -e
+echo "pre-push: running npm test (several minutes)..."
+npm test

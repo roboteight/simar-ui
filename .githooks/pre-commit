@@ -1,0 +1,12 @@
+#!/bin/sh
+# simar-ui: the quick checks before every commit (see CONTRIBUTING.md). The full suite runs before every push.
+# Rebuilds dist/ and the docs CSS, checks the repo rules (tests/rules.mjs), and makes sure what was rebuilt
+# is staged: dist/ is committed because the CDN serves it, so it has to match the source.
+set -e
+npm run --silent check
+if ! git diff --quiet -- dist docs/docs.css; then
+  echo ""
+  echo "pre-commit: the rebuilt dist/ (or docs/docs.css) differs from what is staged."
+  echo "Stage it with: git add dist docs/docs.css   then commit again."
+  exit 1
+fi

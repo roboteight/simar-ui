@@ -32,6 +32,10 @@ html {
   scroll-padding-block: 5.5rem 5rem;
 }
 
+html:has(.custom-build__fab:not([hidden])) {
+  scroll-padding-block-end: 8.5rem;
+}
+
 body {
   margin: 0;
   background: var(--page);
@@ -279,6 +283,38 @@ html:not([data-js=on]) .needs-js {
   display: grid;
   gap: 0.9rem;
   justify-items: start;
+}
+
+.custom-build__group {
+  min-width: 0;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+.custom-build__group legend {
+  padding: 0 0 0.6rem;
+}
+.custom-build__group .check-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+.custom-build__size {
+  margin: 0 0 0.75rem;
+}
+.custom-build__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin: 0.25rem 0 0.75rem;
+}
+.custom-build__error:empty, .custom-build__done:empty {
+  display: none;
+}
+.custom-build__fab {
+  inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + var(--fab-size, 2.5rem) + 0.75rem);
+}
+.custom-build__error {
+  color: var(--error);
+  font-weight: 600;
 }
 
 #spinner-demo .field {

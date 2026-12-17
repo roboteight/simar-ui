@@ -25,6 +25,13 @@ const warnings = [];
 page.on('console', (m) => { if (['warn', 'warning'].includes(m.type()) && m.text().includes('[simar-ui]')) warnings.push(m.text()); });
 await page.goto(url);
 await new Promise((r) => setTimeout(r, 600));
+// Pick one part for a custom build, so the floating Download key shows (stacked above Turn JS off) and
+// every stop below is also checked against it.
+const fabShown = await page.evaluate(() => {
+  document.querySelector('#custom-build-form input[value="fader"]')?.click();
+  return !document.getElementById('custom-build-fab')?.hidden;
+});
+if (!fabShown) { console.log('✗ the floating Download key did not appear after picking a part'); process.exit(1); }
 // Self-test: SABOTAGE=1 removes every focus ring, and the run must fail.
 if (process.env.SABOTAGE) await page.addStyleTag({ content: '*, *::before, *::after { outline: none !important; }' });
 

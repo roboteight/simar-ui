@@ -1,6 +1,6 @@
 {
   "name": "simar-ui",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "A dependency-free, accessible UI library built on native HTML: forms, navigation, data display, feedback and layout, themed with CSS custom properties and configured with HTML attributes.",
   "license": "MIT",
   "repository": {
@@ -42,14 +42,17 @@
     "THIRD_PARTY_LICENSES.md"
   ],
   "scripts": {
-    "build": "npm run build:css && npm run build:js && npm run build:docs",
+    "build": "npm run build:css && npm run build:js && npm run build:parts && npm run build:docs",
     "build:css": "sass --no-source-map --style=expanded scss/simar-ui.scss dist/simar-ui.css && sass --no-source-map --style=compressed scss/simar-ui.scss dist/simar-ui.min.css",
     "build:js": "esbuild src/simar-ui.js --bundle --loader:.svg=text --format=iife --outfile=dist/simar-ui.js && esbuild src/simar-ui.js --bundle --loader:.svg=text --format=iife --minify --outfile=dist/simar-ui.min.js && esbuild src/charts.js --bundle --format=iife --outfile=dist/simar-ui-charts.js && esbuild src/charts.js --bundle --format=iife --minify --outfile=dist/simar-ui-charts.min.js && esbuild src/maps.js --bundle --format=iife --outfile=dist/simar-ui-maps.js && esbuild src/maps.js --bundle --format=iife --minify --outfile=dist/simar-ui-maps.min.js && cp src/icons.svg dist/simar-ui-icons.svg",
+    "build:parts": "node scripts/build-parts.mjs",
     "build:docs": "sass --no-source-map --style=expanded scss/docs.scss docs/docs.css",
     "dev": "sass --watch --no-source-map scss/simar-ui.scss:dist/simar-ui.css scss/docs.scss:docs/docs.css",
     "dev:js": "esbuild src/simar-ui.js --bundle --loader:.svg=text --format=iife --outfile=dist/simar-ui.js --watch",
     "serve": "python3 -m http.server 8000",
-    "test:a11y": "node tests/a11y.mjs && node tests/wcag22.mjs && node tests/pwa.mjs && node tests/flows.mjs && THEME=light node tests/keyboard.mjs && THEME=dark node tests/keyboard.mjs",
+    "check": "npm run build && node tests/rules.mjs",
+    "prepare": "node scripts/hooks.mjs",
+    "test:a11y": "node tests/rules.mjs && node tests/a11y.mjs && node tests/wcag22.mjs && node tests/pwa.mjs && node tests/flows.mjs && node tests/parts.mjs && THEME=light node tests/keyboard.mjs && THEME=dark node tests/keyboard.mjs",
     "test": "npm run build && npm run test:a11y",
     "test:firefox": "BROWSER=firefox node tests/browsers.mjs",
     "test:webkit": "BROWSER=webkit node tests/browsers.mjs",

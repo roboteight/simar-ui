@@ -32,6 +32,7 @@ body::before {
 
 // The floating toggles sit over the page, so keep focused controls scrolled clear of them.
 html { scroll-padding-block: 5.5rem 5rem; }
+html:has(.custom-build__fab:not([hidden])) { scroll-padding-block-end: 8.5rem; }
 
 body {
   margin: 0;
@@ -244,6 +245,36 @@ html:not([data-js="on"]) .needs-js { display: none; }
   display: grid;
   gap: 0.9rem;
   justify-items: start;
+}
+
+// Custom build: each group of parts is a plain fieldset inside the check list's panel, and its boxes
+// flow into as many columns as fit (one on a phone).
+.custom-build {
+  &__group {
+    min-width: 0;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    border: 0;
+
+    legend { padding: 0 0 0.6rem; }
+    .check-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+  }
+  &__size { margin: 0 0 0.75rem; }
+  // The "Add to custom build" boxes under a demo section's heading.
+  &__picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.5rem;
+    margin: 0.25rem 0 0.75rem;
+  }
+  &__error:empty, &__done:empty { display: none; }
+
+  // The floating Download key, stacked just above the Turn JS off key. While it shows, focused controls
+  // are kept scrolled clear of both.
+  &__fab {
+    inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + var(--fab-size, 2.5rem) + 0.75rem);
+  }
+  &__error { color: var(--error); font-weight: 600; }
 }
 
 // The spinner style picker is a short control, not a full-width bar.

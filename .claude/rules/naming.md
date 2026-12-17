@@ -53,6 +53,7 @@ thing everywhere and a reader can guess the next name.
 | speed-dial | a floating button that opens a short list of actions (`speed-dial__list`; a native `details`) |
 | fab, side-menu | a floating button fixed to a screen corner; an edge tab that opens a panel beside it (`side-menu__toggle`, `side-menu__panel`) |
 | container, row, col, d-*, gap-* | layout, named after Bootstrap's grid |
+| core / part | the script's pieces: the `core` (shared helpers, icons, tooltips, toasts, haptics, the audit, `init`) is in every build; a `part` is one component's script (`src/components/<part>.js`, `dist/parts/<part>.min.js`). A custom build is the core plus the parts a site picks (`custom-build` on the docs page) |
 
 ## Known to tidy (open items)
 

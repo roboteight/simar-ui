@@ -52,6 +52,8 @@ import 'simar-ui'; // starts itself
 
 **Or copy the files:** `dist/simar-ui.min.css` and `dist/simar-ui.min.js`.
 
+**Or build a smaller script:** the whole script is about 80 kB minified. The demo page's **Custom build** section (under Getting started) has a checkbox for each component, all off to start, with **Select all** to pick every one. Every component's demo also has an **Add … to custom build** box, which is the same choice as its box in the list, so you can pick parts as you read. Once one is picked, a floating **Download build** key (above **Turn JS off**) downloads from anywhere on the page. **Download custom build** gives you one file, `simar-ui-<version>-custom.min.js`, holding the core and only the parts you picked. The core is in every build: the shared helpers, icons, tooltips, toasts (`SimarUI.toast`), haptics and the accessibility check, about 15 kB. Use the file in place of `simar-ui.min.js`. Pick a part for every component your markup uses, and **Declarative tags** too if you write `<simar-*>` tags. The custom build is the script only; the stylesheet stays one file. The pieces are in `dist/parts/` (`core.min.js`, one `<part>.min.js` per component, and `manifest.json` with their sizes). If you join them yourself, put the core first; the parts can follow in any order, and one loaded in a later script runs as soon as it arrives.
+
 The script injects its own icons. To have icons also show with JavaScript off, paste `dist/simar-ui-icons.svg` into the page once, just inside `<body>`.
 
 ## Use it
@@ -1066,7 +1068,9 @@ Every control is a native element, so the keyboard, focus and screen-reader beha
   - the same checks with every highlight color, every whole-page palette, the font choices, and states such as menus, suggestions and toasts showing;
   - behavior tests for tabs, the menu, autocomplete, sortable tables, the contents drawer, the settings tab, header search, pagination, breadcrumbs, media, cards and button groups, and a responsive grid test at phone, tablet and desktop widths;
   - an app test that serves the page, checks the manifest and icons and the service worker, and loads the page with the network off.
-  - a flows test (`tests/flows.mjs`) that runs axe over the suggested flows and drives the sign-in and checkout journeys.
+  - a rules test (`tests/rules.mjs`) that keeps the library agnostic: no runtime dependencies, no imports from outside `src/`, no framework code, no network requests, no storage, one global, plain built scripts and a stylesheet that loads nothing else. It also checks that every component has the same options: a contents link, a README entry and, if it has a script, its Custom build options;
+  - a flows test (`tests/flows.mjs`) that runs axe over the suggested flows and drives the sign-in and checkout journeys;
+  - a custom build test (`tests/parts.mjs`). It checks that every component is built and offered. It runs the core with each part on its own, and checks that the core with every part enhances the demo exactly as the whole script does. It drives the Custom build form by keyboard (all off to start; Select all on, off and mixed; the size line; the downloaded file's contents, which must also run). It checks that the boxes by each demo stay in step with the form (the dialog's three included), and that the floating Download key appears, downloads by keyboard and reports in a toast. It also checks the error message, 320px and the no-JavaScript fallback. The keyboard pass runs with that key showing.
 
   `npm run test:firefox` and `npm run test:webkit` run the cross-browser smoke test (`tests/browsers.mjs`); they are not part of `npm test` because they need Firefox installed and Playwright's WebKit (`PLAYWRIGHT_DIR`).
 
@@ -1105,21 +1109,26 @@ The smoke test is not the whole suite: the full suite leans on Chrome's automati
 
 ## Build
 
-The library is SCSS (`scss/`) and one JavaScript entry (`src/`). Compiled files are committed in `dist/` so the demo and CDN work without a build.
+The library is SCSS (`scss/`) and JavaScript (`src/`): a core and one part per component, which `src/simar-ui.js` joins into the whole script. Compiled files are committed in `dist/` so the demo and CDN work without a build.
 
 ```sh
 npm install
-npm run build          # css, js, demo css
+npm run build          # css, js, the parts for custom builds, demo css
+npm run check          # build plus the repo rules (agnostic, same options for every component): seconds
 npm run dev            # watch the SCSS
 npm run serve          # http://localhost:8000
-npm test               # build, then every accessibility check
+npm test               # build, the repo rules, then every accessibility check
 npm run screenshots    # regenerate docs/screenshots
 ```
 
+`npm install` also turns on the git hooks in `.githooks/`: each commit runs `npm run check` (and makes sure the rebuilt `dist/` is staged), and each push runs the whole `npm test`. See CONTRIBUTING.md.
+
 ```
 scss/       simar-ui.scss (library), docs.scss (demo page only)
-src/        simar-ui.js, tags.js, audit.js, icons.svg
-dist/       built css, js, icon sprite
+src/        simar-ui.js (the whole script), core.js, components/ (one part each), tags.js, audit.js, icons.svg
+dist/       built css, js, icon sprite; parts/ for custom builds
+scripts/    build-parts.mjs, hooks.mjs, screenshots, icons
+.githooks/  pre-commit (npm run check), pre-push (npm test)
 docs/       demo-only scripts and styles, themes.html, screenshots
 tests/      accessibility tests
 index.html  the demo and documentation page

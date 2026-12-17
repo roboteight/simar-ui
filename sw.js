@@ -3,7 +3,7 @@
 //
 // Keep VERSION in step with package.json (a test checks). A new version caches the files again and
 // removes the old cache; the page is told, and offers a reload.
-const VERSION = '1.2.1';
+const VERSION = '1.3.0';
 const CACHE = `simar-ui-${VERSION}`;
 const FILES = [
   './',
@@ -17,6 +17,8 @@ const FILES = [
   'docs/snippets.js',
   'docs/search.js',
   'docs/page.js',
+  'docs/custom-build.js',
+  'dist/parts/manifest.json',
   'docs/vendor/chartist.min.js',
   'docs/vendor/chartist.min.css',
   'dist/simar-ui-charts.js',
