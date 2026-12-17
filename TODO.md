@@ -1,6 +1,6 @@
 # To do
 
-Build queue, in order. One component at a time; check in between. Standing rules: native HTML and CSS first (script only adds extras), controls are ordinary keys like pagination, browsers last. Last commit when saved: `af6f807` (pushed up to `c2347aa`; bottom navigation and chips are local only).
+Build queue, in order. One component at a time; check in between. Standing rules: native HTML and CSS first (script only adds extras), controls are ordinary keys like pagination, browsers last. Last commit when saved: `e5029a8` (pushed).
 
 1. [x] Check list (Forms): checkbox items, select-all with indeterminate, "x of y done" status.
 2. [x] Sticky bars: top and bottom app bars (with an optional collapsible mobile menu), sticky table headers and footers; the docs header now uses the component.
@@ -11,6 +11,7 @@ Build queue, in order. One component at a time; check in between. Standing rules
 7. [x] Suggested flows: `docs/flows.html` (sign in, checkout, onboarding, empty and error pages), tested in `tests/flows.mjs`. Components they needed (wizard, steps, empty state, tile list) were built in step 5.
 8. [x] Copy pass: the "no override" option is "Default" everywhere ("Default (flat)" for Style), Auto stays only for Appearance, "our own" became "part of the map", and the settings words are in the glossary.
 9. [x] Other browsers: Edge 142 passes the full suite; Firefox 159 and WebKit 26.0 pass the smoke test (`npm run test:firefox`, `npm run test:webkit`). Left: Safari itself (needs "Allow remote automation" turned on in its Developer settings), and a hand check on real devices.
+10. [x] Calendar (Forms): month grids in the page for a native date field (without JS, the date field and the list of events), one or more months at once, Previous and Next keys, APG date picker keys, booked events with a count badge and a dialog listing a day's events (optional checkbox and delete key). Tested (keyboard, names, states, axe, contrast), with demo, README and screenshot.
 
 ## Naming items to audit before the next major version
 
