@@ -606,10 +606,12 @@ await page.keyboard.press('Enter');
 const afterDismiss = await page.evaluate(() => ({ left: document.querySelectorAll('#alerts ~ .panel .alert').length, focusOn: document.activeElement.className }));
 afterDismiss.left === 3 && afterDismiss.focusOn.includes('alert-stack') ? pass('dismissing an alert removes it and keeps focus in the list') : fail(`dismiss: ${JSON.stringify(afterDismiss)}`);
 const region = await page.evaluate(() => { const r = document.querySelector('.toasts'); return r ? { role: r.getAttribute('role'), live: r.getAttribute('aria-live'), name: r.getAttribute('aria-label') } : null; });
-await page.click('[data-toast-variant="success"]');
+await page.focus('[data-toast-variant="success"]'); // by keyboard: a toast already showing may sit over the button
+await page.keyboard.press('Enter');
 const region2 = await page.evaluate(() => { const r = document.querySelector('.toasts'); return { role: r.getAttribute('role'), live: r.getAttribute('aria-live'), name: r.getAttribute('aria-label'), n: r.children.length, text: r.textContent }; });
 region2.role === 'region' && region2.live === 'polite' && region2.name === 'Notifications' && region2.n === 1 && /Success/.test(region2.text) ? pass('a toast appears in a named, polite live region') : fail(`toast region: ${JSON.stringify(region2)}`);
-await page.click('[data-toast-variant="danger"]');
+await page.focus('[data-toast-variant="danger"]'); // by keyboard: a toast already showing may sit over the button
+await page.keyboard.press('Enter');
 (await page.evaluate(() => document.querySelector('.toast.alert--danger').getAttribute('role'))) === 'alert' ? pass('an error toast is role="alert" so it interrupts') : fail('error toast is not role="alert"');
 await page.focus('.toast .alert__close');
 await page.keyboard.press('Escape');
@@ -1724,8 +1726,14 @@ await page.keyboard.press('ArrowLeft');
 gs = await gdState();
 gs.count === 'Photo 4 of 4' ? pass('the Left arrow key goes back, wrapping to the last') : fail(`gallery ArrowLeft: ${JSON.stringify(gs)}`);
 const tabbed = [];
-for (let i = 0; i < 5; i++) { await page.keyboard.press('Tab'); tabbed.push(await page.evaluate(() => !!document.activeElement.closest('.gallery + .sheet--photo'))); }
-tabbed.every(Boolean) ? pass('Tab stays inside the open dialog') : fail(`gallery focus escaped: ${tabbed}`);
+// A modal dialog makes the page behind it inert. Chrome on Linux lets Tab pass from the last key to the browser's
+// own toolbar before it wraps (the page then reports <body> as focused); that is the browser, not page content.
+// What must never happen is focus landing on anything in the page outside the dialog.
+for (let i = 0; i < 5; i++) {
+  await page.keyboard.press('Tab');
+  tabbed.push(await page.evaluate(() => { const a = document.activeElement; return !a || a === document.body ? 'browser' : a.closest('.gallery + .sheet--photo') ? 'dialog' : 'page'; }));
+}
+!tabbed.includes('page') && tabbed.filter((where) => where === 'dialog').length >= 3 ? pass('Tab stays inside the open dialog (never reaching the page behind it)') : fail(`gallery focus escaped: ${tabbed}`);
 await page.keyboard.press('Escape');
 await wait(400);
 gs = await gdState();
