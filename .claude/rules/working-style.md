@@ -12,4 +12,5 @@
 
 - Small steps: a fix, a polish or one new component is a patch (1.2.0 to 1.2.1). A minor version (1.3.0) is for a real batch of new work, and a major one only for breaking changes (such as renaming public classes).
 - Release less often. Keep working on `main` and bump the version in `package.json` and `sw.js` for the next release, but do not tag, create a GitHub Release or purge the CDN until Chris says to release.
+- Each GitHub Release is titled `simar-ui vX.Y.Z – Band`, after a 1970s punk band, in alphabetical order, one letter per release: v1.0.0 The Adverts, v1.1.0 Buzzcocks, v1.2.0 The Clash, v1.2.1 Dead Boys, v1.3.0 Eddie and the Hot Rods, v1.3.1 Fear. The next release is G. After Z, start again at A with 1980s punk bands. Offer Chris a few bands for the letter and confirm the name with him before releasing; tags and npm versions keep the plain number.
 - The release after 1.2.0 is 1.2.1. It will include pagination, the service worker and the copyright footer, plus whatever lands before Chris says to cut it.

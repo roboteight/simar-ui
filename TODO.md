@@ -12,7 +12,7 @@ Build queue, in order. One component at a time; check in between. Standing rules
 8. [x] Copy pass: the "no override" option is "Default" everywhere ("Default (flat)" for Style), Auto stays only for Appearance, "our own" became "part of the map", and the settings words are in the glossary.
 9. [x] Other browsers: Edge 142 passes the full suite; Firefox 159 and WebKit 26.0 pass the smoke test (`npm run test:firefox`, `npm run test:webkit`). Left: Safari itself (needs "Allow remote automation" turned on in its Developer settings), and a hand check on real devices.
 10. [x] Calendar (Forms): month grids in the page for a native date field (without JS, the date field and the list of events), one or more months at once, Previous and Next keys, APG date picker keys, booked events with a count badge and a dialog listing a day's events (optional checkbox and delete key). Tested (keyboard, names, states, axe, contrast), with demo, README and screenshot.
-11. [ ] Release names: choose a pattern for release titles (a codename such as a horror character or punk band, a short summary of what's new, or a different version format), retitle the four GitHub Releases (v1.2.0, v1.2.1, v1.3.0, v1.3.1; tags and npm versions stay), maybe add Release pages for v1.0.0 and v1.1.0, and add the pattern to `.claude/rules/working-style.md` so future releases follow it.
+11. [x] Release names: GitHub Releases are named after 1970s punk bands, A to Z, one letter per release (then 1980s bands), confirmed with Chris each time; the rule is in `.claude/rules/working-style.md`. All six are named (v1.0.0 The Adverts to v1.3.1 Fear) and v1.0.0 and v1.1.0 have Release pages. Next is G.
 
 ## Naming items to audit before the next major version
 
