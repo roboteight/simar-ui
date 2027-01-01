@@ -9,6 +9,9 @@
 //     … right, down, left …
 //     <button type="button" class="dpad__key" data-direction="center" aria-label="Recenter">…</button>  (optional)
 //   </div>
+//
+// Diagonal keys (data-direction="up-right" and so on, with the up chevron, which is turned here) make eight directions.
+
 .dpad {
   --x: 0;
   --y: 0;
@@ -93,6 +96,12 @@
       height: 32%;
     }
 
+    // The up chevron, turned to point at its corner.
+    &[data-direction="up-right"] .icon { transform: rotate(45deg); }
+    &[data-direction="down-right"] .icon { transform: rotate(135deg); }
+    &[data-direction="down-left"] .icon { transform: rotate(-135deg); }
+    &[data-direction="up-left"] .icon { transform: rotate(-45deg); }
+
     @media (hover: hover) {
       &:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 10%, transparent); }
     }
@@ -109,5 +118,20 @@
       color: ButtonText;
       &:disabled { color: GrayText; }
     }
+  }
+
+  // Eight keys in a ring: a quarter of the pad each, so the pad is larger to keep them over 44px.
+  &:has([data-direction*="-"]) {
+    width: var(--dpad-size, 12rem);
+
+    .dpad__key:not([data-direction="center"]) { width: 25%; height: 25%; }
+    [data-direction="up"] { top: 0.5%; left: 37.5%; }
+    [data-direction="right"] { top: 37.5%; right: 0.5%; }
+    [data-direction="down"] { bottom: 0.5%; left: 37.5%; }
+    [data-direction="left"] { top: 37.5%; left: 0.5%; }
+    [data-direction="up-right"] { top: 11.3%; right: 11.3%; }
+    [data-direction="down-right"] { bottom: 11.3%; right: 11.3%; }
+    [data-direction="down-left"] { bottom: 11.3%; left: 11.3%; }
+    [data-direction="up-left"] { top: 11.3%; left: 11.3%; }
   }
 }

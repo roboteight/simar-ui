@@ -4195,6 +4195,7 @@ input[type=file].input:disabled::file-selector-button {
   box-shadow: inset 0 2px 3px color-mix(in srgb, #000 min(100%, 20% * var(--shade-k) * var(--depth)), transparent), 0 1px 0 var(--lip);
 }
 .meter::-webkit-meter-bar {
+  grid-row: 1/-1;
   height: 100%;
   border: 0;
   background: transparent;
@@ -4228,7 +4229,10 @@ input[type=file].input:disabled::file-selector-button {
     background: Canvas;
     box-shadow: none;
   }
-  .meter::-webkit-meter-optimum-value, .meter::-webkit-meter-suboptimum-value, .meter::-webkit-meter-even-less-good-value, .meter::-moz-meter-bar {
+  .meter::-webkit-meter-optimum-value, .meter::-webkit-meter-suboptimum-value, .meter::-webkit-meter-even-less-good-value {
+    background: Highlight;
+  }
+  .meter::-moz-meter-bar {
     background: Highlight;
   }
 }
@@ -4749,6 +4753,18 @@ input[type=file].input:disabled::file-selector-button {
   width: 32%;
   height: 32%;
 }
+.dpad__key[data-direction=up-right] .icon {
+  transform: rotate(45deg);
+}
+.dpad__key[data-direction=down-right] .icon {
+  transform: rotate(135deg);
+}
+.dpad__key[data-direction=down-left] .icon {
+  transform: rotate(-135deg);
+}
+.dpad__key[data-direction=up-left] .icon {
+  transform: rotate(-45deg);
+}
 @media (hover: hover) {
   .dpad__key:hover:not(:disabled) {
     background: color-mix(in srgb, var(--ink) 10%, transparent);
@@ -4772,6 +4788,45 @@ input[type=file].input:disabled::file-selector-button {
   .dpad__key:disabled {
     color: GrayText;
   }
+}
+.dpad:has([data-direction*="-"]) {
+  width: var(--dpad-size, 12rem);
+}
+.dpad:has([data-direction*="-"]) .dpad__key:not([data-direction=center]) {
+  width: 25%;
+  height: 25%;
+}
+.dpad:has([data-direction*="-"]) [data-direction=up] {
+  top: 0.5%;
+  left: 37.5%;
+}
+.dpad:has([data-direction*="-"]) [data-direction=right] {
+  top: 37.5%;
+  right: 0.5%;
+}
+.dpad:has([data-direction*="-"]) [data-direction=down] {
+  bottom: 0.5%;
+  left: 37.5%;
+}
+.dpad:has([data-direction*="-"]) [data-direction=left] {
+  top: 37.5%;
+  left: 0.5%;
+}
+.dpad:has([data-direction*="-"]) [data-direction=up-right] {
+  top: 11.3%;
+  right: 11.3%;
+}
+.dpad:has([data-direction*="-"]) [data-direction=down-right] {
+  bottom: 11.3%;
+  right: 11.3%;
+}
+.dpad:has([data-direction*="-"]) [data-direction=down-left] {
+  bottom: 11.3%;
+  left: 11.3%;
+}
+.dpad:has([data-direction*="-"]) [data-direction=up-left] {
+  top: 11.3%;
+  left: 11.3%;
 }
 
 .sheet {

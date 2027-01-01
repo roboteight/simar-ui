@@ -46,7 +46,7 @@ const STORAGE = /localStorage|sessionStorage|document\.cookie|indexedDB|caches\.
 const storing = scripts.filter((file) => STORAGE.test(code(read(file))));
 check(!storing.length, 'nothing kept in storage or cookies', `storage use in: ${storing.join(', ')}`);
 
-const GLOBALS = { 'src/core.js': ['SimarUI'], 'src/charts.js': ['SimarUICharts'], 'src/maps.js': ['SimarUIMaps'] };
+const GLOBALS = { 'src/core.js': ['SimarUI'], 'src/core-small.js': ['SimarUI'], 'src/charts.js': ['SimarUICharts'], 'src/maps.js': ['SimarUIMaps'] };
 const extraGlobals = [];
 for (const file of scripts) {
   const set = [...code(read(file)).matchAll(/(?:window|globalThis|self)\.([A-Za-z_$][\w$]*)\s*=(?!=)/g)].map((m) => m[1]);

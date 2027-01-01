@@ -409,6 +409,29 @@ for (const id of ['m-good', 'm-mid', 'm-low']) {
   looks.push(colors.size);
 }
 looks[0] <= 3 && looks[1] > looks[0] && looks[2] > looks[0] ? pass(`good is solid, middling and poor have a pattern (${looks.join(' / ')} distinct tones)`) : fail(`meter fills: ${looks.join(' / ')} distinct tones`);
+// The fill is as tall as the meter, and shows in forced colors (both found in Vector Run).
+const fillTones = async () => {
+  const meter = await page.$('meter.meter[value]');
+  const value = await meter.evaluate((n) => n.value);
+  await meter.evaluate((n) => { n.value = n.max; n.scrollIntoView({ block: 'center', behavior: 'instant' }); });
+  const shot = PNG.sync.read(Buffer.from(await meter.screenshot()));
+  const at = (x, y) => [...shot.data.subarray((y * shot.width + x) * 4, (y * shot.width + x) * 4 + 3)];
+  const x = Math.floor(shot.width / 2), middle = at(x, Math.floor(shot.height / 2));
+  const near = (c) => c.every((v, i) => Math.abs(v - middle[i]) < 24);
+  let rows = 0;
+  for (let y = 0; y < shot.height; y++) if (near(at(x, y))) rows++;
+  await meter.evaluate((n) => { n.value = n.min; });
+  const empty = PNG.sync.read(Buffer.from(await meter.screenshot()));
+  await meter.evaluate((n, v) => { n.value = v; }, value);
+  const i = (Math.floor(shot.height / 2) * shot.width + x) * 4;
+  return { share: rows / shot.height, shows: Math.max(...middle.map((v, k) => Math.abs(v - empty.data[i + k]))) };
+};
+const normalFill = await fillTones();
+await page.emulateMediaFeatures([{ name: 'forced-colors', value: 'active' }]);
+const forcedFill = await fillTones();
+await page.emulateMediaFeatures([]);
+normalFill.share >= 0.8 && normalFill.shows > 40 ? pass('a meter\'s fill is as tall as the meter') : fail(`meter fill: ${JSON.stringify(normalFill)}`);
+forcedFill.share >= 0.7 && forcedFill.shows > 40 ? pass('a meter\'s fill shows in forced colors') : fail(`meter fill in forced colors: ${JSON.stringify(forcedFill)}`);
 
 // a screen reader gets names and roles for the new controls
 const formTree = await page.accessibility.snapshot({ interestingOnly: false });
@@ -2038,6 +2061,118 @@ await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduc
 const padForced = await page.evaluate((s) => { const pad = document.querySelector(s), mark = getComputedStyle(pad, '::after'); return { still: mark.transitionDuration.split(',').every((d) => !parseFloat(d)), edge: parseFloat(getComputedStyle(pad).borderTopWidth) > 0, mark: parseFloat(mark.borderTopWidth) > 0 }; }, PAD);
 padForced.still && padForced.edge && padForced.mark ? pass('forced colors keep an edge on the pad and its thumb mark; reduced motion stops the mark gliding') : fail(`D-pad modes: ${JSON.stringify(padForced)}`);
 await page.emulateMediaFeatures([]);
+// The first pixels of a slide count, and a slow, tiny slide is not a tap (found in Vector Run).
+await padOpen();
+const fineAt = await spot(`${PAD} [data-direction="up"]`);
+const fine = async (px, ms) => {
+  await touch('touchStart', [fineAt.x, fineAt.y]);
+  for (let i = 1; i <= px; i++) { await wait(ms / Math.max(1, px)); await touch('touchMove', [fineAt.x + i, fineAt.y]); }
+  if (!px) await wait(ms);
+  await touch('touchEnd'); await wait(50);
+  const log = await padLog();
+  return { log, x: log.filter((e) => e.type === 'move').reduce((n, e) => n + e.x, 0) };
+};
+const tenPx = await fine(10, 500), threePx = await fine(3, 420), wobble = await fine(3, 60), resting = await fine(0, 500);
+slid(tenPx.log) && tenPx.x >= 8.4 && tenPx.x <= 11 ? pass(`a slow slide of 10px moves ${tenPx.x.toFixed(1)}px: its first pixels are not lost`) : fail(`slow 10px slide: ${JSON.stringify(tenPx)}`);
+slid(threePx.log) && threePx.x >= 2.4 && threePx.x <= 4 ? pass('a slow slide of 3px is a slide, not a press of the arrow') : fail(`slow 3px slide: ${JSON.stringify(threePx)}`);
+JSON.stringify(wobble.log) === ONE(0, -20) && JSON.stringify(resting.log) === ONE(0, -20) ? pass('a quick tap that wobbles, and a long press that stays put, still press the arrow') : fail(`wobbly tap and long press: ${JSON.stringify([wobble.log, resting.log])}`);
+
+// The extras, each on a pad of its own: diagonals, hold to repeat and joystick.
+await open(1000);
+await page.evaluate(() => {
+  const box = document.createElement('div');
+  box.id = 'pad-extras';
+  box.innerHTML = `<simar-dpad id="px-eight" label="Eight" distance="20" directions="8" center="Recenter"></simar-dpad>
+    <simar-dpad id="px-repeat" label="Repeat" distance="10" repeat="100" center="Recenter"></simar-dpad>
+    <simar-dpad id="px-stick" label="Stick" distance="20" joystick="200"></simar-dpad><simar-dpad id="px-plain" label="Plain" distance="10"></simar-dpad>`;
+  document.querySelector('main').prepend(box);
+  window.SimarUI.init(box);
+  window.padLog = [];
+  for (const type of ['dpad:move', 'dpad:center', 'dpad:end']) box.addEventListener(type, (e) => padLog.push({ type: type.slice(5), ...e.detail }));
+});
+const padShow = async (id) => { await page.$eval(id, (n) => n.scrollIntoView({ block: 'center', behavior: 'instant' })); await wait(80); };
+await padShow('#px-eight');
+const eightBad = [];
+for (const [direction, x, y] of [['up-right', 20, -20], ['down-right', 20, 20], ['down-left', -20, 20], ['up-left', -20, -20], ['up', 0, -20]]) {
+  const at = await spot(`#px-eight [data-direction="${direction}"]`);
+  for (const [how, act] of [['click', () => page.mouse.click(at.x, at.y)], ['tap', async () => { await touch('touchStart', [at.x, at.y]); await touch('touchEnd'); }], ['Enter', async () => { await page.focus(`#px-eight [data-direction="${direction}"]`); await page.keyboard.press('Enter'); }]]) {
+    await act(); await wait(40);
+    const got = JSON.stringify(await padLog());
+    if (got !== ONE(x, y)) eightBad.push(`${how} ${direction}: ${got}`);
+  }
+}
+eightBad.length ? fail(`eight directions: ${eightBad.join('; ')}`) : pass('eight directions: each diagonal moves both ways at once, by click, tap and Enter');
+const eightRing = await page.$eval('#px-eight', (pad) => {
+  const keys = [...pad.querySelectorAll('.dpad__key')].map((k) => [k.getAttribute('aria-label'), k.getBoundingClientRect()]), p = pad.getBoundingClientRect();
+  const apart = (a, b) => a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5 || Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) >= (a.width + b.width) / 2;
+  return { names: keys.map(([n]) => n).join(), size: Math.min(...keys.map(([, r]) => Math.min(r.width, r.height))), clash: keys.some(([, a], i) => keys.some(([, b], j) => j > i && !apart(a, b))), inside: keys.every(([, r]) => Math.hypot(r.x + r.width / 2 - p.x - p.width / 2, r.y + r.height / 2 - p.y - p.height / 2) + r.width / 2 <= p.width / 2 + 1) };
+});
+eightRing.names === 'Up,Up and right,Right,Down and right,Down,Down and left,Left,Up and left,Recenter' && eightRing.size >= 44 && !eightRing.clash && eightRing.inside ? pass(`eight directions: nine named keys of ${Math.round(eightRing.size)}px or more, none overlapping, all inside the pad`) : fail(`eight directions layout: ${JSON.stringify(eightRing)}`);
+
+// hold to repeat
+await padShow('#px-repeat');
+const holdAt = await spot('#px-repeat [data-direction="right"]');
+const repeats = (log) => log.length > 3 && log.slice(0, -1).every((e) => e.type === 'move' && e.x === 10 && e.y === 0 && e.source === 'key') && log.at(-1).type === 'end' && log.at(-1).source === 'key';
+await page.mouse.move(holdAt.x, holdAt.y); await page.mouse.down(); await wait(900); await page.mouse.up(); await wait(60);
+const heldMouse = await padLog();
+await wait(300);
+const heldAfter = await padLog();
+await touch('touchStart', [holdAt.x, holdAt.y]);
+for (let i = 0; i < 8; i++) { await wait(100); await touch('touchMove', [holdAt.x + (i % 2) * 2, holdAt.y]); } // a finger trembles
+await touch('touchEnd'); await wait(60);
+const heldTouch = await padLog();
+repeats(heldMouse) && repeats(heldTouch) && !heldAfter.length ? pass('hold to repeat: a held arrow steps again and again, by mouse and by a trembling finger, then sends one end and stops') : fail(`hold to repeat: ${JSON.stringify([heldMouse, heldTouch, heldAfter])}`);
+await page.mouse.click(holdAt.x, holdAt.y); await wait(60);
+const quick = JSON.stringify(await padLog());
+quick === ONE(10, 0) ? pass('hold to repeat: a quick press is still one step') : fail(`hold to repeat, quick press: ${quick}`);
+await touch('touchStart', [holdAt.x, holdAt.y]); await wait(650); await touch('touchCancel'); await wait(60); await padLog(); await wait(250);
+const afterCancel = await padLog();
+await page.mouse.down(); await wait(650);
+await page.$eval('#px-repeat [data-direction="right"]', (b) => { b.disabled = true; }); await padLog(); await wait(250);
+const afterOff = await padLog();
+await page.mouse.up(); await wait(60); await padLog();
+const holdMid = await spot('#px-repeat [data-direction="center"]');
+await page.mouse.move(holdMid.x, holdMid.y); await page.mouse.down(); await wait(700); await page.mouse.up(); await wait(60);
+const heldMid = JSON.stringify(await padLog());
+!afterCancel.length && !afterOff.some((e) => e.type === 'move') && heldMid === MIDDLE ? pass('hold to repeat: it stops when the touch is cancelled or the arrow is switched off, and the middle key never repeats') : fail(`hold to repeat, stopping: ${JSON.stringify([afterCancel, afterOff, heldMid])}`);
+await padShow('#px-plain');
+const plainAt = await spot('#px-plain [data-direction="right"]');
+await page.mouse.move(plainAt.x, plainAt.y); await page.mouse.down(); await wait(800); await page.mouse.up(); await wait(60);
+const plainHold = JSON.stringify(await padLog());
+plainHold === ONE(10, 0) ? pass('without data-repeat or data-joystick, a held arrow is still one step') : fail(`plain hold: ${plainHold}`);
+
+// joystick
+await padShow('#px-stick');
+const stick = await page.$eval('#px-stick', (n) => { const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 }; });
+const total = (log) => log.filter((e) => e.type === 'move').reduce((n, e) => [n[0] + e.x, n[1] + e.y], [0, 0]);
+const push = async (reach) => {
+  await page.mouse.move(stick.x, stick.y); await page.mouse.down(); await page.mouse.move(stick.x + stick.r * reach, stick.y, { steps: 3 });
+  await wait(100); await padLog(); await wait(600);
+  const log = await padLog();
+  await page.mouse.up(); await wait(60);
+  return { log, sum: total(log), last: await padLog() };
+};
+const rim = await push(0.95), half = await push(0.4), rest = await push(0.1);
+await wait(200);
+const still = await padLog();
+rim.sum[0] > 60 && Math.abs(rim.sum[1]) < 3 && rim.log.every((e) => e.type === 'move' && e.source === 'slide') && half.sum[0] > 15 && half.sum[0] < rim.sum[0] * 0.75 && !rest.log.length
+  ? pass('joystick: a thumb held still off center keeps things moving, faster toward the rim, and not near the middle') : fail(`joystick: ${JSON.stringify([rim.sum, half.sum, rest.log])}`);
+rim.last.at(-1)?.type === 'end' && rim.last.filter((e) => e.type === 'end').length === 1 && !still.length ? pass('joystick: letting go stops it, with one end') : fail(`joystick release: ${JSON.stringify([rim.last, still])}`);
+const stickUp = await spot('#px-stick [data-direction="up"]');
+await page.mouse.click(stickUp.x, stickUp.y); await wait(60);
+const stickTap = JSON.stringify(await padLog());
+await page.focus('#px-stick [data-direction="up"]'); await page.keyboard.press('ArrowRight');
+const stickKey = JSON.stringify(await padLog());
+stickTap === ONE(0, -20) && stickKey === ONE(20, 0) ? pass('joystick: nothing needs a drag, as a click on an arrow and the arrow keys still step') : fail(`joystick steps: ${stickTap} ${stickKey}`);
+await touch('touchStart', [stickUp.x, stickUp.y]); await wait(700); await touch('touchCancel'); await wait(60);
+const stickHold = await padLog(); await wait(150);
+total(stickHold)[1] < -10 && stickHold.at(-1).type === 'end' && !(await padLog()).length ? pass('joystick: resting a finger on an arrow starts it too, and a cancelled touch stops it') : fail(`joystick hold: ${JSON.stringify(stickHold)}`);
+await page.mouse.move(stick.x, stick.y); await page.mouse.down(); await page.mouse.move(stick.x + stick.r * 0.9, stick.y, { steps: 3 }); await wait(100);
+await page.evaluate(() => { const n = document.getElementById('px-stick'); window.padOrphan = 0; n.addEventListener('dpad:move', () => { window.padOrphan++; }); n.remove(); });
+await wait(60); const orphan = await page.evaluate(() => window.padOrphan); await wait(250);
+(await page.evaluate(() => window.padOrphan)) === orphan ? pass('joystick: taking the pad off the page stops it') : fail('the joystick kept going after the pad was removed');
+await page.mouse.up();
+
 await open(1000, '?js=off');
 (await page.$eval(PAD, (n) => getComputedStyle(n).display)) === 'none' ? pass('without JavaScript the pad, which could do nothing, is hidden') : fail('the D-pad shows without JavaScript');
 

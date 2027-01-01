@@ -2,7 +2,8 @@
 //   1. Every component in src/components/ is built, listed in the manifest, and offered on the page.
 //   2. The core plus each single part runs on the docs page with no errors, and enhances something.
 //   3. The core plus every part enhances the page exactly as the whole script does.
-//   4. The form: all parts start off; Select all (by keyboard) picks every part and clears them again,
+//   4. The small core runs every part but toast, only where init() is called, with none of the page-wide extras.
+//   5. The form: all parts start off; Select all (by keyboard) picks every part and clears them again,
 //      and is mixed when only some are picked; the size line follows; Download makes one file of the
 //      core and the picked parts, which runs; without JavaScript the form is hidden and the link stays.
 //   node tests/parts.mjs          (run `npm run build` first; set CHROME_PATH if Chrome is elsewhere)
@@ -29,8 +30,8 @@ const offered = [...html.matchAll(/<input type="checkbox" name="part" value="([^
 const listed = Object.keys(manifest.parts).filter((id) => id !== 'core').sort();
 check(JSON.stringify(listed) === JSON.stringify(ids), `the manifest lists all ${ids.length} parts`, `manifest parts ${listed} differ from src/components ${ids}`);
 check(JSON.stringify(offered) === JSON.stringify(ids), `the page offers every part, once each`, `page offers ${offered}, src/components has ${ids}`);
-const order = JSON.parse(readFileSync(path.join(root, 'src/core.js'), 'utf8').match(/^const ORDER = (\[[^\]]*\]);$/m)[1].replace(/'/g, '"').replace(/,\s*\]/, ']')).sort();
-check(JSON.stringify(order) === JSON.stringify(ids), 'ORDER in src/core.js names every part once', `ORDER ${order} differs from src/components ${ids}`);
+const order = JSON.parse(readFileSync(path.join(root, 'src/shared.js'), 'utf8').match(/^const ORDER = (\[[^\]]*\]);$/m)[1].replace(/'/g, '"').replace(/,\s*\]/, ']')).sort();
+check(JSON.stringify(order) === JSON.stringify(ids), 'ORDER in src/shared.js names every part once', `ORDER ${order} differs from src/components ${ids}`);
 const imported = [...readFileSync(path.join(root, 'src/simar-ui.js'), 'utf8').matchAll(/^import '\.\/components\/([^']+)\.js';$/gm)].map((m) => m[1]).sort();
 check(JSON.stringify(imported) === JSON.stringify(ids), 'src/simar-ui.js imports every part', `simar-ui.js imports ${imported}, src/components has ${ids}`);
 const missing = ['core', ...ids].filter((id) => !existsSync(path.join(root, `dist/parts/${id}.min.js`)));
@@ -62,10 +63,10 @@ let errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 
 // What the script did to the page: controls claimed, tooltips made, tags left unexpanded.
-const open = async (script, query = '') => {
+const open = async (script, query = '', waitUntil = 'networkidle0') => {
   swap = script;
   errors = [];
-  await page.goto(url + query, { waitUntil: 'networkidle0' });
+  await page.goto(url + query, { waitUntil });
   // Smooth scrolling can make a click land mid-scroll, on the box above or below the one meant.
   await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
   await wait(300);
@@ -81,12 +82,95 @@ console.log('\nCustom build: each part on its own');
 const tagsOnly = await open(`${part('core')}\n${part('tags')}`);
 check(!errors.length && tagsOnly.js === 'on' && tagsOnly.tags === 0, 'the core with the tags part runs and expands every tag', `core + tags: ${errors.join('; ') || JSON.stringify(tagsOnly)}`);
 const lazy = [];
+const claimedWith = {}; // how many controls each part claims, to compare the small core with
 for (const id of ids.filter((id) => id !== 'tags')) {
   const result = await open(`${part('core')}\n${part('tags')}\n${part(id)}`);
+  claimedWith[id] = result.claimed;
   if (errors.length) fail(`${id}: ${errors.join('; ')}`);
   else if (result.claimed <= tagsOnly.claimed) lazy.push(id);
 }
 check(!lazy.length, `each of the other ${ids.length - 1} parts runs with only the core and enhances its own markup`, `these parts ran but enhanced nothing: ${lazy}`);
+
+console.log('\nThe small core');
+const smallCore = part('core-small');
+let consoleErrors = [];
+const onConsole = (m) => { if (m.text().startsWith('[simar-ui]')) consoleErrors.push(`${m.type()}: ${m.text()}`); };
+page.on('console', onConsole);
+check(manifest.coreSmall === Buffer.byteLength(smallCore) && smallCore.length < 3000 && smallCore.length * 4 < part('core').length, `it is ${smallCore.length} bytes, under a quarter of the full core`, `small core is ${smallCore.length} bytes, manifest says ${manifest.coreSmall}`);
+// Nothing happens until init() is called, and then only inside the element it is given.
+const scoped = await open(`${smallCore}\n${part('tags')}\n${part('fader')}`);
+check(!errors.length && scoped.claimed === 0 && scoped.tips === 0, 'it does not start itself', `small core at load: ${errors.join('; ')} ${JSON.stringify(scoped)}`);
+const only = await page.evaluate(() => {
+  const box = document.createElement('div');
+  box.innerHTML = '<input class="fader" type="range" aria-label="Volume"><button type="button" class="key" aria-label="Call Ripley" data-tooltip="Call Ripley"></button>';
+  document.body.append(box);
+  let buzzed = 0;
+  Object.defineProperty(navigator, 'vibrate', { value: () => { buzzed++; return true; }, configurable: true });
+  window.SimarUI.init(box);
+  box.querySelector('button').click();
+  return { inside: box.querySelectorAll('[data-simar]').length, all: document.querySelectorAll('[data-simar]').length, tips: document.querySelectorAll('.tooltip').length, buzzed, api: Object.keys(window.SimarUI).join() };
+});
+check(only.inside === 1 && only.all === 1 && !only.tips && !only.buzzed && only.api === 'init,internal', 'init(element) enhances that element and nothing else, with no tooltips or vibration', `small core scope: ${JSON.stringify(only)}`);
+// A part that arrives after init() waits for the next init() instead of searching the whole page.
+const lateSmall = await page.evaluate((code) => {
+  const s = document.createElement('script');
+  s.textContent = code;
+  document.body.append(s);
+  const before = document.querySelectorAll('.knob[data-simar], [data-simar] .knob').length + document.querySelectorAll('[data-simar]').length;
+  window.SimarUI.init();
+  return { before, after: document.querySelectorAll('[data-simar]').length };
+}, part('knob'));
+check(lateSmall.before === 1 && lateSmall.after > 1, 'a part added later waits for the next init()', `late part: ${JSON.stringify(lateSmall)}`);
+// Every part, on the whole docs page: the same controls claimed as with the full core, and each key it draws has a name.
+const claimedNow = () => page.evaluate(() => { window.SimarUI.init(); return { claimed: document.querySelectorAll('[data-simar]').length, unnamed: [...document.querySelectorAll('button')].filter((n) => !n.textContent.trim() && !n.getAttribute('aria-label') && !n.getAttribute('aria-labelledby')).length }; });
+const different = [];
+for (const id of ids.filter((name) => name !== 'tags' && name !== 'toast')) {
+  consoleErrors = [];
+  await open(`${smallCore}\n${part('tags')}\n${part(id)}`, '', 'load'); // nothing runs until init(), so there is no need to wait for quiet
+  const result = await claimedNow();
+  if (errors.length || consoleErrors.length || result.unnamed || result.claimed !== claimedWith[id]) different.push(`${id}: ${JSON.stringify(result)} against ${claimedWith[id]} ${[...errors, ...consoleErrors].join('; ')}`);
+}
+check(!different.length, `each of the other ${ids.length - 2} parts works with it and enhances what it does with the full core, and every key is named`, `with the small core: ${different.join('; ')}`);
+consoleErrors = [];
+await open(`${smallCore}\n${part('toast')}\n${part('fader')}`);
+const afterToast = await claimedNow();
+check(!errors.length && consoleErrors.length === 1 && /toast part needs the full core/.test(consoleErrors[0]) && afterToast.claimed > 1, 'the toast part says it needs the full core, and the parts after it still run', `toast: ${JSON.stringify([errors, consoleErrors, afterToast])}`);
+// The calendar and the date range still open and change month without tooltips.
+await open(`${smallCore}\n${part('daterange')}`);
+const month = await page.evaluate(async () => {
+  window.SimarUI.init();
+  const pop = document.querySelector('[data-daterange] [popover]');
+  pop.showPopover();
+  await new Promise((r) => setTimeout(r, 200));
+  const was = pop.querySelector('.cal__title').textContent;
+  pop.querySelector('[data-nav="1"]').click();
+  return { was, now: pop.querySelector('.cal__title').textContent, focus: document.activeElement.dataset.nav };
+});
+check(!errors.length && month.was !== month.now && month.focus === '1', 'the date range changes month and keeps focus on its key', `date range: ${errors.join('; ')} ${JSON.stringify(month)}`);
+// Two cores: whichever came first stays, or says what is lost. A missing icon is named once.
+const bare = await page.evaluate(async (small, full, search) => {
+  const run = async (scripts, body = '') => {
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    const said = [];
+    for (const type of ['error', 'warn']) frame.contentWindow.console[type] = (text) => said.push(String(text));
+    frame.contentDocument.body.innerHTML = body;
+    for (const code of scripts) { const s = frame.contentDocument.createElement('script'); s.textContent = code; frame.contentDocument.body.append(s); }
+    const small = !!frame.contentWindow.SimarUI.internal.small;
+    const js = [frame.contentDocument.documentElement.dataset.js];
+    frame.contentWindow.SimarUI.init();
+    js.push(frame.contentDocument.documentElement.dataset.js);
+    await new Promise((r) => setTimeout(r, 50));
+    frame.remove();
+    return { small, said, js };
+  };
+  const field = '<div class="timepicker" data-timepicker><input class="input" type="time" aria-label="Call Laurie Strode at"></div>';
+  return { smallSecond: await run([full, small]), fullSecond: await run([small, full]), icons: await run([small, search], field + field) };
+}, smallCore, part('core'), part('timepicker'));
+check(!bare.smallSecond.small && /already on this page/.test(bare.smallSecond.said.join()) && /Load one core/.test(bare.fullSecond.said.join()), 'loading both cores is reported in the console', `two cores: ${JSON.stringify(bare)}`);
+check(!bare.icons.js[0] && bare.icons.js[1] === 'on', 'the page is marked as having JavaScript only once init() has run', `data-js: ${bare.icons.js}`);
+check(bare.icons.said.length === 1 && /no icon "i-clock"/.test(bare.icons.said[0]), 'an icon the page lacks is named in the console, once', `icons: ${JSON.stringify(bare.icons)}`);
+page.off('console', onConsole);
 
 console.log('\nCustom build: no part needs another');
 // Each demo section, run with only its own parts (from the form's map in docs/custom-build.js), must come out

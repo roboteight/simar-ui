@@ -1,6 +1,6 @@
 {
   "name": "simar-ui",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "A dependency-free, accessible UI library built on native HTML: forms, navigation, data display, feedback and layout, themed with CSS custom properties and configured with HTML attributes.",
   "license": "MIT",
   "repository": {
@@ -31,6 +31,7 @@
     "./js/min": "./dist/simar-ui.min.js",
     "./charts": "./dist/simar-ui-charts.min.js",
     "./maps": "./dist/simar-ui-maps.min.js",
+    "./parts/*": "./dist/parts/*",
     "./icons.svg": "./dist/simar-ui-icons.svg",
     "./scss": "./scss/simar-ui.scss",
     "./package.json": "./package.json"

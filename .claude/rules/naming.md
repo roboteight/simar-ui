@@ -28,7 +28,7 @@ thing everywhere and a reader can guess the next name.
 | lit | the highlight color and everything derived from it (`--lit`, `--lit-ink`, `--lit-fill`, `--lit-glow`) |
 | accent | the call-to-action color, derived from lit |
 | fader / knob / rknob / range2 | the slider, the dial, the two-handle dial, the two-handle slider |
-| dpad | a round pad of four arrow keys that moves something else on the page (`dpad__key`, `data-direction`, `data-distance`; `data-direction="center"` is the optional middle key; the `dpad:move`, `dpad:center` and `dpad:end` events). Written D-pad in text; not `d-pad` in code, because `d-*` is layout |
+| dpad | a round pad of four arrow keys that moves something else on the page (`dpad__key`, `data-direction`, `data-distance`; `data-direction="center"` is the optional middle key and `up-right` and so on the diagonals; `data-repeat` repeats a held arrow, `data-joystick` keeps moving while the thumb is off center; the `dpad:move`, `dpad:center` and `dpad:end` events). Written D-pad in text; not `d-pad` in code, because `d-*` is layout |
 | lcd | a small readout screen |
 | groove, tick, grip, knurl, dish, metal, arc | the fine parts of faders and knobs (`--groove-*`, `--metal-*`) |
 | link | a link's color: `--link` is the base color (any color), `--link-ink` the readable text made from it the same way as `--lit-ink` (it follows `--lit` when `--link` is unset); `--link-color` sets an exact color |
@@ -58,7 +58,7 @@ thing everywhere and a reader can guess the next name.
 | speed-dial | a floating button that opens a short list of actions (`speed-dial__list`; a native `details`) |
 | fab, side-menu | a floating button fixed to a screen corner; an edge tab that opens a panel beside it (`side-menu__toggle`, `side-menu__panel`) |
 | container, row, col, d-*, gap-* | layout, named after Bootstrap's grid |
-| core / part | the script's pieces: the `core` (shared helpers, icons, tooltips, toasts, haptics, the audit, `init`) is in every build; a `part` is one component's script (`src/components/<part>.js`, `dist/parts/<part>.min.js`). A custom build is the core plus the parts a site picks (`custom-build` on the docs page) |
+| core / part | the script's pieces: the `core` (shared helpers, icons, tooltips, toasts, haptics, the audit, `init`) is in every build; the `core-small` is the same core without its page-wide extras, for parts put together by hand; a `part` is one component's script (`src/components/<part>.js`, `dist/parts/<part>.min.js`). A custom build is the core plus the parts a site picks (`custom-build` on the docs page) |
 
 ## Known to tidy (open items)
 

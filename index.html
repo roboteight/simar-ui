@@ -1711,7 +1711,7 @@
 
     <section aria-labelledby="dpads">
       <h3 id="dpads">D-pad</h3>
-      <p class="note">Moves something else on the page, such as a map, a camera or a game. Press an arrow for one step, use the arrow keys while one has focus, or slide a finger anywhere on the pad for fine movement. An optional middle key recenters. The pad holds no value: it sends events, and your page does the moving. It needs its script, so it stays hidden without JS.</p>
+      <p class="note">Moves something else on the page, such as a map, a camera or a game. Press an arrow for one step, use the arrow keys while one has focus, or slide a finger anywhere on the pad for fine movement. An optional middle key recenters. It can also have eight directions, repeat while an arrow is held, or work as a joystick. The pad holds no value: it sends events, and your page does the moving. It needs its script, so it stays hidden without JS.</p>
 
       <fieldset class="panel">
         <legend>Motion tracker</legend>
@@ -1757,6 +1757,70 @@
 
           // Once, when a press or a slide is over.
           pad.addEventListener('dpad:end', () => console.log(x, y));
+        </script>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Docking controls</legend>
+        <p class="note">Eight directions: add the four diagonal keys. With <code>data-repeat</code>, holding an arrow with a finger or the mouse repeats it until you let go, as a held key on the keyboard already does.</p>
+        <div class="dpad-demo" data-dpad-demo>
+          <div class="dpad-demo__screen" aria-hidden="true"><span class="dpad-demo__dot"></span></div>
+          <div class="dpad" data-dpad data-distance="10" data-repeat role="group" aria-label="Steer the Narcissus">
+            <button type="button" class="dpad__key" data-direction="up" aria-label="Up"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="up-right" aria-label="Up and right"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="right" aria-label="Right"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="down-right" aria-label="Down and right"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="down" aria-label="Down"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="down-left" aria-label="Down and left"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="left" aria-label="Left"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="up-left" aria-label="Up and left"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="center" aria-label="Recenter"><svg class="icon" aria-hidden="true"><use href="#i-locate-fixed"/></svg></button>
+          </div>
+          <p class="dpad-demo__place" role="status"></p>
+        </div>
+        <script type="text/plain" data-example="Tag">
+          <simar-dpad label="Steer the Narcissus" distance="10" directions="8" repeat center="Recenter"></simar-dpad>
+        </script>
+        <script type="text/plain" data-example="HTML">
+          <div class="dpad" data-dpad data-distance="10" data-repeat role="group" aria-label="Steer the Narcissus">
+            <button type="button" class="dpad__key" data-direction="up" aria-label="Up"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="up-right" aria-label="Up and right"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="right" aria-label="Right"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="down-right" aria-label="Down and right"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="down" aria-label="Down"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="down-left" aria-label="Down and left"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="left" aria-label="Left"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="up-left" aria-label="Up and left"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="center" aria-label="Recenter"><svg class="icon" aria-hidden="true"><use href="#i-locate-fixed"/></svg></button>
+          </div>
+        </script>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Drone camera</legend>
+        <p class="note">A joystick: with <code>data-joystick</code>, things keep moving while the thumb is held off center, and go faster toward the rim. The value is the top speed in px a second. Each arrow still moves one step.</p>
+        <div class="dpad-demo" data-dpad-demo>
+          <div class="dpad-demo__screen" aria-hidden="true"><span class="dpad-demo__dot"></span></div>
+          <div class="dpad" data-dpad data-distance="20" data-joystick="160" role="group" aria-label="Steer the drone camera">
+            <button type="button" class="dpad__key" data-direction="up" aria-label="Up"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="right" aria-label="Right"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="down" aria-label="Down"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="left" aria-label="Left"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="center" aria-label="Recenter"><svg class="icon" aria-hidden="true"><use href="#i-locate-fixed"/></svg></button>
+          </div>
+          <p class="dpad-demo__place" role="status"></p>
+        </div>
+        <script type="text/plain" data-example="Tag">
+          <simar-dpad label="Steer the drone camera" distance="20" joystick="160" center="Recenter"></simar-dpad>
+        </script>
+        <script type="text/plain" data-example="HTML">
+          <div class="dpad" data-dpad data-distance="20" data-joystick="160" role="group" aria-label="Steer the drone camera">
+            <button type="button" class="dpad__key" data-direction="up" aria-label="Up"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="right" aria-label="Right"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="down" aria-label="Down"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="left" aria-label="Left"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="center" aria-label="Recenter"><svg class="icon" aria-hidden="true"><use href="#i-locate-fixed"/></svg></button>
+          </div>
         </script>
       </fieldset>
     </section>
@@ -3588,15 +3652,17 @@
   </main>
   <!-- What's new: shown once per version (docs/page.js remembers the version seen). Keep data-version in step
        with package.json; tests/pwa.mjs checks it. -->
-  <dialog class="sheet whats-new" id="whats-new" data-version="1.4.1" aria-labelledby="whats-new-title">
+  <dialog class="sheet whats-new" id="whats-new" data-version="1.4.2" aria-labelledby="whats-new-title">
     <form method="dialog">
       <header class="sheet__head">
-        <h2 id="whats-new-title" tabindex="-1" autofocus>What’s new in 1.4.1</h2>
+        <h2 id="whats-new-title" tabindex="-1" autofocus>What’s new in 1.4.2</h2>
         <span class="well"><button class="key key--sq" value="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></span>
       </header>
       <ul class="whats-new__list">
-        <li><strong>Dropdown menu and autocomplete.</strong> Their lists stay with their button or field when the page scrolls, and fit a short window. <a href="#menus" data-whats-new-link>See the dropdown menu</a></li>
-        <li><strong>Date range and time picker.</strong> They open above their field when only that side has room, and follow it when the page or a box scrolls. <a href="#timepickers" data-whats-new-link>See the time picker</a></li>
+        <li><strong>D-pad.</strong> It can have eight directions, repeat while an arrow is held, or work as a joystick. Small, slow slides now count in full. <a href="#dpads" data-whats-new-link>See the D-pad</a></li>
+        <li><strong>Small core.</strong> An optional 2 kB core for using a few parts without tooltips, toasts and the other page-wide extras. The README shows how.</li>
+        <li><strong>Meter.</strong> Its fill is now the full height in Chrome, and shows in Windows High Contrast. <a href="#meters" data-whats-new-link>See the meter</a></li>
+        <li><strong>Date range and time picker.</strong> They stay open when you turn your phone or resize the window. <a href="#timepickers" data-whats-new-link>See the time picker</a></li>
       </ul>
       <footer class="sheet__actions">
         <span class="well"><button class="key key--accent" value="close">Got it</button></span>

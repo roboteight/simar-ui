@@ -22,7 +22,7 @@ A new or changed component needs all of these:
    (`npm run screenshots`).
 7. **Names.** Use the words in `.claude/rules/naming.md`; don't invent a second word for something that has one.
 8. **A part of its own.** Script goes in `src/components/<part>.js`. It imports what it needs from `../core.js` and ends
-   with `register('<part>', enhanceThing)`. Add the part's id to `ORDER` in `src/core.js` (where it should run), an
+   with `register('<part>', enhanceThing)`. Add the part's id to `ORDER` in `src/shared.js` (where it should run), an
    import to `src/simar-ui.js`, and a checkbox to the Custom build form in `index.html`. `tests/parts.mjs` fails until
    all of these agree.
 

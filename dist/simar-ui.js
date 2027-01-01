@@ -54,7 +54,7 @@
     return problems;
   };
 
-  // src/core.js
+  // src/shared.js
   var ARC = 270;
   var START = -ARC / 2;
   var el = (tag, className, parent) => {
@@ -93,7 +93,6 @@
   };
   var pad = (n) => String(n).padStart(2, "0");
   var icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  var ALERT_ICONS = { info: "info", success: "circle-check", warning: "triangle-alert", danger: "circle-alert" };
   var closeButton = (label = "Dismiss") => {
     const button = el("button", "alert__close");
     button.type = "button";
@@ -101,6 +100,61 @@
     button.innerHTML = icon("x");
     return button;
   };
+  var ORDER = [
+    "tags",
+    "fader",
+    "range",
+    "range-knob",
+    "knob",
+    "dpad",
+    "dialog",
+    "daterange",
+    "calendar",
+    "timepicker",
+    "code",
+    "check",
+    "checklist",
+    "chip",
+    "searchbar",
+    "appbar",
+    "top-nav",
+    "carousel",
+    "gallery",
+    "tabs",
+    "speed-dial",
+    "swipe-list",
+    "wizard",
+    "refresh",
+    "side-menu",
+    "embed",
+    "menu",
+    "alert",
+    "table",
+    "toast",
+    "suggest",
+    "stepper",
+    "reveal",
+    "color",
+    "picker",
+    "form"
+  ];
+  var parts = /* @__PURE__ */ new Map();
+  var addPart = (id, enhance) => {
+    if (!ORDER.includes(id)) throw new Error(`[simar-ui] unknown part "${id}"`);
+    parts.set(id, enhance);
+  };
+  var runParts = (scope) => {
+    document.documentElement.dataset.js = "on";
+    const claim = (selector) => [...scope.querySelectorAll(selector)].filter((node) => {
+      if (node.hasAttribute("data-simar")) return false;
+      node.setAttribute("data-simar", "");
+      return true;
+    });
+    for (const id of ORDER) parts.get(id)?.(claim, scope);
+  };
+
+  // src/core.js
+  var ALERT_ICONS = { info: "info", success: "circle-check", warning: "triangle-alert", danger: "circle-alert" };
   var toastRegion = () => {
     let region = document.querySelector(".toasts");
     if (!region) {
@@ -287,67 +341,22 @@
     document.body.prepend(svg);
   };
   var started = false;
-  var ORDER = [
-    "tags",
-    "fader",
-    "range",
-    "range-knob",
-    "knob",
-    "dpad",
-    "dialog",
-    "daterange",
-    "calendar",
-    "timepicker",
-    "code",
-    "check",
-    "checklist",
-    "chip",
-    "searchbar",
-    "appbar",
-    "top-nav",
-    "carousel",
-    "gallery",
-    "tabs",
-    "speed-dial",
-    "swipe-list",
-    "wizard",
-    "refresh",
-    "side-menu",
-    "embed",
-    "menu",
-    "alert",
-    "table",
-    "toast",
-    "suggest",
-    "stepper",
-    "reveal",
-    "color",
-    "picker",
-    "form"
-  ];
-  var parts = /* @__PURE__ */ new Map();
   var init = (scope = document) => {
-    document.documentElement.dataset.js = "on";
     if (!started) {
       started = true;
       injectIcons();
       listenForHaptics();
       listenForTooltips();
     }
-    const claim = (selector) => [...scope.querySelectorAll(selector)].filter((node) => {
-      if (node.hasAttribute("data-simar")) return false;
-      node.setAttribute("data-simar", "");
-      return true;
-    });
-    for (const id of ORDER) parts.get(id)?.(claim, scope);
+    runParts(scope);
     enhanceTooltips(scope);
     audit(scope);
   };
   var register = (id, enhance) => {
-    if (!ORDER.includes(id)) throw new Error(`[simar-ui] unknown part "${id}"`);
-    parts.set(id, enhance);
+    addPart(id, enhance);
     if (started) init();
   };
+  if (window.SimarUI?.internal?.small) console.error("[simar-ui] the small core is already on this page. Load one core, not both: the parts added to the small one are lost.");
   window.SimarUI = { init, audit, toast, internal: { ARC, START, el, num, pointerAngle, metrics, readout, snap, setValue, pad, icon, closeButton, toast, enhanceTooltips, tipState, haptic, report, register } };
   queueMicrotask(() => {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => init());
@@ -476,9 +485,12 @@
       <div class="range2" role="group" aria-labelledby="${labelId}" data-range${attr(node, "unit", "data-unit")}${attr(node, "prefix", "data-prefix")}>${input("low")}${input("high")}</div></div>`;
     },
     // <simar-dpad label="Move the map" distance="20" center="Recenter"> (center adds the middle key, named by its value)
+    // Extras: directions="8" adds the diagonals, repeat and joystick take an optional number.
     "simar-dpad": (node) => {
       const key = (direction, name) => `<button type="button" class="dpad__key" data-direction="${direction}" aria-label="${name}"><svg class="icon" aria-hidden="true"><use href="#i-chevron-${direction}"/></svg></button>`;
-      return `<div${attr(node, "id")}${rootAttrs(node, "dpad")} data-dpad role="group" aria-label="${esc(node.getAttribute("label") ?? "Move")}"${attr(node, "distance", "data-distance")}>${key("up", "Up")}${key("right", "Right")}${key("down", "Down")}${key("left", "Left")}${node.hasAttribute("center") ? key("center", esc(node.getAttribute("center") || "Recenter")).replace("#i-chevron-center", "#i-locate-fixed") : ""}</div>`;
+      const diagonal = (direction, name) => key(direction, name).replace(`#i-chevron-${direction}`, "#i-chevron-up");
+      const eight = node.getAttribute("directions") === "8";
+      return `<div${attr(node, "id")}${rootAttrs(node, "dpad")} data-dpad role="group" aria-label="${esc(node.getAttribute("label") ?? "Move")}"${attr(node, "distance", "data-distance")}${attr(node, "repeat", "data-repeat")}${attr(node, "joystick", "data-joystick")}>${key("up", "Up")}${eight ? diagonal("up-right", "Up and right") : ""}${key("right", "Right")}${eight ? diagonal("down-right", "Down and right") : ""}${key("down", "Down")}${eight ? diagonal("down-left", "Down and left") : ""}${key("left", "Left")}${eight ? diagonal("up-left", "Up and left") : ""}${node.hasAttribute("center") ? key("center", esc(node.getAttribute("center") || "Recenter")).replace("#i-chevron-center", "#i-locate-fixed") : ""}</div>`;
     },
     // <simar-range-knob label="Band" low="25" high="70" unit="%">
     "simar-range-knob": (node) => {
@@ -959,44 +971,97 @@
   register("knob", enhanceKnobs);
 
   // src/components/dpad.js
-  var DIRECTIONS = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
+  var DIRECTIONS = {
+    up: [0, -1],
+    right: [1, 0],
+    down: [0, 1],
+    left: [-1, 0],
+    "up-right": [1, -1],
+    "down-right": [1, 1],
+    "down-left": [-1, 1],
+    "up-left": [-1, -1]
+  };
   var SLOP = 5;
+  var TAP = 260;
+  var TINY = 2;
+  var HOLD = 400;
+  var REST = 0.15;
   var enhanceDpads = (claim) => {
     for (const root of claim("[data-dpad]")) {
       const distance = num(root.dataset.distance ?? "", 40);
+      const repeat = "repeat" in root.dataset ? Math.max(50, num(root.dataset.repeat, 120)) : 0;
+      const joystick = "joystick" in root.dataset ? num(root.dataset.joystick, 240) : 0;
       const send = (type, detail) => root.dispatchEvent(new CustomEvent(`dpad:${type}`, { bubbles: true, detail }));
       const buttonFor = (direction) => root.querySelector(`[data-direction="${direction}"]`);
-      const press = (button) => {
+      const step = (button) => {
         const direction = button?.dataset.direction;
-        if (!button || button.disabled || direction !== "center" && !DIRECTIONS[direction]) return;
+        if (!button || button.disabled || direction !== "center" && !DIRECTIONS[direction]) return false;
         if (direction === "center") send("center", { source: "key" });
         else {
           const [x, y] = DIRECTIONS[direction];
           send("move", { x: x * distance, y: y * distance, source: "key" });
         }
-        send("end", { source: "key" });
+        return true;
       };
-      const mark = (e) => {
+      const press = (button) => {
+        if (step(button)) send("end", { source: "key" });
+      };
+      const offset = (clientX, clientY) => {
         const box = root.getBoundingClientRect();
-        const x = e ? ((e.clientX - box.left) / box.width - 0.5) * 2 : 0;
-        const y = e ? ((e.clientY - box.top) / box.height - 0.5) * 2 : 0;
+        const x = ((clientX - box.left) / box.width - 0.5) * 2;
+        const y = ((clientY - box.top) / box.height - 0.5) * 2;
         const reach = Math.max(1, Math.hypot(x, y));
-        root.style.setProperty("--x", x / reach);
-        root.style.setProperty("--y", y / reach);
-        root.classList.toggle("is-sliding", Boolean(e));
+        return [x / reach, y / reach];
+      };
+      const mark = (at) => {
+        const [x, y] = at ? offset(at.x, at.y) : [0, 0];
+        root.style.setProperty("--x", x);
+        root.style.setProperty("--y", y);
+        root.classList.toggle("is-sliding", Boolean(at));
       };
       let slide = null;
       let handled = -Infinity;
+      let timer = 0;
+      const again = () => {
+        if (!slide || slide.moving || !root.isConnected || slide.button?.dataset.direction === "center" || !step(slide.button)) return;
+        slide.held = true;
+        timer = setTimeout(again, repeat);
+      };
+      const drive = (from) => {
+        slide.moving = true;
+        const mine = slide;
+        let last = from;
+        const frame = (now) => {
+          if (slide !== mine || !root.isConnected) return;
+          const [x, y] = offset(slide.x, slide.y);
+          const far = Math.min(50, Math.max(0, now - last)) / 1e3 * joystick;
+          last = now;
+          if (far && Math.hypot(x, y) > REST) send("move", { x: x * far, y: y * far, source: "slide" });
+          requestAnimationFrame(frame);
+        };
+        mark(slide);
+        requestAnimationFrame(frame);
+      };
       root.addEventListener("touchstart", (e) => {
         if (e.cancelable) e.preventDefault();
       }, { passive: false });
       root.addEventListener("contextmenu", (e) => {
         if (slide) e.preventDefault();
       });
+      const tiny = (e) => !repeat && !joystick && e.timeStamp - slide.since > TAP && Math.hypot(e.clientX - slide.from[0], e.clientY - slide.from[1]) >= TINY;
+      const sendKept = (from) => {
+        const [x, y] = from.kept;
+        from.kept = [0, 0];
+        send("move", { x, y, source: "slide" });
+      };
       root.addEventListener("pointerdown", (e) => {
         if (slide || e.button !== 0) return;
-        slide = { id: e.pointerId, button: e.target.closest("[data-direction]"), x: e.clientX, y: e.clientY, at: e.timeStamp, far: 0, moving: false };
+        slide = { id: e.pointerId, button: e.target.closest("[data-direction]"), x: e.clientX, y: e.clientY, from: [e.clientX, e.clientY], at: e.timeStamp, since: e.timeStamp, far: 0, kept: [0, 0], moving: false, held: false };
         root.setPointerCapture(e.pointerId);
+        if (joystick) timer = setTimeout(() => {
+          if (slide && !slide.moving) drive(performance.now());
+        }, HOLD);
+        else if (repeat) timer = setTimeout(again, HOLD);
       });
       root.addEventListener("pointermove", (e) => {
         if (e.pointerId !== slide?.id) return;
@@ -1004,22 +1069,36 @@
         const y = e.clientY - slide.y;
         const length = Math.hypot(x, y);
         if (!length) return;
-        slide.far += length;
+        slide.far = repeat || joystick ? Math.hypot(e.clientX - slide.from[0], e.clientY - slide.from[1]) : slide.far + length;
         const speed = length / Math.max(4, e.timeStamp - slide.at);
         Object.assign(slide, { x: e.clientX, y: e.clientY, at: e.timeStamp });
-        slide.moving ||= slide.far > SLOP;
-        if (!slide.moving) return;
+        if (joystick) {
+          if (slide.moving) mark(slide);
+          else if (slide.far > SLOP) drive(performance.now());
+          return;
+        }
         const gain = 0.85 + 1.75 * Math.min(1, Math.max(0, (speed - 0.1) / 0.8));
-        mark(e);
-        send("move", { x: x * gain, y: y * gain, source: "slide" });
+        slide.kept[0] += x * gain;
+        slide.kept[1] += y * gain;
+        slide.moving ||= slide.far > SLOP || tiny(e);
+        if (!slide.moving) return;
+        mark(slide);
+        sendKept(slide);
       });
       const release = (e) => {
         if (e.pointerId !== slide?.id) return;
-        const { button, moving } = slide;
+        const { button, held } = slide;
+        if (!slide.moving && e.type === "pointerup" && tiny(e)) {
+          slide.moving = true;
+          sendKept(slide);
+        }
+        const { moving } = slide;
         slide = null;
+        clearTimeout(timer);
         mark();
         handled = e.timeStamp;
         if (moving) send("end", { source: "slide" });
+        else if (held) send("end", { source: "key" });
         else if (e.type === "pointerup") press(button);
       };
       for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) root.addEventListener(type, release);

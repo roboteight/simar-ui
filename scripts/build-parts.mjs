@@ -1,6 +1,7 @@
 // Builds the parts behind the docs page's custom build: dist/parts/core.min.js plus one
 // dist/parts/<part>.min.js per component in src/components/, and dist/parts/manifest.json listing
-// each file's size (and the whole script's, for comparison, so build that first). The custom build
+// each file's size (and the whole script's, for comparison, so build that first). dist/parts/core-small.min.js is the core
+// without its page-wide extras, for sites that put a few parts together by hand; the form doesn't offer it. The custom build
 // is the core followed by the chosen parts, joined in one file.
 //
 // A part imports its helpers from ../core.js. Built on its own here, that import is pointed at the
@@ -39,6 +40,9 @@ const common = { bundle: true, format: 'iife', minify: true, legalComments: 'non
 const files = { core: join(out, 'core.min.js') };
 await build({ ...common, entryPoints: ['src/core.js'], loader: { '.svg': 'text' }, outfile: files.core });
 
+const small = join(out, 'core-small.min.js');
+await build({ ...common, entryPoints: ['src/core-small.js'], outfile: small });
+
 const ids = readdirSync('src/components').filter((name) => name.endsWith('.js')).map((name) => name.slice(0, -3)).sort();
 for (const id of ids) {
   files[id] = join(out, `${id}.min.js`);
@@ -46,6 +50,6 @@ for (const id of ids) {
 }
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
-const manifest = { version, whole: statSync('dist/simar-ui.min.js').size, parts: Object.fromEntries(Object.entries(files).map(([id, file]) => [id, statSync(file).size])) };
+const manifest = { version, whole: statSync('dist/simar-ui.min.js').size, coreSmall: statSync(small).size, parts: Object.fromEntries(Object.entries(files).map(([id, file]) => [id, statSync(file).size])) };
 writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`dist/parts: core and ${ids.length} parts`);
+console.log(`dist/parts: core, small core and ${ids.length} parts`);

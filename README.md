@@ -54,6 +54,16 @@ import 'simar-ui'; // starts itself
 
 **Or build a smaller script:** the whole script is about 80 kB minified. The demo page's **Custom build** section (under Getting started) has a checkbox for each component, all off to start, with **Select all** to pick every one. Every component with a script also has one box beside its demo's **HTML** key (its tooltip says **Add … to custom build**), kept in step with the list, so you can pick parts as you read. A dash in a box means that component's script is already in the build through another pick: Dialog, Confirmation dialog and Bottom sheet share the dialog part, so picking one gives the others a dash. Unpicking a component takes its part out only when no other picked component needs it. Components with no script say **Works without JS** by their HTML key instead (Tooltips are in every build, and Charts and Map use their own add-on script). Once one is picked, a floating **Download build** key in the bottom corner (with **Turn JS off** moving up above it) downloads from anywhere on the page. **Download custom build** gives you one file, `simar-ui-<version>-custom.min.js`, holding the core and only the parts you picked. The core is in every build: the shared helpers, icons, tooltips, toasts (`SimarUI.toast`), haptics and the accessibility check, about 15 kB. Use the file in place of `simar-ui.min.js`. Pick a part for every component your markup uses, and **Declarative tags** too if you write `<simar-*>` tags. The custom build is the script only; the stylesheet stays one file. The pieces are in `dist/parts/` (`core.min.js`, one `<part>.min.js` per component, and `manifest.json` with their sizes). If you join them yourself, put the core first; the parts can follow in any order, and one loaded in a later script runs as soon as it arrives. Ticking a box never moves the page; the **View** link beside it goes to that component's demo, and **Back to list** returns to where you were.
 
+**Or use a few parts with the small core:** for an app that wants a part or two and none of the page-wide extras, `dist/parts/core-small.min.js` takes the place of the core. It is about 2 kB instead of 16 kB, because it leaves out tooltips, toasts, haptics, the accessibility audit and the icon sprite. Load it, then the parts from the same version, then call `init` where you want them:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/roboteight/simar-ui@1/dist/parts/core-small.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/roboteight/simar-ui@1/dist/parts/picker.min.js"></script>
+<script>SimarUI.init(document.querySelector('#crew-form'));</script>
+```
+
+It doesn't start itself, and it touches nothing outside the element you give it. Every part works with it except `toast`, which needs the full core and says so in the console. Put the icons in the page yourself (`dist/simar-ui-icons.svg`); a missing one is named in the console. Icon-only keys keep their accessible names but show no tooltip, and nothing warns you about a control with no name, so check those yourself. Load one core, not both. From npm, the files are `simar-ui/parts/core-small.min.js`, `simar-ui/parts/picker.min.js` and so on.
+
 The script injects its own icons. To have icons also show with JavaScript off, paste `dist/simar-ui-icons.svg` into the page once, just inside `<body>`.
 
 ## Use it
@@ -473,6 +483,16 @@ pad.addEventListener('dpad:move', (e) => move(e.detail.x, e.detail.y)); // px; e
 pad.addEventListener('dpad:center', () => recenter());                  // the middle key
 pad.addEventListener('dpad:end', () => save());                         // once, when the press or slide is over
 ```
+
+Three extras, each off unless you ask for it:
+
+| Extra | Tag | HTML |
+| --- | --- | --- |
+| Eight directions | `directions="8"` | Add keys with `data-direction="up-right"`, `"down-right"`, `"down-left"` and `"up-left"`. Each moves `data-distance` both ways at once |
+| Hold to repeat: an arrow held with a finger or the mouse keeps stepping | `repeat`, or `repeat="200"` | `data-repeat`, with the ms between steps if you like (120 by default) |
+| Joystick: things keep moving while the thumb is held off center, faster toward the rim | `joystick`, or `joystick="300"` | `data-joystick`, with the top speed in px a second if you like (240 by default) |
+
+A pad with `data-joystick` ignores `data-repeat`, since holding already moves things. The arrows and arrow keys step as usual in every mode, so nothing needs a drag.
 
 #### Form control
 
@@ -1083,6 +1103,7 @@ Every color and size is a CSS custom property, so you can restyle without touchi
 | `data-marks` / `marks` | fader | Tick marks at every step, or `data-marks="5"` for five |
 | `data-menu="lg"`, `"always"`, `"never"`, `data-menu-label` | top nav, app bar | When the links fold behind the Menu key (below md by default; an app bar needs `data-menu` to fold at all, and has no `never`), and the key's name |
 | `data-distance` | D-pad | How far one press of an arrow moves, in px (40 by default) |
+| `data-repeat`, `data-joystick` | D-pad | Repeat a held arrow every so many ms (120 by default); keep moving while the thumb is off center, up to so many px a second (240 by default) |
 | `data-ticks`, `data-labels` | knob | Tick count, or labelled detents (click a label to jump to it) |
 | `data-unit`, `data-prefix` | faders, knobs, ranges | Text around the readout |
 | `data-lit="blue"`, `style="--lit:#ff4d6d"` | any element | Highlight color for it and everything inside |
@@ -1199,7 +1220,7 @@ npm run screenshots    # regenerate docs/screenshots
 
 ```
 scss/       simar-ui.scss (library), docs.scss (demo page only)
-src/        simar-ui.js (the whole script), core.js, components/ (one part each), tags.js, audit.js, icons.svg
+src/        simar-ui.js (the whole script), core.js, core-small.js, shared.js (what both cores use), components/ (one part each), tags.js, audit.js, icons.svg
 dist/       built css, js, icon sprite; parts/ for custom builds
 scripts/    build-parts.mjs, hooks.mjs, screenshots, icons
 .githooks/  pre-commit (npm run check), pre-push (npm test)

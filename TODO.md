@@ -12,7 +12,7 @@ Build queue, in order. One component at a time; check in between. Standing rules
 8. [x] Copy pass: the "no override" option is "Default" everywhere ("Default (flat)" for Style), Auto stays only for Appearance, "our own" became "part of the map", and the settings words are in the glossary.
 9. [x] Other browsers: Edge 142 passes the full suite; Firefox 159 and WebKit 26.0 pass the smoke test (`npm run test:firefox`, `npm run test:webkit`). Left: Safari itself (needs "Allow remote automation" turned on in its Developer settings), and a hand check on real devices.
 10. [x] Calendar (Forms): month grids in the page for a native date field (without JS, the date field and the list of events), one or more months at once, Previous and Next keys, APG date picker keys, booked events with a count badge and a dialog listing a day's events (optional checkbox and delete key). Tested (keyboard, names, states, axe, contrast), with demo, README and screenshot.
-11. [x] Release names: GitHub Releases are named after 1970s punk bands, A to Z, one letter per release (then 1980s bands), confirmed with Chris each time; the rule is in `.claude/rules/working-style.md`. All six are named (v1.0.0 The Adverts to v1.3.1 Fear) and v1.0.0 and v1.1.0 have Release pages. v1.4.0 is Gang of Four and v1.4.1 is The Heartbreakers. Next is I.
+11. [x] Release names: GitHub Releases are named after 1970s punk bands, A to Z, one letter per release (then 1980s bands), confirmed with Chris each time; the rule is in `.claude/rules/working-style.md`. All six are named (v1.0.0 The Adverts to v1.3.1 Fear) and v1.0.0 and v1.1.0 have Release pages. v1.4.0 is Gang of Four and v1.4.1 is The Heartbreakers and v1.4.2 is Iggy and the Stooges. Next is J.
 
 ## Found while using it in Vector Run (2026-12-31)
 
@@ -27,7 +27,7 @@ Build queue, in order. One component at a time; check in between. Standing rules
 9. [x] Checkbox ticks and lit icon keys use the system's own color in High Contrast.
 10. [x] A wide table in an accordion no longer pushes the page sideways.
 11. [x] The Menu key draws its own icon.
-12. [ ] Using single parts without the core means standing in for `SimarUI.internal` (`el`, `icon`, `register`). Consider a small core without the page-wide extras.
+12. [x] A small core for using single parts without the page-wide extras: `dist/parts/core-small.min.js`, an optional extra file. It starts only where `SimarUI.init(element)` is called, and runs every part but toast.
 
 Found on the way: a disabled option could be chosen in the picker, the form's error summary lost a picker's label, and the chart's table ran past a 320px screen without JavaScript. All fixed.
 
@@ -35,17 +35,16 @@ Found on the way: a disabled option could be chosen in the picker, the form's er
 
 - [x] The dropdown menu and autocomplete lists are placed the old way: pinned to the window, so they don't follow the page when it scrolls, and can run past a short window. Give them the picker's placement.
 
+Found next in 1.4.0 and 1.4.1, all fixed:
+
+- [x] A meter's fill covered only half its height in Chrome, and was missing in High Contrast.
+- [x] The D-pad lost the first 5 pixels of a slide, and took a slow, tiny slide for a tap.
+
 ### D-pad
 
 - [x] Built, tested (names, keys, click, tap, slide, cancelled and second touches, forced colors, reduced motion, no JS, a disabled arrow), with README and screenshot.
 - [x] An optional middle key that recenters (`dpad:center`).
-
-To decide (left out for now):
-
-- Eight directions as well as four:
-- Hold an arrow with a finger to repeat (a held key already repeats):
-- Joystick mode, which keeps going while the thumb is held off center:
-- Left- or right-handed placement fixed to a screen corner:
+- [x] Optional extras, each off by default: eight directions (diagonal keys), hold to repeat (`data-repeat`) and joystick (`data-joystick`). A screen-corner option was left out: a site can place the pad itself.
 
 ### Top navigation
 

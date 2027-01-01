@@ -154,9 +154,12 @@ const builders = {
   },
 
   // <simar-dpad label="Move the map" distance="20" center="Recenter"> (center adds the middle key, named by its value)
+  // Extras: directions="8" adds the diagonals, repeat and joystick take an optional number.
   'simar-dpad': (node) => {
     const key = (direction, name) => `<button type="button" class="dpad__key" data-direction="${direction}" aria-label="${name}"><svg class="icon" aria-hidden="true"><use href="#i-chevron-${direction}"/></svg></button>`;
-    return `<div${attr(node, 'id')}${rootAttrs(node, 'dpad')} data-dpad role="group" aria-label="${esc(node.getAttribute('label') ?? 'Move')}"${attr(node, 'distance', 'data-distance')}>${key('up', 'Up')}${key('right', 'Right')}${key('down', 'Down')}${key('left', 'Left')}${node.hasAttribute('center') ? key('center', esc(node.getAttribute('center') || 'Recenter')).replace('#i-chevron-center', '#i-locate-fixed') : ''}</div>`;
+    const diagonal = (direction, name) => key(direction, name).replace(`#i-chevron-${direction}`, '#i-chevron-up');
+    const eight = node.getAttribute('directions') === '8';
+    return `<div${attr(node, 'id')}${rootAttrs(node, 'dpad')} data-dpad role="group" aria-label="${esc(node.getAttribute('label') ?? 'Move')}"${attr(node, 'distance', 'data-distance')}${attr(node, 'repeat', 'data-repeat')}${attr(node, 'joystick', 'data-joystick')}>${key('up', 'Up')}${eight ? diagonal('up-right', 'Up and right') : ''}${key('right', 'Right')}${eight ? diagonal('down-right', 'Down and right') : ''}${key('down', 'Down')}${eight ? diagonal('down-left', 'Down and left') : ''}${key('left', 'Left')}${eight ? diagonal('up-left', 'Up and left') : ''}${node.hasAttribute('center') ? key('center', esc(node.getAttribute('center') || 'Recenter')).replace('#i-chevron-center', '#i-locate-fixed') : ''}</div>`;
   },
 
   // <simar-range-knob label="Band" low="25" high="70" unit="%">
