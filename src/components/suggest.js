@@ -1,4 +1,5 @@
 import { el, register } from '../core.js';
+import { placeList } from '../place-list.js';
 
 // Autocomplete: an <input data-autocomplete list="id"> keeps its datalist as the no-script fallback.
 // The script reads the options, takes the list attribute off (so the browser's own popup doesn't
@@ -40,6 +41,7 @@ const enhanceAutocomplete = (claim) => {
       input.removeAttribute('aria-activedescendant');
       active = -1;
     };
+    const place = placeList(input, list, { close, matchWidth: true });
     const highlight = (i) => {
       active = i;
       [...list.children].forEach((item, n) => item.classList.toggle('is-active', n === i));
@@ -77,13 +79,11 @@ const enhanceAutocomplete = (claim) => {
         item.addEventListener('pointermove', () => highlight(i));
       });
       if (shown.length && !(shown.length === 1 && shown[0].value.toLowerCase() === query)) {
-        const box = input.getBoundingClientRect();
-        list.style.minWidth = `${box.width}px`;
-        list.style.left = `${box.left}px`;
         if (!isOpen()) list.showPopover();
-        const below = innerHeight - box.bottom;
-        list.style.top = `${below >= list.offsetHeight + 8 || box.top < list.offsetHeight ? box.bottom + 4 : box.top - list.offsetHeight - 4}px`;
         input.setAttribute('aria-expanded', 'true');
+        list.style.left = ''; // new options, so the list finds its own width before it is placed, and starts at the top
+        list.scrollTop = 0;
+        place();
         status.textContent = `${shown.length} suggestion${shown.length === 1 ? '' : 's'} available. Use the up and down arrows to review.`;
       } else {
         close();
@@ -111,7 +111,6 @@ const enhanceAutocomplete = (claim) => {
         close();
       }
     });
-    addEventListener('resize', close);
   }
 };
 

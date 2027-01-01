@@ -2523,6 +2523,39 @@
   };
   register("embed", enhanceEmbeds);
 
+  // src/place-list.js
+  var GAP = 4;
+  var EDGE = 8;
+  var placeList = (anchor, list, { close, matchWidth = false, signal } = {}) => {
+    const place = () => {
+      const box = anchor.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) {
+        close();
+        return;
+      }
+      const { scrollTop } = list;
+      if (matchWidth) list.style.minWidth = `${box.width}px`;
+      list.style.maxHeight = "";
+      const height = list.offsetHeight;
+      const below = innerHeight - box.bottom - GAP - EDGE;
+      const above = box.top - GAP - EDGE;
+      const under = below >= height || below >= above;
+      const fits = Math.min(height, Math.max(0, under ? below : above));
+      if (fits < height) list.style.maxHeight = `${fits}px`;
+      list.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - list.offsetWidth - EDGE))}px`;
+      list.style.top = `${under ? box.bottom + GAP : box.top - fits - GAP}px`;
+      list.scrollTop = scrollTop;
+    };
+    const isOpen = () => list.matches(":popover-open");
+    addEventListener("scroll", (e) => {
+      if (isOpen() && e.target !== list) place();
+    }, { capture: true, passive: true, signal });
+    addEventListener("resize", () => {
+      if (isOpen()) place();
+    }, { signal });
+    return place;
+  };
+
   // src/components/menu.js
   var enhanceMenus = (claim) => {
     for (const root of claim(".menu")) {
@@ -2540,12 +2573,7 @@
       }
       button.setAttribute("aria-haspopup", "menu");
       button.setAttribute("aria-expanded", "false");
-      const place = () => {
-        const box = button.getBoundingClientRect();
-        list.style.left = `${Math.max(8, Math.min(box.left, innerWidth - list.offsetWidth - 8))}px`;
-        const below = innerHeight - box.bottom;
-        list.style.top = `${below >= list.offsetHeight + 8 || box.top < list.offsetHeight ? box.bottom + 4 : box.top - list.offsetHeight - 4}px`;
-      };
+      const place = placeList(button, list, { close: () => list.hidePopover() });
       let focusEnd = false;
       list.addEventListener("toggle", (e) => {
         const open = e.newState === "open";
@@ -2694,6 +2722,7 @@
         input.removeAttribute("aria-activedescendant");
         active = -1;
       };
+      const place = placeList(input, list, { close, matchWidth: true });
       const highlight = (i) => {
         active = i;
         [...list.children].forEach((item, n) => item.classList.toggle("is-active", n === i));
@@ -2732,13 +2761,11 @@
           item.addEventListener("pointermove", () => highlight(i));
         });
         if (shown.length && !(shown.length === 1 && shown[0].value.toLowerCase() === query)) {
-          const box = input.getBoundingClientRect();
-          list.style.minWidth = `${box.width}px`;
-          list.style.left = `${box.left}px`;
           if (!isOpen()) list.showPopover();
-          const below = innerHeight - box.bottom;
-          list.style.top = `${below >= list.offsetHeight + 8 || box.top < list.offsetHeight ? box.bottom + 4 : box.top - list.offsetHeight - 4}px`;
           input.setAttribute("aria-expanded", "true");
+          list.style.left = "";
+          list.scrollTop = 0;
+          place();
           status.textContent = `${shown.length} suggestion${shown.length === 1 ? "" : "s"} available. Use the up and down arrows to review.`;
         } else {
           close();
@@ -2770,7 +2797,6 @@
           close();
         }
       });
-      addEventListener("resize", close);
     }
   };
   register("suggest", enhanceAutocomplete);
@@ -2857,8 +2883,6 @@
 
   // src/components/picker.js
   var pickers = 0;
-  var GAP = 4;
-  var EDGE = 8;
   var enhancePickers = (claim) => {
     for (const select of claim("select[data-picker]")) {
       const id = `simar-picker-${++pickers}`;
@@ -2966,25 +2990,7 @@
         select.dispatchEvent(new Event("change", { bubbles: true }));
         return true;
       };
-      const place = () => {
-        const box = button.getBoundingClientRect();
-        if (box.bottom < 0 || box.top > innerHeight) {
-          close();
-          return;
-        }
-        const { scrollTop } = list;
-        list.style.minWidth = `${box.width}px`;
-        list.style.maxHeight = "";
-        const height = list.offsetHeight;
-        const below = innerHeight - box.bottom - GAP - EDGE;
-        const above = box.top - GAP - EDGE;
-        const under = below >= height || below >= above;
-        const fits = Math.min(height, Math.max(0, under ? below : above));
-        if (fits < height) list.style.maxHeight = `${fits}px`;
-        list.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - list.offsetWidth - EDGE))}px`;
-        list.style.top = `${under ? box.bottom + GAP : box.top - fits - GAP}px`;
-        list.scrollTop = scrollTop;
-      };
+      const place = placeList(button, list, { close: () => close(), matchWidth: true, signal });
       const open = () => {
         if (isOpen() || button.disabled || !items.length) return;
         render();
@@ -3003,12 +3009,6 @@
           button.removeAttribute("aria-activedescendant");
         }
       });
-      addEventListener("scroll", (e) => {
-        if (isOpen() && e.target !== list) place();
-      }, { capture: true, passive: true, signal });
-      addEventListener("resize", () => {
-        if (isOpen()) place();
-      }, { signal });
       button.addEventListener("click", () => isOpen() ? close() : open());
       button.addEventListener("keydown", (e) => {
         const key = e.key;

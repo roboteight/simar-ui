@@ -1,4 +1,5 @@
 import { el, icon, register } from '../core.js';
+import { placeList } from '../place-list.js';
 
 // Picker: a <select data-picker> whose list can show more than text, such as a moving spinner. The
 // select stays in the form and keeps the value; a select-only combobox (the ARIA pattern) is built
@@ -12,9 +13,6 @@ import { el, icon, register } from '../core.js';
 // select a "picker:refresh" event (or "change", if the page's own listeners should hear it too). Take data-picker off
 // the select to remove the picker and get the plain select back.
 let pickers = 0;
-
-const GAP = 4; // px between the button and its list
-const EDGE = 8; // px kept clear at the edge of the window
 
 const enhancePickers = (claim) => {
   for (const select of claim('select[data-picker]')) {
@@ -125,23 +123,7 @@ const enhancePickers = (claim) => {
       select.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     };
-    // Under the button, or over it when there is more room there, and never taller than that room.
-    const place = () => {
-      const box = button.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > innerHeight) { close(); return; } // the page scrolled the button away
-      const { scrollTop } = list;
-      list.style.minWidth = `${box.width}px`;
-      list.style.maxHeight = '';
-      const height = list.offsetHeight;
-      const below = innerHeight - box.bottom - GAP - EDGE;
-      const above = box.top - GAP - EDGE;
-      const under = below >= height || below >= above;
-      const fits = Math.min(height, Math.max(0, under ? below : above));
-      if (fits < height) list.style.maxHeight = `${fits}px`;
-      list.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - list.offsetWidth - EDGE))}px`;
-      list.style.top = `${under ? box.bottom + GAP : box.top - fits - GAP}px`;
-      list.scrollTop = scrollTop;
-    };
+    const place = placeList(button, list, { close: () => close(), matchWidth: true, signal });
     const open = () => {
       if (isOpen() || button.disabled || !items.length) return;
       render(); // the value may have been set by code since
@@ -156,9 +138,6 @@ const enhancePickers = (claim) => {
       if (isOpen()) button.setAttribute('aria-controls', list.id);
       else { button.removeAttribute('aria-controls'); button.removeAttribute('aria-activedescendant'); }
     });
-    // The list is fixed to the window, so it has to be moved with its button. (Its own scrolling doesn't count.)
-    addEventListener('scroll', (e) => { if (isOpen() && e.target !== list) place(); }, { capture: true, passive: true, signal });
-    addEventListener('resize', () => { if (isOpen()) place(); }, { signal });
 
     button.addEventListener('click', () => (isOpen() ? close() : open()));
     button.addEventListener('keydown', (e) => {

@@ -133,6 +133,25 @@ const late = await page.evaluate(async (core, fader) => {
 }, part('core'), part('fader'));
 check(!late.before && late.after, 'a part loaded after the page has started is run straight away', `late part: ${JSON.stringify(late)}`);
 
+// The parts with a list share its placement (src/place-list.js), each in its own copy: alone with the core, a list must
+// still fit a short window and follow its button or field when the page scrolls.
+const unplaced = [];
+for (const [id, anchor, list] of [['menu', '#menu-demo-button', '#menu-demo'], ['suggest', '#ac-country', '.suggest:popover-open'], ['picker', '.field:has(#si-appearance) .picker__button', '.picker__list:popover-open']]) {
+  await open(`${part('core')}\n${part('tags')}\n${part(id)}`);
+  await page.setViewport({ width: 640, height: 320 });
+  await page.$eval(anchor, (n) => { n.scrollIntoView({ block: 'center', behavior: 'instant' }); n.focus({ preventScroll: true }); });
+  await page.keyboard.press('ArrowDown');
+  await wait(150);
+  const where = () => page.evaluate((a, l) => { const x = document.querySelector(a).getBoundingClientRect(), y = document.querySelector(l)?.getBoundingClientRect(); return { y: Math.round(x.top), gap: y && Math.round(y.top >= x.bottom ? y.top - x.bottom : x.top - y.bottom), fits: !!y?.height && y.top >= 0 && y.bottom <= innerHeight }; }, anchor, list);
+  const was = await where();
+  await page.evaluate(() => scrollBy({ top: 30, behavior: 'instant' }));
+  await wait(150);
+  const now = await where();
+  if (errors.length || !was.fits || !now.fits || was.gap !== 4 || now.gap !== 4 || was.y === now.y) unplaced.push(`${id} ${JSON.stringify([was, now])} ${errors.join('; ')}`);
+}
+await page.setViewport({ width: 1280, height: 900 });
+check(!unplaced.length, 'the menu, suggestions and picker parts each place their list with only the core', `list placement: ${unplaced.join('; ')}`);
+
 console.log('\nCustom build: the form');
 await open(null);
 const form = () => page.evaluate(() => {

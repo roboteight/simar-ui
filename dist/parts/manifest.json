@@ -1,6 +1,6 @@
 {
   "version": "1.4.0",
-  "whole": 94678,
+  "whole": 94430,
   "parts": {
     "core": 15412,
     "alert": 384,
@@ -20,8 +20,8 @@
     "form": 2145,
     "gallery": 2077,
     "knob": 2335,
-    "menu": 2085,
-    "picker": 5342,
+    "menu": 2557,
+    "picker": 5486,
     "range": 1213,
     "range-knob": 2517,
     "refresh": 1346,
@@ -30,7 +30,7 @@
     "side-menu": 1106,
     "speed-dial": 683,
     "stepper": 1257,
-    "suggest": 3523,
+    "suggest": 4016,
     "swipe-list": 3027,
     "table": 1084,
     "tabs": 1250,

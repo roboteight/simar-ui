@@ -1,4 +1,5 @@
 import { register } from '../core.js';
+import { placeList } from '../place-list.js';
 
 // Menu: the popover attribute already opens and closes the list. This adds the menu roles, moves
 // focus into the list when it opens, and handles arrows, Home, End, letters, Esc and Tab (the
@@ -20,12 +21,7 @@ const enhanceMenus = (claim) => {
     button.setAttribute('aria-haspopup', 'menu');
     button.setAttribute('aria-expanded', 'false');
 
-    const place = () => {
-      const box = button.getBoundingClientRect();
-      list.style.left = `${Math.max(8, Math.min(box.left, innerWidth - list.offsetWidth - 8))}px`;
-      const below = innerHeight - box.bottom;
-      list.style.top = `${below >= list.offsetHeight + 8 || box.top < list.offsetHeight ? box.bottom + 4 : box.top - list.offsetHeight - 4}px`;
-    };
+    const place = placeList(button, list, { close: () => list.hidePopover() });
     let focusEnd = false;
     list.addEventListener('toggle', (e) => {
       const open = e.newState === 'open';

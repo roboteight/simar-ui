@@ -33,7 +33,7 @@ Found on the way: a disabled option could be chosen in the picker, the form's er
 
 - [x] Custom build list: a View link by each part goes to its demo, and Back to list returns; ticking a box never moves the page.
 
-- [ ] The dropdown menu and autocomplete lists are placed the old way: pinned to the window, so they don't follow the page when it scrolls, and can run past a short window. Give them the picker's placement.
+- [x] The dropdown menu and autocomplete lists are placed the old way: pinned to the window, so they don't follow the page when it scrolls, and can run past a short window. Give them the picker's placement.
 
 ### D-pad
 

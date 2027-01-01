@@ -144,6 +144,21 @@ check(await b.eval((v) => document.getElementById('tp-call').value !== v, hourBe
 await b.press('Escape');
 await wait(250);
 
+// The dropdown menu and the suggestions hang from their button or field, and go with it when the page scrolls.
+for (const [name, anchor, list, letters] of [['dropdown menu', '#menu-demo-button', '#menu-demo', ''], ['suggestions', '#ac-country', '.suggest:popover-open', 'u']]) {
+  await b.eval((s) => { const n = document.querySelector(s); n.scrollIntoView({ block: 'center', behavior: 'instant' }); n.focus({ preventScroll: true }); }, anchor);
+  if (letters) await b.type(letters); else await b.press('ArrowDown');
+  await wait(200);
+  const where = () => b.eval(([a, l]) => { const x = document.querySelector(a).getBoundingClientRect(), y = document.querySelector(l)?.getBoundingClientRect(); return { y: Math.round(x.top), gap: y && Math.round(y.top >= x.bottom ? y.top - x.bottom : x.top - y.bottom), fits: !!y?.height && y.top >= 0 && y.bottom <= innerHeight && y.left >= 0 && y.right <= innerWidth }; }, [anchor, list]);
+  const was = await where();
+  await b.eval(() => scrollBy({ top: 60, behavior: 'instant' }));
+  await wait(150);
+  const now = await where();
+  check(was.fits && now.fits && was.gap === 4 && now.gap === 4 && was.y !== now.y, `the ${name} list fits the window and follows when the page scrolls`, `${name} placement: ${JSON.stringify([was, now])}`);
+  await b.press('Escape');
+  await wait(150);
+}
+
 await b.eval(() => document.getElementById('crew-swipe').scrollIntoView({ block: 'center', behavior: 'instant' }));
 await b.click('#crew-swipe > li:nth-child(1) .swipe-list__toggle');
 await wait(300);

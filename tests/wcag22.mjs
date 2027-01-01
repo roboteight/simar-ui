@@ -2126,6 +2126,90 @@ pickSummary.summary.includes("Ship's cat") && pickSummary.focus ? pass('a valida
 pickErrors.length ? fail(`picker script errors: ${pickErrors.join('; ')}`) : pass('no script errors through all of it');
 page.off('pageerror', onPickError);
 
+// ---- menu and suggestions: the picker's placement -----------------------------------------------------------
+console.log('\nDropdown menu and suggestions: placed like the picker\'s list');
+const NAMES = ['Ellen Ripley', 'Laurie Strode', 'Jason Voorhees', 'Darby Crash', 'Deborah Harry', 'Iggy Pop', 'Joey Ramone', 'Poly Styrene', 'Joan Jett', 'Freddy Krueger', 'Nancy Thompson', 'Ash Williams'];
+const placeProbe = () => page.evaluate((names) => {
+  const box = document.createElement('div');
+  box.id = 'place-probe';
+  box.style.paddingLeft = '45%'; // toward the right edge, where a list would run off the side
+  box.innerHTML = `<div class="menu"><button type="button" class="key" id="pm-key" popovertarget="pm-list">Crew</button>
+      <ul class="menu__list" id="pm-list" popover>${names.map((n) => `<li><button type="button" class="menu__item">${n}</button></li>`).join('')}</ul></div>
+    <div><label for="ps-field">Who is on watch</label><input class="input" id="ps-field" list="ps-names" data-autocomplete>
+      <datalist id="ps-names">${names.map((n) => `<option value="${n}" label="Crew member of the towing vessel"></option>`).join('')}</datalist></div>`;
+  document.querySelector('main').prepend(box);
+  window.SimarUI.init(box);
+}, NAMES);
+const PLACED = [
+  { name: 'dropdown menu', anchor: '#pm-key', list: () => document.querySelector('#pm-list'), count: NAMES.length, current: () => document.activeElement },
+  { name: 'suggestions', anchor: '#ps-field', list: () => document.getElementById(document.querySelector('#ps-field').getAttribute('aria-controls')), count: 8, current: () => document.getElementById(document.querySelector('#ps-field').getAttribute('aria-activedescendant')) },
+];
+const placed = ({ anchor, list, current }) => page.evaluate((anchorSelector, listFn, currentFn) => {
+  const l = Function(`return (${listFn})()`)(), c = Function(`return (${currentFn})()`)();
+  const b = document.querySelector(anchorSelector).getBoundingClientRect(), r = l.getBoundingClientRect(), i = l.contains(c) ? c.getBoundingClientRect() : null;
+  return {
+    open: l.matches(':popover-open'), y: Math.round(b.top), height: Math.round(r.height), item: i && c.textContent, focus: document.activeElement === document.querySelector(anchorSelector),
+    gap: Math.round(r.top >= b.bottom ? r.top - b.bottom : b.top - r.bottom), // below zero when the list covers its button or field
+    fits: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
+    itemShows: !!i && i.top >= Math.max(0, r.top) - 1 && i.bottom <= Math.min(innerHeight, r.bottom) + 1,
+    rect: [r.left, r.top, r.right, r.bottom].map(Math.round).join(), window: `${innerWidth}x${innerHeight}`,
+  };
+}, anchor, String(list), String(current));
+for (const probe of PLACED) {
+  // a phone on its side, a small phone and a 320px one, a tablet and a desktop: button or field at the top, middle and bottom
+  const misfits = [], unreached = [];
+  for (const [width, height] of [[640, 320], [320, 480], [375, 667], [768, 1024], [1280, 720]]) {
+    await open(width);
+    await page.setViewport({ width, height });
+    await placeProbe();
+    for (const block of ['start', 'center', 'end']) {
+      await page.$eval(probe.anchor, (n, b) => { n.scrollIntoView({ block: b, behavior: 'instant' }); n.focus({ preventScroll: true }); }, block);
+      await page.keyboard.press('ArrowDown'); await wait(120);
+      const seen = new Set();
+      for (let i = 0; i < probe.count; i++) {
+        const r = await placed(probe);
+        if (i === 0 && (!r.open || !r.fits || r.gap < 0 || r.height < 60)) misfits.push(`${block}: ${JSON.stringify(r)}`);
+        if (r.itemShows) seen.add(r.item);
+        await page.keyboard.press('ArrowDown');
+      }
+      if (seen.size !== probe.count) unreached.push(`${width}x${height} ${block}: ${seen.size} of ${probe.count}`);
+      await page.keyboard.press('Escape'); await wait(60);
+    }
+  }
+  misfits.length ? fail(`${probe.name} does not fit the window: ${misfits.join('; ')}`) : pass(`${probe.name}: the list stays inside the window, clear of its button or field, from 320px to 1280px wide and in a short window`);
+  unreached.length ? fail(`${probe.name}: the arrow keys reach options that are out of sight: ${unreached.join('; ')}`) : pass(`${probe.name}: the arrow keys bring every option into view`);
+
+  // scrolling the page with the list open
+  await open(1000);
+  await page.setViewport({ width: 1000, height: 600 });
+  await placeProbe();
+  await page.$eval(probe.anchor, (n) => { n.scrollIntoView({ block: 'center', behavior: 'instant' }); n.focus({ preventScroll: true }); });
+  await page.keyboard.press('ArrowDown'); await wait(120);
+  const before = await placed(probe);
+  await page.evaluate(() => scrollBy({ top: 60, behavior: 'instant' })); await wait(120);
+  const after = await placed(probe);
+  after.open && before.y - after.y === 60 && before.gap === 4 && after.gap === 4 ? pass(`${probe.name}: the open list follows when the page scrolls`) : fail(`${probe.name} on scroll: ${JSON.stringify([before, after])}`);
+  after.item === before.item && after.item ? pass(`${probe.name}: and the current option stays current`) : fail(`${probe.name} lost its place on scroll: ${JSON.stringify([before, after])}`);
+  await page.setViewport({ width: 700, height: 420 }); await wait(150);
+  const resized = await placed(probe);
+  resized.open && resized.gap === 4 && resized.fits ? pass(`${probe.name}: it follows when the window changes size`) : fail(`${probe.name} on resize: ${JSON.stringify(resized)}`);
+  await page.evaluate(() => scrollBy({ top: 1500, behavior: 'instant' })); await wait(150);
+  const gone = await placed(probe);
+  const expanded = await page.$eval(probe.anchor, (n) => n.getAttribute('aria-expanded'));
+  !gone.open && gone.focus && expanded === 'false' && gone.y < 0 ? pass(`${probe.name}: it closes once its button or field is scrolled out of the window, which keeps the focus`) : fail(`${probe.name} scrolled away: ${JSON.stringify({ ...gone, expanded })}`);
+}
+// new suggestions start at the top of the list, even when the old ones were scrolled to the end
+await open(640);
+await page.setViewport({ width: 640, height: 320 });
+await placeProbe();
+await page.$eval('#ps-field', (n) => { n.scrollIntoView({ block: 'center', behavior: 'instant' }); n.focus({ preventScroll: true }); });
+await page.keyboard.press('ArrowUp'); await wait(120);
+const scrolledTo = () => page.evaluate(() => Math.round(document.getElementById(document.querySelector('#ps-field').getAttribute('aria-controls')).scrollTop));
+const oldScroll = await scrolledTo();
+await page.keyboard.type('r'); await wait(120);
+const newScroll = await scrolledTo();
+oldScroll > 0 && newScroll === 0 && (await placed(PLACED[1])).fits ? pass('suggestions: typing more starts the new list at its top') : fail(`suggestions kept the old scroll: ${oldScroll} then ${newScroll}`);
+
 // ---- forced colors: floating surfaces and ticks; a wide table in an accordion ----------------------------
 console.log('\nFloating surfaces and ticks in forced colors, in a light and a dark system theme');
 for (const scheme of ['light', 'dark']) {
