@@ -2281,6 +2281,17 @@ for (const [name, id] of POPS) {
   const moved = await popState(id);
   moved.open && inBox.y - moved.y === 40 && inBox.gap === 8 && moved.gap === 8 ? pass(`${name}: it follows inside a scrolling box too`) : fail(`${name} in a scrolling box: ${JSON.stringify([inBox, moved])}`);
 }
+// turning a phone, or making the window smaller, can move the field out of the window: the popover stays open
+for (const [name, id] of POPS) {
+  await open(1000);
+  await popProbe();
+  // text above the field that gets much taller in a narrow window
+  await page.$eval('#pop-probe > div', (n) => { document.documentElement.style.overflowAnchor = 'none'; n.style.height = 'auto'; n.textContent = 'Laurie Strode calls Joey Ramone. '.repeat(150); });
+  await popOpen(id, 'center');
+  await page.setViewport({ width: 320, height: 640 }); await wait(300);
+  const turned = await popState(id);
+  turned.y > 640 && turned.open && turned.fits && turned.focusShows ? pass(`${name}: it stays open and in the window when a resize moves its field out of view`) : fail(`${name} after a resize: ${JSON.stringify(turned)}`);
+}
 // arrow keys through the days in a window too short for the calendar
 await open(640);
 await page.setViewport({ width: 640, height: 320 });

@@ -1100,19 +1100,18 @@
     const place = () => {
       if (!panel.matches(":popover-open")) return;
       const box = anchor.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > innerHeight) {
-        panel.hidePopover();
-        return;
-      }
       const height = panel.offsetHeight;
       const lowest = innerHeight - height - EDGE;
       const under = box.bottom + PANEL_GAP;
       const over = box.top - height - PANEL_GAP;
-      panel.style.top = `${under > lowest && over >= EDGE ? over : Math.max(EDGE, Math.min(under, lowest))}px`;
+      panel.style.top = `${Math.max(EDGE, Math.min(under > lowest && over >= EDGE ? over : under, lowest))}px`;
       panel.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - panel.offsetWidth - EDGE))}px`;
     };
     addEventListener("scroll", (e) => {
-      if (e.target !== panel) place();
+      if (e.target === panel || !panel.matches(":popover-open")) return;
+      const box = anchor.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) panel.hidePopover();
+      else place();
     }, { capture: true, passive: true });
     addEventListener("resize", place);
     return place;
