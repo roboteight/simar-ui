@@ -3588,18 +3588,18 @@
   </main>
   <!-- What's new: shown once per version (docs/page.js remembers the version seen). Keep data-version in step
        with package.json; tests/pwa.mjs checks it. -->
-  <dialog class="sheet whats-new" id="whats-new" data-version="1.3.1" aria-labelledby="whats-new-title">
+  <dialog class="sheet whats-new" id="whats-new" data-version="1.4.0" aria-labelledby="whats-new-title">
     <form method="dialog">
       <header class="sheet__head">
-        <h2 id="whats-new-title" tabindex="-1" autofocus>What’s new in 1.3.1</h2>
+        <h2 id="whats-new-title" tabindex="-1" autofocus>What’s new in 1.4.0</h2>
         <span class="well"><button class="key key--sq" value="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></span>
       </header>
       <ul class="whats-new__list">
-        <li><strong>Calendar.</strong> Month grids in the page for picking a day, one or several months at a time. Events show as a count on each day; picking a booked day opens a dialog listing them, with an optional checkbox and Delete key for each. <a href="#calendars" data-whats-new-link>See the calendar</a></li>
-        <li><strong>Custom build.</strong> Each component with a script has one box beside its demo’s HTML key, kept in step with the Custom build list; a dash means its script is already in the build through another pick. Components with no script say Works without JS. The Download build key now takes the bottom corner.</li>
-        <li><strong>Toast actions.</strong> A toast can carry one action key, such as Undo, with <code>data-toast-action</code> or the <code>action</code> option. It stays until it is used or dismissed. <a href="#alerts" data-whats-new-link>See the toasts</a></li>
-        <li><strong>Link color.</strong> Set <code>--link</code> to any color and links take it, kept readable in light and dark. The Theme builder has a Link color choice.</li>
-        <li><strong>Date range.</strong> The chosen start and end days use the accent color, so their numbers read clearly in every palette.</li>
+        <li><strong>Top navigation.</strong> The main places of a site in a bar at the top, with a hamburger menu on small screens. <a href="#top-navs" data-whats-new-link>See top navigation</a></li>
+        <li><strong>D-pad.</strong> Four arrows that move something else on the page, such as a map or a game, by press, arrow key or slide, with an optional key that recenters. <a href="#dpads" data-whats-new-link>See the D-pad</a></li>
+        <li><strong>Select with icons.</strong> It follows its select as options and states change, fits a short window and stays with its button when the page scrolls. <a href="#selects" data-whats-new-link>See the select</a></li>
+        <li><strong>High contrast.</strong> Switches, ticks, floating lists, dialogs and sticky bars are all clear in Windows High Contrast.</li>
+        <li><strong>Custom build.</strong> Each part has a View link to its demo, and Back to list returns to where you were. <a href="#custom-build" data-whats-new-link>See the list</a></li>
       </ul>
       <footer class="sheet__actions">
         <span class="well"><button class="key key--accent" value="close">Got it</button></span>

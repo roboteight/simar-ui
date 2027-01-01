@@ -1295,10 +1295,19 @@ console.log("\nWhat's new dialog");
   await wait(700);
   const wn4 = await state();
   wn4.open ? pass('a visitor who saw an older version gets it again') : fail(`what's new after an older version: ${JSON.stringify(wn4)}`);
-  await visitor.click('#whats-new [data-whats-new-link]');
-  await wait(400);
-  const wn5 = await visitor.evaluate(() => ({ open: document.getElementById('whats-new').open, hash: location.hash, seen: localStorage.getItem('simar-ui:seen-version') }));
-  !wn5.open && wn5.hash === '#calendars' && wn5.seen === version ? pass('its link closes it (remembering the version) and goes to the calendar') : fail(`what's new link: ${JSON.stringify(wn5)}`);
+  // Every link in the notes, whatever this version's news is: it closes the dialog and goes to a section that exists.
+  const newsLinks = await visitor.$$eval('#whats-new [data-whats-new-link]', (links) => links.map((link) => link.getAttribute('href')));
+  const newsBad = [];
+  for (const [i, href] of newsLinks.entries()) {
+    await visitor.evaluate(() => localStorage.removeItem('simar-ui:seen-version'));
+    await visitor.goto(url('?whats-new'));
+    await wait(700);
+    await (await visitor.$$('#whats-new [data-whats-new-link]'))[i].click();
+    await wait(400);
+    const went = await visitor.evaluate((to) => ({ open: document.getElementById('whats-new').open, hash: location.hash, target: to.startsWith('#') && !!document.getElementById(to.slice(1)), seen: localStorage.getItem('simar-ui:seen-version') }), href);
+    if (went.open || went.hash !== href || !went.target || went.seen !== version) newsBad.push({ href, ...went });
+  }
+  newsLinks.length && !newsBad.length ? pass(`each of its ${newsLinks.length} links closes it (remembering the version) and goes to its section`) : fail(`what's new links: ${JSON.stringify(newsBad)} of ${newsLinks.length}`);
   await visitor.goto(url('?whats-new'));
   await wait(700);
   const wn6 = await state();
