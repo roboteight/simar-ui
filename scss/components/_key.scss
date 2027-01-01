@@ -151,6 +151,13 @@
       text-shadow: 0 0 7px var(--lit-glow), 0 0 2px var(--lit-glow);
 
       .icon { filter: drop-shadow(0 0 3px var(--lit-glow)); }
+
+      @include forced-colors {
+        color: HighlightText;
+        text-shadow: none;
+
+        .icon { filter: none; }
+      }
     }
   }
 

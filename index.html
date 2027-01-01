@@ -136,6 +136,7 @@
           <li><a href="#checks">Checkboxes and switches</a></li>
           <li><a href="#datalist">Datalist and autocomplete</a></li>
           <li><a href="#dates">Date range</a></li>
+          <li><a href="#dpads">D-pad</a></li>
           <li><a href="#form-control">Form control</a></li>
           <li><a href="#input-group">Input group</a></li>
           <li><a href="#knobs">Knobs</a></li>
@@ -177,6 +178,7 @@
           <li><a href="#tables">Table</a></li>
           <li><a href="#tabs">Tabs</a></li>
           <li><a href="#tooltips">Tooltips</a></li>
+          <li><a href="#top-navs">Top navigation</a></li>
           </ul>
         </li>
       </ul>
@@ -303,6 +305,7 @@
               <label class="check"><span class="well"><input type="checkbox" name="part" value="checklist"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Check list</span></label>
               <label class="check"><span class="well"><input type="checkbox" name="part" value="color"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Color field</span></label>
               <label class="check"><span class="well"><input type="checkbox" name="part" value="daterange"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Date range</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="dpad"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">D-pad</span></label>
               <label class="check"><span class="well"><input type="checkbox" name="part" value="fader"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Fader (slider)</span></label>
               <label class="check"><span class="well"><input type="checkbox" name="part" value="knob"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Knob (dial)</span></label>
               <label class="check"><span class="well"><input type="checkbox" name="part" value="stepper"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Number stepper</span></label>
@@ -329,6 +332,7 @@
               <label class="check"><span class="well"><input type="checkbox" name="part" value="speed-dial"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Speed dial</span></label>
               <label class="check"><span class="well"><input type="checkbox" name="part" value="tabs"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Tabs</span></label>
               <label class="check"><span class="well"><input type="checkbox" name="part" value="toast"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Toast keys</span></label>
+              <label class="check"><span class="well"><input type="checkbox" name="part" value="top-nav"><span class="key key--box"><svg class="icon icon--check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon--minus" aria-hidden="true"><use href="#i-minus"/></svg></span></span><span class="check__text">Top navigation (hamburger)</span></label>
             </div>
           </fieldset>
         </fieldset>
@@ -1704,6 +1708,58 @@
         </script>
       </fieldset>
         </section>
+
+    <section aria-labelledby="dpads">
+      <h3 id="dpads">D-pad</h3>
+      <p class="note">Moves something else on the page, such as a map, a camera or a game. Press an arrow for one step, use the arrow keys while one has focus, or slide a finger anywhere on the pad for fine movement. An optional middle key recenters. The pad holds no value: it sends events, and your page does the moving. It needs its script, so it stays hidden without JS.</p>
+
+      <fieldset class="panel">
+        <legend>Motion tracker</legend>
+        <div class="dpad-demo" data-dpad-demo>
+          <div class="dpad-demo__screen" aria-hidden="true"><span class="dpad-demo__dot"></span></div>
+          <div class="dpad" data-dpad data-distance="20" role="group" aria-label="Move the tracker">
+            <button type="button" class="dpad__key" data-direction="up" aria-label="Up"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="right" aria-label="Right"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="down" aria-label="Down"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="left" aria-label="Left"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="center" aria-label="Recenter"><svg class="icon" aria-hidden="true"><use href="#i-locate-fixed"/></svg></button>
+          </div>
+          <p class="dpad-demo__place" role="status"></p>
+        </div>
+        <script type="text/plain" data-example="Tag">
+          <simar-dpad label="Move the tracker" distance="20" center="Recenter"></simar-dpad>
+        </script>
+        <script type="text/plain" data-example="HTML">
+          <div class="dpad" data-dpad data-distance="20" role="group" aria-label="Move the tracker">
+            <button type="button" class="dpad__key" data-direction="up" aria-label="Up"><svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="right" aria-label="Right"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="down" aria-label="Down"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="left" aria-label="Left"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="dpad__key" data-direction="center" aria-label="Recenter"><svg class="icon" aria-hidden="true"><use href="#i-locate-fixed"/></svg></button>
+          </div>
+        </script>
+        <script type="text/plain" data-example="JavaScript">
+          const pad = document.querySelector('.dpad');
+          let x = 0, y = 0;
+
+          // Every press and every bit of a slide: how far to move, in px.
+          pad.addEventListener('dpad:move', (e) => {
+            x += e.detail.x;
+            y += e.detail.y;
+            dot.style.translate = `${x}px ${y}px`;
+          });
+
+          // The middle key, if the pad has one.
+          pad.addEventListener('dpad:center', () => {
+            x = y = 0;
+            dot.style.translate = 'none';
+          });
+
+          // Once, when a press or a slide is over.
+          pad.addEventListener('dpad:end', () => console.log(x, y));
+        </script>
+      </fieldset>
+    </section>
 
     <section aria-labelledby="form-control">
       <h3 id="form-control">Form control</h3>
@@ -3463,6 +3519,69 @@
           - icon-only keys with an aria-label get it as their tooltip automatically
           - keep the aria-label in the markup: a tooltip needs JavaScript, a label does not
           - it is never the only way to know what a key does: keep a real label or aria-label
+        </script>
+      </fieldset>
+    </section>
+
+    <section aria-labelledby="top-navs">
+      <h3 id="top-navs">Top navigation</h3>
+      <p class="note">The main places of a site, in a bar at the top of the page: the partner of <a href="#bottom-navs">bottom navigation</a>. It is a native <code>&lt;nav&gt;</code> with its own label, an optional site name and a list of links drawn as keys; the place you are on has <code>aria-current="page"</code> and stays latched. Below the md breakpoint the links fold behind a hamburger key (<code>data-menu="lg"</code> picks another breakpoint, <code>always</code> folds at every width, <code>never</code> at none). Esc closes the menu and returns focus to the key; choosing a link or tabbing past the last one closes it too. Without JavaScript there is no hamburger and the links wrap. For a title and actions that belong to one view, use an <a href="#appbars">app bar</a>.</p>
+
+      <fieldset class="panel">
+        <legend>Top navigation</legend>
+        <section class="demo-scroll demo-scroll--short" aria-label="Top navigation example" tabindex="0">
+          <nav class="top-nav" aria-label="Example site">
+            <a class="top-nav__brand" href="#top-navs">Nostromo</a>
+            <ul class="top-nav__list">
+              <li><a class="key" href="#top-navs" aria-current="page">Crew</a></li>
+              <li><a class="key" href="#top-navs">Decks</a></li>
+              <li><a class="key" href="#top-navs">Cargo</a></li>
+            </ul>
+            <div class="top-nav__actions"><span class="well"><button type="button" class="key">Dock</button></span></div>
+          </nav>
+          <div class="demo-scroll__body"><p>On a wide screen the links sit in the bar. Make the window narrower than the md breakpoint and they fold behind the hamburger.</p><p>The bar holds its place while this box scrolls.</p><p>Mother has the helm. Seven years to home.</p></div>
+        </section>
+        <script type="text/plain" data-example="HTML">
+          <nav class="top-nav" aria-label="Main">  <!-- folds below md; data-menu="lg", "always" or "never" change that -->
+            <a class="top-nav__brand" href="/">Nostromo</a>
+            <ul class="top-nav__list">
+              <li><a class="key" href="/crew" aria-current="page">Crew</a></li>
+              <li><a class="key" href="/decks">Decks</a></li>
+              <li><a class="key" href="/cargo">Cargo</a></li>
+            </ul>
+            <div class="top-nav__actions"><span class="well"><button type="button" class="key">Dock</button></span></div>
+          </nav>
+        </script>
+        <script type="text/plain" data-example="Tag">
+          <simar-top-nav label="Main" brand="Nostromo" href="/">
+            <simar-link href="/crew" current>Crew</simar-link>
+            <simar-link href="/decks">Decks</simar-link>
+            <simar-link href="/cargo">Cargo</simar-link>
+          </simar-top-nav>
+        </script>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Hamburger menu</legend>
+        <section class="demo-scroll" aria-label="Hamburger menu example" tabindex="0">
+          <nav class="top-nav" data-menu="always" aria-label="Example hamburger">
+            <a class="top-nav__brand" href="#top-navs">Sulaco</a>
+            <ul class="top-nav__list">
+              <li><a class="key" href="#top-navs" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Crew</a></li>
+              <li><a class="key" href="#top-navs"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Decks</a></li>
+              <li><a class="key" href="#top-navs"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Systems</a></li>
+            </ul>
+          </nav>
+          <div class="demo-scroll__body"><p>This one folds at every width so you can try it here: press the hamburger, then Esc.</p></div>
+        </section>
+        <script type="text/plain" data-example="HTML">
+          <nav class="top-nav" data-menu="always" aria-label="Main">
+            <a class="top-nav__brand" href="/">Sulaco</a>
+            <ul class="top-nav__list">
+              <li><a class="key" href="/crew" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Crew</a></li>
+              <li><a class="key" href="/decks"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Decks</a></li>
+            </ul>
+          </nav>
         </script>
       </fieldset>
     </section>

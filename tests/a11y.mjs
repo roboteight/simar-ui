@@ -209,6 +209,24 @@ const suite = async (theme) => {
   await page.keyboard.press('Escape');
   await wait(300);
 
+  // hamburger menu open
+  await page.evaluate(() => document.querySelector('.top-nav[data-menu="always"] .top-nav__menu .key').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.click('.top-nav[data-menu="always"] .top-nav__menu .key');
+  await wait(300);
+  add(await run(`${t}, hamburger menu open`));
+  total += await gradientContrast(`${t}, hamburger menu open`);
+  await page.keyboard.press('Escape');
+  await wait(200);
+
+  // icon select open
+  await page.evaluate(() => document.querySelector('.field:has(#si-appearance) .picker__button').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.click('.field:has(#si-appearance) .picker__button');
+  await wait(300);
+  add(await run(`${t}, icon select open`));
+  total += await gradientContrast(`${t}, icon select open`);
+  await page.keyboard.press('Escape');
+  await wait(200);
+
   // speed dial open
   await page.evaluate(() => document.querySelector('#dial-end').scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.click('#dial-end summary');
@@ -295,8 +313,8 @@ const suite = async (theme) => {
   total += await gradientContrast(`${t}, JavaScript off`);
 };
 
-await suite('light');
-await suite('dark');
+// Both themes, or one: THEME=dark node tests/a11y.mjs (so the two can run side by side).
+for (const theme of process.env.THEME ? [process.env.THEME] : ['light', 'dark']) await suite(theme);
 
 await browser.close();
 console.log(total ? `\n✗ ${total} accessibility violation(s)` : '\n✓ no accessibility violations');

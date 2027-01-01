@@ -1,3 +1,4 @@
+@use "sass:map";
 @use "variables" as *;
 
 // ---- Theme-aware shadows and highlights ----------------------------------------------------
@@ -125,6 +126,12 @@
   color: var(--ink);
   background: $sheet-bg;
   box-shadow: ring(), 0 0 0 1px var(--hairline), $shadow;
+
+  // Forced colors drop the gradient and the shadow, which would leave the words on top of whatever is behind them.
+  @include forced-colors {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
 }
 
 // A themed link: the highlight's ink color in a heavier weight, no underline until it is hovered or has focus.
@@ -169,6 +176,11 @@
 }
 
 // ---- Media ---------------------------------------------------------------------------
+
+// Narrower than a breakpoint: where a bar's links fold away.
+@mixin below($name) {
+  @media (max-width: #{map.get($breakpoints, $name) - 0.02rem}) { @content; }
+}
 
 @mixin reduced-motion {
   @media (prefers-reduced-motion: reduce) { @content; }

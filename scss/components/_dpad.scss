@@ -1,0 +1,113 @@
+@use "../abstracts" as *;
+
+// D-pad: a round well with an arrow key at each side and a thumb mark that follows a sliding finger. It does nothing
+// without its script, so it only shows once that has run. Tokens: --dpad-size (each key is a third of it, so keep it
+// above 8.25rem for 44px keys).
+//
+//   <div class="dpad" data-dpad role="group" aria-label="Move the map">
+//     <button type="button" class="dpad__key" data-direction="up" aria-label="Up"><svg class="icon" …/></button>
+//     … right, down, left …
+//     <button type="button" class="dpad__key" data-direction="center" aria-label="Recenter">…</button>  (optional)
+//   </div>
+.dpad {
+  --x: 0;
+  --y: 0;
+  position: relative;
+  box-sizing: border-box;
+  width: var(--dpad-size, 10rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: grad(var(--well-top), var(--well-bottom));
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  @include well-shadow(3px, 5px, 0.14, $outline: true);
+
+  &:not(.is-enhanced) { display: none; }
+
+  @include forced-colors {
+    border: 2px solid ButtonText;
+    box-shadow: none;
+  }
+
+  // The thumb mark.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 35%;
+    border-radius: 50%;
+    background: grad(var(--cap-top), var(--cap-bottom));
+    box-shadow: raised-shadow(2px);
+    transform: translate(calc(var(--x) * 75%), calc(var(--y) * 75%));
+    transition: transform $release $ease;
+    pointer-events: none;
+
+    @include reduced-motion { transition: none; }
+
+    @include forced-colors {
+      border: 2px solid ButtonText;
+      background: ButtonFace;
+      box-shadow: none;
+    }
+  }
+
+  &.is-sliding [data-direction="center"] .icon { visibility: hidden; }
+
+  &.is-sliding::after {
+    background: var(--lit);
+    transition: none;
+
+    @include forced-colors {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
+  &__key {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 33.4%;
+    height: 33.4%;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    .icon { width: 1.5rem; height: 1.5rem; }
+
+    &[data-direction="up"] { top: 1%; left: 33.3%; }
+    &[data-direction="right"] { top: 33.3%; right: 1%; }
+    &[data-direction="down"] { bottom: 1%; left: 33.3%; }
+    &[data-direction="left"] { top: 33.3%; left: 1%; }
+
+    // The optional middle key sits on the thumb mark, which is its cap. Its icon goes while the mark slides away.
+    &[data-direction="center"] {
+      inset: 34%;
+      z-index: 1;
+      width: 32%;
+      height: 32%;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+    }
+
+    &:active:not(:disabled) { background: color-mix(in srgb, var(--lit) 24%, transparent); }
+    &:focus-visible { @include focus-ring(-2px); }
+
+    &:disabled {
+      color: var(--ink-disabled);
+      cursor: not-allowed;
+    }
+
+    @include forced-colors {
+      color: ButtonText;
+      &:disabled { color: GrayText; }
+    }
+  }
+}

@@ -29,6 +29,11 @@
     backdrop-filter: blur(10px);
   }
 
+  @include forced-colors {
+    border-top: 1px solid CanvasText;
+    background: Canvas;
+  }
+
   &__list {
     display: flex;
     gap: 0.5rem;

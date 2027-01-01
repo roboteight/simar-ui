@@ -1,0 +1,150 @@
+@use "../abstracts" as *;
+
+// Top navigation: the main places of a site, in a bar at the top of the page. A native <nav aria-label> holding an
+// optional site name, a list of links drawn as ordinary keys (the page you are on has aria-current="page" and is
+// latched) and optional actions. On a small screen the links fold behind a hamburger key that script adds, and open as
+// a column under the bar. Without script there is no key and the links wrap. The partner of bottom-nav; an app bar
+// holds a title and actions for one view, and this holds the way round the site.
+//
+//   <nav class="top-nav" aria-label="Main">
+//     <a class="top-nav__brand" href="/">Nostromo</a>
+//     <ul class="top-nav__list">
+//       <li><a class="key" href="/crew" aria-current="page">Crew</a></li>
+//       <li><a class="key" href="/decks">Decks</a></li>
+//     </ul>
+//     <div class="top-nav__actions"> …keys… </div>
+//   </nav>
+//
+// The links fold below the md breakpoint; data-menu="lg" picks another, "always" folds at every width and "never" at
+// none. Sticky, so the root gets scroll-padding and a focused control is never left beneath it. Token: --top-nav-height.
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  box-sizing: border-box;
+  min-height: var(--top-nav-height, 3.5rem);
+  padding: max(0.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: 0 1px 0 var(--hairline-strong);
+
+  @supports (backdrop-filter: blur(1px)) {
+    background: color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  @include forced-colors {
+    border-bottom: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 2.5rem;
+    color: var(--ink);
+    font: 700 1.05rem var(--font-heading);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover { text-decoration: underline; }
+    &:focus-visible { @include focus-ring(2px); border-radius: 4px; }
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .key {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-sizing: border-box;
+      min-width: 0;
+      text-decoration: none;
+
+      .icon { flex: none; }
+    }
+
+    // The place you are on.
+    .key[aria-current="page"] {
+      @include latched;
+      color: var(--lit-ink);
+      pointer-events: none;
+
+      @include forced-colors { background: Highlight; color: HighlightText; }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: auto;
+  }
+
+  // The hamburger, added by script, only shows when the links are folded. It turns into an X while they are open.
+  &__menu {
+    display: none;
+    margin-inline-start: auto;
+
+    .icon--close,
+    [aria-expanded="true"] .icon--menu { display: none; }
+    [aria-expanded="true"] .icon--close { display: inline; }
+  }
+
+  @media print { display: none; }
+}
+
+:where(:root:has(.top-nav)) { scroll-padding-top: calc(var(--top-nav-height, 3.5rem) + 0.5rem); }
+
+@mixin folded {
+  column-gap: 0.5rem;
+
+  // The key comes before the actions on screen because it does in the page, so Tab moves the way the eye does.
+  .top-nav__menu { display: inline-flex; }
+  .top-nav__menu ~ .top-nav__actions { margin-inline-start: 0; }
+
+  .top-nav__list {
+    display: none;
+    flex: 1 1 100%;
+    order: 1; // on a row of its own, after everything else
+    flex-direction: column;
+    flex-wrap: nowrap;
+    // A long menu on a short screen scrolls inside itself; the padding leaves room for the focus rings.
+    max-height: calc(100vh - var(--top-nav-height, 3.5rem) - 1.5rem);
+    padding: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    .key {
+      justify-content: flex-start;
+      width: 100%;
+      min-height: 2.75rem;
+    }
+  }
+
+  &[data-open] .top-nav__list { display: flex; }
+}
+
+.top-nav.is-enhanced {
+  &:not([data-menu]),
+  &[data-menu=""] { @include below(md) { @include folded; } }
+  &[data-menu="always"] { @include folded; }
+
+  @each $name in (sm, md, lg, xl, xxl) {
+    &[data-menu="#{$name}"] { @include below($name) { @include folded; } }
+  }
+}

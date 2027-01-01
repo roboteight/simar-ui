@@ -293,6 +293,7 @@
     "range",
     "range-knob",
     "knob",
+    "dpad",
     "dialog",
     "daterange",
     "calendar",
@@ -303,6 +304,7 @@
     "chip",
     "searchbar",
     "appbar",
+    "top-nav",
     "carousel",
     "gallery",
     "tabs",
@@ -423,6 +425,7 @@
     )}</label>${node.hasAttribute("required") ? '<span class="field__flag">Required</span>' : ""}</div>${control(esc(id), hintId ? ` aria-describedby="${hintId}"` : "")}${hint ? `<p class="field__hint" id="${hintId}">${esc(hint)}</p>` : ""}</div>`;
   };
   var svgIcon = (name, cls = "") => `<svg class="icon${cls ? ` ${cls}` : ""}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  var navLink = (link) => `<li><a class="key"${attr(link, "href")}${link.hasAttribute("current") ? ' aria-current="page"' : ""}>${link.hasAttribute("icon") ? `<svg class="icon" aria-hidden="true"><use href="#i-${esc(link.getAttribute("icon"))}"/></svg>` : ""}${escText(link.textContent.trim())}</a></li>`;
   var builders = {
     // <simar-button icon="play" variant="accent|round|sq" label="Play">Text</simar-button>
     "simar-button": (node) => {
@@ -471,6 +474,11 @@
       const input = (side) => `<input class="fader" type="range" aria-label="${esc(`${label} ${side}`.trim())}"${bounds}${attr(node, side, "value")}${name ? ` name="${esc(name)}-${side}"` : ""}>`;
       return `<div${rootAttrs(node, "field")}><div class="field__head"><span class="field__label" id="${labelId}">${esc(label)}</span></div>
       <div class="range2" role="group" aria-labelledby="${labelId}" data-range${attr(node, "unit", "data-unit")}${attr(node, "prefix", "data-prefix")}>${input("low")}${input("high")}</div></div>`;
+    },
+    // <simar-dpad label="Move the map" distance="20" center="Recenter"> (center adds the middle key, named by its value)
+    "simar-dpad": (node) => {
+      const key = (direction, name) => `<button type="button" class="dpad__key" data-direction="${direction}" aria-label="${name}"><svg class="icon" aria-hidden="true"><use href="#i-chevron-${direction}"/></svg></button>`;
+      return `<div${attr(node, "id")}${rootAttrs(node, "dpad")} data-dpad role="group" aria-label="${esc(node.getAttribute("label") ?? "Move")}"${attr(node, "distance", "data-distance")}>${key("up", "Up")}${key("right", "Right")}${key("down", "Down")}${key("left", "Left")}${node.hasAttribute("center") ? key("center", esc(node.getAttribute("center") || "Recenter")).replace("#i-chevron-center", "#i-locate-fixed") : ""}</div>`;
     },
     // <simar-range-knob label="Band" low="25" high="70" unit="%">
     "simar-range-knob": (node) => {
@@ -549,10 +557,17 @@
       });
       return `<div${rootAttrs(node, "accordion")}>${items.join("")}</div>`;
     },
+    // <simar-top-nav label="Main" brand="Nostromo" href="/"><simar-link href="/crew" current>Crew</simar-link> …</simar-top-nav>
+    // The links fold behind a hamburger key below md; menu="lg" picks another breakpoint, "always" or "never".
+    "simar-top-nav": (node) => {
+      const links = [...node.querySelectorAll("simar-link")].map(navLink).join("");
+      const brand = node.hasAttribute("brand") ? `<a class="top-nav__brand" href="${esc(node.getAttribute("href") ?? "/")}">${esc(node.getAttribute("brand"))}</a>` : "";
+      return `<nav${rootAttrs(node, "top-nav")}${attr(node, "menu", "data-menu")}${attr(node, "menu-label", "data-menu-label")} aria-label="${esc(node.getAttribute("label") ?? "Main")}">${brand}<ul class="top-nav__list">${links}</ul></nav>`;
+    },
     // <simar-bottom-nav label="Main"><simar-link href="/crew" icon="eye" current>Crew</simar-link> …</simar-bottom-nav>
     // Three to five places; icon is the name of any library icon. mobile shows it only below the md breakpoint.
     "simar-bottom-nav": (node) => {
-      const links = [...node.querySelectorAll("simar-link")].map((link) => `<li><a class="key"${attr(link, "href")}${link.hasAttribute("current") ? ' aria-current="page"' : ""}>${link.hasAttribute("icon") ? `<svg class="icon" aria-hidden="true"><use href="#i-${esc(link.getAttribute("icon"))}"/></svg>` : ""}${escText(link.textContent.trim())}</a></li>`).join("");
+      const links = [...node.querySelectorAll("simar-link")].map(navLink).join("");
       return `<nav${rootAttrs(node, `bottom-nav${node.hasAttribute("mobile") ? " bottom-nav--mobile" : ""}`)} aria-label="${esc(node.getAttribute("label") ?? "Main")}"><ul class="bottom-nav__list">${links}</ul></nav>`;
     },
     // <simar-checklist label="Packing list" all="Select all" done="done"><simar-checkbox label="Passport" name="a"></simar-checkbox>…</simar-checklist>
@@ -942,6 +957,85 @@
     }
   };
   register("knob", enhanceKnobs);
+
+  // src/components/dpad.js
+  var DIRECTIONS = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
+  var SLOP = 5;
+  var enhanceDpads = (claim) => {
+    for (const root of claim("[data-dpad]")) {
+      const distance = num(root.dataset.distance ?? "", 40);
+      const send = (type, detail) => root.dispatchEvent(new CustomEvent(`dpad:${type}`, { bubbles: true, detail }));
+      const buttonFor = (direction) => root.querySelector(`[data-direction="${direction}"]`);
+      const press = (button) => {
+        const direction = button?.dataset.direction;
+        if (!button || button.disabled || direction !== "center" && !DIRECTIONS[direction]) return;
+        if (direction === "center") send("center", { source: "key" });
+        else {
+          const [x, y] = DIRECTIONS[direction];
+          send("move", { x: x * distance, y: y * distance, source: "key" });
+        }
+        send("end", { source: "key" });
+      };
+      const mark = (e) => {
+        const box = root.getBoundingClientRect();
+        const x = e ? ((e.clientX - box.left) / box.width - 0.5) * 2 : 0;
+        const y = e ? ((e.clientY - box.top) / box.height - 0.5) * 2 : 0;
+        const reach = Math.max(1, Math.hypot(x, y));
+        root.style.setProperty("--x", x / reach);
+        root.style.setProperty("--y", y / reach);
+        root.classList.toggle("is-sliding", Boolean(e));
+      };
+      let slide = null;
+      let handled = -Infinity;
+      root.addEventListener("touchstart", (e) => {
+        if (e.cancelable) e.preventDefault();
+      }, { passive: false });
+      root.addEventListener("contextmenu", (e) => {
+        if (slide) e.preventDefault();
+      });
+      root.addEventListener("pointerdown", (e) => {
+        if (slide || e.button !== 0) return;
+        slide = { id: e.pointerId, button: e.target.closest("[data-direction]"), x: e.clientX, y: e.clientY, at: e.timeStamp, far: 0, moving: false };
+        root.setPointerCapture(e.pointerId);
+      });
+      root.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== slide?.id) return;
+        const x = e.clientX - slide.x;
+        const y = e.clientY - slide.y;
+        const length = Math.hypot(x, y);
+        if (!length) return;
+        slide.far += length;
+        const speed = length / Math.max(4, e.timeStamp - slide.at);
+        Object.assign(slide, { x: e.clientX, y: e.clientY, at: e.timeStamp });
+        slide.moving ||= slide.far > SLOP;
+        if (!slide.moving) return;
+        const gain = 0.85 + 1.75 * Math.min(1, Math.max(0, (speed - 0.1) / 0.8));
+        mark(e);
+        send("move", { x: x * gain, y: y * gain, source: "slide" });
+      });
+      const release = (e) => {
+        if (e.pointerId !== slide?.id) return;
+        const { button, moving } = slide;
+        slide = null;
+        mark();
+        handled = e.timeStamp;
+        if (moving) send("end", { source: "slide" });
+        else if (e.type === "pointerup") press(button);
+      };
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) root.addEventListener(type, release);
+      root.addEventListener("click", (e) => {
+        if (e.detail && e.timeStamp - handled < 500) return;
+        press(e.target.closest("[data-direction]"));
+      });
+      root.addEventListener("keydown", (e) => {
+        if (!e.key.startsWith("Arrow") || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        e.preventDefault();
+        press(buttonFor(e.key.slice(5).toLowerCase()));
+      });
+      root.classList.add("is-enhanced");
+    }
+  };
+  register("dpad", enhanceDpads);
 
   // src/components/dialog.js
   var enhanceDialogs = (claim) => {
@@ -1755,46 +1849,74 @@
   };
   register("searchbar", enhanceSearchbars);
 
+  // src/menu-key.js
+  var menuKeys = 0;
+  var MENU = '<path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/>';
+  var BARS = '<path d="M4 6h16M4 12h16M4 18h16"/>';
+  var CLOSE = '<path d="M18 6 6 18M6 6l12 12"/>';
+  var draw = (paths, className) => `<svg class="icon ${className}" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  var addMenuKey = (bar, folds, { className, iconOnly = false, closeOnLeave = false }) => {
+    folds.id ||= `simar-menu-${++menuKeys}`;
+    const label = bar.dataset.menuLabel || "Menu";
+    const well = document.createElement("span");
+    well.className = `well ${className}`;
+    const key = document.createElement("button");
+    key.type = "button";
+    key.className = iconOnly ? "key key--sq" : "key";
+    key.setAttribute("aria-expanded", "false");
+    key.setAttribute("aria-controls", folds.id);
+    key.innerHTML = iconOnly ? draw(BARS, "icon--menu") + draw(CLOSE, "icon--close") : draw(MENU, "icon--lead");
+    if (iconOnly) key.setAttribute("aria-label", label);
+    else key.append(label);
+    well.append(key);
+    const isOpen = () => bar.hasAttribute("data-open");
+    const isFolded = () => Boolean(key.offsetParent);
+    const set = (open) => {
+      bar.toggleAttribute("data-open", open);
+      key.setAttribute("aria-expanded", String(open));
+    };
+    key.addEventListener("click", () => set(!isOpen()));
+    folds.addEventListener("click", (e) => {
+      if (e.target.closest("a")) set(false);
+    });
+    bar.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !isOpen() || !isFolded()) return;
+      set(false);
+      key.focus();
+    });
+    if (closeOnLeave) bar.addEventListener("focusout", (e) => {
+      if (isOpen() && e.relatedTarget && !bar.contains(e.relatedTarget)) set(false);
+    });
+    addEventListener("resize", () => {
+      if (isOpen() && !isFolded()) set(false);
+    });
+    return well;
+  };
+
   // src/components/appbar.js
-  var appbarCount = 0;
   var enhanceAppBars = (claim) => {
     for (const bar of claim(".appbar[data-menu]")) {
       const nav = bar.querySelector(".appbar__nav");
       if (!nav) continue;
-      nav.id ||= `simar-appbar-nav-${++appbarCount}`;
-      const well = document.createElement("span");
-      well.className = "well appbar__menu";
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "key";
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-controls", nav.id);
-      toggle.innerHTML = '<svg class="icon icon--lead" aria-hidden="true"><use href="#i-list"/></svg>';
-      toggle.append(bar.dataset.menuLabel || "Menu");
-      well.append(toggle);
+      const well = addMenuKey(bar, nav, { className: "appbar__menu" });
       const anchor = bar.querySelector(".appbar__actions") ?? bar.querySelector(".appbar__brand, .appbar__title");
       if (anchor) anchor.after(well);
       else bar.prepend(well);
-      const set = (open) => {
-        bar.toggleAttribute("data-open", open);
-        toggle.setAttribute("aria-expanded", String(open));
-      };
       bar.classList.add("is-enhanced");
-      toggle.addEventListener("click", () => set(!bar.hasAttribute("data-open")));
-      nav.addEventListener("click", (e) => {
-        if (e.target.closest("a")) set(false);
-      });
-      bar.addEventListener("keydown", (e) => {
-        if (e.key !== "Escape" || !bar.hasAttribute("data-open") || !toggle.offsetParent) return;
-        set(false);
-        toggle.focus();
-      });
-      addEventListener("resize", () => {
-        if (bar.hasAttribute("data-open") && !toggle.offsetParent) set(false);
-      });
     }
   };
   register("appbar", enhanceAppBars);
+
+  // src/components/top-nav.js
+  var enhanceTopNavs = (claim) => {
+    for (const nav of claim('.top-nav:not([data-menu="never"])')) {
+      const list = nav.querySelector(".top-nav__list");
+      if (!list) continue;
+      list.before(addMenuKey(nav, list, { className: "top-nav__menu", iconOnly: true, closeOnLeave: true }));
+      nav.classList.add("is-enhanced");
+    }
+  };
+  register("top-nav", enhanceTopNavs);
 
   // src/components/carousel.js
   var enhanceCarousels = (claim) => {
@@ -2735,11 +2857,14 @@
 
   // src/components/picker.js
   var pickers = 0;
+  var GAP = 4;
+  var EDGE = 8;
   var enhancePickers = (claim) => {
     for (const select of claim("select[data-picker]")) {
       const id = `simar-picker-${++pickers}`;
-      const label = select.id ? document.querySelector(`label[for="${select.id}"]`) : null;
-      const options = [...select.options];
+      const label = select.id ? document.querySelector(`label[for="${CSS.escape(select.id)}"]`) : null;
+      const gone = new AbortController();
+      const { signal } = gone;
       const art = (option) => {
         if (option.dataset.icon) {
           const holder = document.createElement("template");
@@ -2750,10 +2875,12 @@
         return template ? template.content.cloneNode(true) : null;
       };
       const fill = (target, option) => {
-        const holder = el("span", "picker__art", target);
-        holder.setAttribute("aria-hidden", "true");
-        holder.append(art(option) ?? "");
-        el("span", "picker__text", target).textContent = option.textContent;
+        if (options.some((o) => o.dataset.icon || o.dataset.art)) {
+          const holder = el("span", "picker__art", target);
+          holder.setAttribute("aria-hidden", "true");
+          holder.append((option && art(option)) ?? "");
+        }
+        el("span", "picker__text", target).textContent = option?.textContent ?? "";
       };
       const wrap = el("div", "picker");
       const button = el("button", "input picker__button", wrap);
@@ -2762,36 +2889,27 @@
       button.setAttribute("role", "combobox");
       button.setAttribute("aria-haspopup", "listbox");
       button.setAttribute("aria-expanded", "false");
+      const list = el("ul", "picker__list");
+      list.id = `${id}-list`;
       if (label) {
         label.setAttribute("for", button.id);
         label.id ||= `${id}-label`;
         button.setAttribute("aria-labelledby", `${label.id} ${button.id}`);
-      } else if (select.getAttribute("aria-label")) {
-        button.setAttribute("aria-label", select.getAttribute("aria-label"));
+        list.setAttribute("aria-labelledby", label.id);
       }
+      const named = label && !select.hasAttribute("aria-label");
+      if (named) select.setAttribute("aria-label", label.textContent.replace(/\s+/g, " ").trim());
       const shown = el("span", "picker__shown", button);
       button.insertAdjacentHTML("beforeend", icon("chevron-down").replace('class="icon"', 'class="icon picker__icon"'));
-      const list = el("ul", "picker__list", wrap);
-      list.id = `${id}-list`;
+      wrap.append(list);
       list.setAttribute("role", "listbox");
       list.setAttribute("popover", "auto");
-      if (label) list.setAttribute("aria-labelledby", label.id);
-      const items = options.map((option, i) => {
-        const item = el("li", "picker__option", list);
-        item.id = `${id}-option-${i}`;
-        item.setAttribute("role", "option");
-        fill(item, option);
-        item.addEventListener("pointerdown", (e) => e.preventDefault());
-        item.addEventListener("click", () => {
-          choose(i);
-          close();
-        });
-        item.addEventListener("pointermove", () => highlight(i));
-        return item;
-      });
-      let active = select.selectedIndex;
+      let options = [];
+      let items = [];
+      let active = -1;
       const isOpen = () => list.matches(":popover-open");
       const highlight = (i) => {
+        if (!items.length) return;
         active = Math.max(0, Math.min(items.length - 1, i));
         items.forEach((item, n) => item.classList.toggle("is-active", n === active));
         button.setAttribute("aria-activedescendant", items[active].id);
@@ -2799,25 +2917,79 @@
       };
       const render = () => {
         shown.replaceChildren();
-        fill(shown, select.options[select.selectedIndex]);
+        fill(shown, options[select.selectedIndex]);
         items.forEach((item, n) => item.setAttribute("aria-selected", String(n === select.selectedIndex)));
       };
+      const build = () => {
+        options = [...select.options];
+        items = options.map((option, i) => {
+          const item = el("li", "picker__option");
+          item.id = `${id}-option-${i}`;
+          item.setAttribute("role", "option");
+          if (option.disabled || option.parentElement.disabled) item.setAttribute("aria-disabled", "true");
+          fill(item, option);
+          item.addEventListener("pointerdown", (e) => e.preventDefault());
+          item.addEventListener("click", () => {
+            if (choose(i)) close();
+          });
+          item.addEventListener("pointermove", () => highlight(i));
+          return item;
+        });
+        list.replaceChildren(...items);
+        render();
+        if (!isOpen()) return;
+        if (!items.length) {
+          close();
+          return;
+        }
+        place();
+        highlight(Math.min(active, items.length - 1));
+      };
+      const describe = () => {
+        button.disabled = select.disabled;
+        const copy = (from, to, value) => value ? button.setAttribute(to, value) : button.removeAttribute(to);
+        copy("aria-describedby", "aria-describedby", select.getAttribute("aria-describedby"));
+        copy("aria-invalid", "aria-invalid", select.getAttribute("aria-invalid"));
+        copy("required", "aria-required", select.required ? "true" : select.getAttribute("aria-required"));
+        if (label) return;
+        copy("aria-label", "aria-label", select.getAttribute("aria-label"));
+        const name = select.getAttribute("aria-label");
+        if (name) list.setAttribute("aria-label", name);
+        else list.removeAttribute("aria-label");
+      };
       const choose = (i) => {
-        if (select.selectedIndex === i) return;
+        if (items[i]?.getAttribute("aria-disabled") === "true") return false;
+        if (i < 0 || select.selectedIndex === i) return true;
         select.selectedIndex = i;
         render();
         select.dispatchEvent(new Event("input", { bubbles: true }));
         select.dispatchEvent(new Event("change", { bubbles: true }));
+        return true;
+      };
+      const place = () => {
+        const box = button.getBoundingClientRect();
+        if (box.bottom < 0 || box.top > innerHeight) {
+          close();
+          return;
+        }
+        const { scrollTop } = list;
+        list.style.minWidth = `${box.width}px`;
+        list.style.maxHeight = "";
+        const height = list.offsetHeight;
+        const below = innerHeight - box.bottom - GAP - EDGE;
+        const above = box.top - GAP - EDGE;
+        const under = below >= height || below >= above;
+        const fits = Math.min(height, Math.max(0, under ? below : above));
+        if (fits < height) list.style.maxHeight = `${fits}px`;
+        list.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - list.offsetWidth - EDGE))}px`;
+        list.style.top = `${under ? box.bottom + GAP : box.top - fits - GAP}px`;
+        list.scrollTop = scrollTop;
       };
       const open = () => {
-        if (isOpen() || button.disabled) return;
-        const box = button.getBoundingClientRect();
-        list.style.minWidth = `${box.width}px`;
-        list.style.left = `${box.left}px`;
+        if (isOpen() || button.disabled || !items.length) return;
+        render();
         list.showPopover();
-        const below = innerHeight - box.bottom;
-        const height = list.offsetHeight;
-        list.style.top = `${below >= height + 8 || box.top < height ? box.bottom + 4 : box.top - height - 4}px`;
+        place();
         highlight(select.selectedIndex);
       };
       const close = () => {
@@ -2831,15 +3003,23 @@
           button.removeAttribute("aria-activedescendant");
         }
       });
+      addEventListener("scroll", (e) => {
+        if (isOpen() && e.target !== list) place();
+      }, { capture: true, passive: true, signal });
+      addEventListener("resize", () => {
+        if (isOpen()) place();
+      }, { signal });
       button.addEventListener("click", () => isOpen() ? close() : open());
       button.addEventListener("keydown", (e) => {
         const key = e.key;
+        const letter = key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+        const startsWith = (from) => options.findIndex((o, n) => n > from && o.textContent.trim().toLowerCase().startsWith(key.toLowerCase()));
         if (!isOpen()) {
           if (["ArrowDown", "ArrowUp", "Enter", " "].includes(key)) {
             e.preventDefault();
             open();
-          } else if (key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-            const next = options.findIndex((o, n) => n > select.selectedIndex && o.textContent.toLowerCase().startsWith(key.toLowerCase()));
+          } else if (letter) {
+            const next = startsWith(select.selectedIndex);
             if (next >= 0) {
               e.preventDefault();
               choose(next);
@@ -2852,25 +3032,52 @@
         else if (key === "Home") highlight(0);
         else if (key === "End") highlight(items.length - 1);
         else if (key === "Enter" || key === " ") {
-          choose(active);
-          close();
+          if (choose(active)) close();
         } else if (key === "Tab") {
           choose(active);
           close();
           return;
         } else if (key === "Escape") {
           close();
-        } else if (key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          const next = options.findIndex((o, n) => n > active && o.textContent.toLowerCase().startsWith(key.toLowerCase()));
+        } else if (letter) {
+          const next = startsWith(active);
           if (next >= 0) highlight(next);
         } else return;
         e.preventDefault();
       });
-      select.addEventListener("change", render);
+      for (const type of ["change", "picker:refresh"]) select.addEventListener(type, render, { signal });
+      select.form?.addEventListener("reset", () => setTimeout(render), { signal });
+      select.focus = (...args) => button.focus(...args);
+      select.addEventListener("invalid", () => {
+        if (select.form?.querySelector(":invalid:not(fieldset)") === select) button.focus();
+      }, { signal });
       const host = select.closest(".select") ?? select;
+      const watch = new MutationObserver((changes) => {
+        if (!select.hasAttribute("data-picker")) {
+          remove();
+          return;
+        }
+        if (changes.some((c) => c.target !== select || c.type === "childList")) build();
+        describe();
+      });
+      const remove = () => {
+        const focused = button === document.activeElement;
+        watch.disconnect();
+        gone.abort();
+        close();
+        wrap.remove();
+        delete select.focus;
+        host.hidden = false;
+        if (label) label.setAttribute("for", select.id);
+        if (named) select.removeAttribute("aria-label");
+        select.removeAttribute("data-simar");
+        if (focused) select.focus();
+      };
+      watch.observe(select, { childList: true, subtree: true, characterData: true, attributes: true });
       host.hidden = true;
       host.after(wrap);
-      render();
+      describe();
+      build();
     }
   };
   register("picker", enhancePickers);

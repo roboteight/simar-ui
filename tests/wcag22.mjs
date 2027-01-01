@@ -106,6 +106,10 @@ const forced = await page.evaluate(() => {
   }
   for (const panel of [...document.querySelectorAll('.panel')].slice(0, 3)) if (!edge(panel)) { issues.push('a panel has no visible edge'); break; }
   for (const field of [...document.querySelectorAll('.input:not(:disabled)')].slice(0, 6)) if (!edge(field)) { issues.push('a form field has no visible edge'); break; }
+  // A switch says on or off by where its cap sits, so the well it slides in has to show too.
+  const switches = [...document.querySelectorAll('.switch')];
+  if (!switches.length) issues.push('no switch on the page to check');
+  for (const well of switches) { const s = getComputedStyle(well); if (!edge(well) && (s.outlineStyle === 'none' || !parseFloat(s.outlineWidth))) { issues.push('a switch has no visible well'); break; } }
   const checked = document.querySelector('input[name="mode"]:checked + .key');
   const unchecked = document.querySelector('input[name="mode"]:not(:checked):not(:disabled) + .key');
   if (checked && unchecked && getComputedStyle(checked).backgroundColor === getComputedStyle(unchecked).backgroundColor) issues.push('the selected key looks the same as an unselected one');
@@ -1857,6 +1861,299 @@ bnFocus ? pass('a focused bottom-navigation key shows a focus ring and is on scr
 await open(320);
 (await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.bottom-nav a')].every((a) => a.scrollWidth <= a.clientWidth + 1))) ? pass('bottom navigation fits a 320px screen, labels included') : fail('bottom navigation overflows at 320px');
 await open(1280);
+
+// ---- top navigation and its hamburger ------------------------------------------------------------------
+console.log('\nTop navigation');
+await open(1280);
+const TN = '.demo-scroll nav.top-nav:not([data-menu])', TNF = '.demo-scroll nav.top-nav[data-menu="always"]';
+const tnState = (selector) => page.evaluate((s) => {
+  const nav = document.querySelector(s), key = nav.querySelector('.top-nav__menu .key'), list = nav.querySelector('.top-nav__list');
+  const links = [...list.querySelectorAll('a')], shown = (n) => n.getClientRects().length > 0, k = key.getBoundingClientRect();
+  return {
+    label: nav.getAttribute('aria-label'), sticky: getComputedStyle(nav).position === 'sticky', current: list.querySelectorAll('[aria-current="page"]').length,
+    named: links.every((a) => a.classList.contains('key') && a.textContent.trim().length > 1), links: shown(links[0]), key: shown(key), name: key.getAttribute('aria-label'),
+    expanded: key.getAttribute('aria-expanded'), controls: key.getAttribute('aria-controls') === list.id, size: Math.min(k.width, k.height), focusOnKey: document.activeElement === key,
+    icons: [...key.querySelectorAll('svg')].filter(shown).map((n) => n.getAttribute('class').match(/icon--(\w+)/)[1]).join(), hiddenIcons: [...key.querySelectorAll('svg')].every((n) => n.getAttribute('aria-hidden') === 'true'),
+  };
+}, selector);
+let tn = await tnState(TN);
+tn.label && tn.sticky && tn.current === 1 && tn.named && tn.links && !tn.key ? pass('a wide screen shows a labelled, sticky nav of key links, one current, and no hamburger') : fail(`top nav: ${JSON.stringify(tn)}`);
+tn = await tnState(TNF);
+tn.key && !tn.links && tn.name === 'Menu' && tn.expanded === 'false' && tn.controls && tn.size >= 24 && tn.icons === 'menu' && tn.hiddenIcons ? pass('folded, the links are hidden behind a hamburger: a button named "Menu", collapsed, 24px or larger, its icon hidden from screen readers') : fail(`hamburger: ${JSON.stringify(tn)}`);
+await page.focus(`${TNF} .top-nav__menu .key`);
+await page.keyboard.press('Enter');
+tn = await tnState(TNF);
+tn.links && tn.expanded === 'true' && tn.icons === 'close' ? pass('Enter opens it: aria-expanded is true, the links show and the hamburger turns into an X') : fail(`hamburger open: ${JSON.stringify(tn)}`);
+await page.keyboard.press('Tab');
+(await page.evaluate(() => document.activeElement.textContent.trim())) === 'Crew' ? pass('Tab goes from the hamburger straight into the links') : fail('Tab from the hamburger did not reach the first link');
+await page.keyboard.press('Escape');
+tn = await tnState(TNF);
+!tn.links && tn.expanded === 'false' && tn.focusOnKey ? pass('Esc closes it and returns focus to the hamburger') : fail(`hamburger Esc: ${JSON.stringify(tn)}`);
+await page.keyboard.press('Enter');
+await page.evaluate((s) => [...document.querySelectorAll(`${s} .top-nav__list a`)].at(-1).focus(), TNF);
+await page.keyboard.press('Tab');
+tn = await tnState(TNF);
+!tn.links && tn.expanded === 'false' && !tn.focusOnKey ? pass('tabbing past the last link closes it, so it never covers what has focus') : fail(`hamburger left open: ${JSON.stringify(tn)}`);
+await page.click(`${TNF} .top-nav__menu .key`);
+await page.click(`${TNF} .top-nav__list li:nth-child(2) a`);
+(await tnState(TNF)).links === false ? pass('choosing a link closes it') : fail('the hamburger menu stayed open after a link was chosen');
+await page.evaluate(() => { const b = document.createElement('div'); b.id = 'tn-probe'; b.innerHTML = '<simar-top-nav label="Tag test" brand="Nostromo" href="#home" menu="never"><simar-link href="#a" icon="eye" current>One</simar-link><simar-link href="#b">Two</simar-link></simar-top-nav>'; document.body.append(b); window.SimarUI.init(b); });
+const tnTag = await page.evaluate(() => { const n = document.querySelector('nav[aria-label="Tag test"]'); return n && { brand: n.querySelector('.top-nav__brand')?.getAttribute('href'), links: n.querySelectorAll('.top-nav__list a.key').length, current: n.querySelectorAll('[aria-current="page"]').length, key: !!n.querySelector('button') }; });
+tnTag?.brand === '#home' && tnTag.links === 2 && tnTag.current === 1 && !tnTag.key ? pass('<simar-top-nav> expands to the same markup, and menu="never" adds no hamburger') : fail(`top nav tag: ${JSON.stringify(tnTag)}`);
+await open(320);
+tn = await tnState(TN);
+tn.key && !tn.links ? pass('320px: the default nav folds its links behind the hamburger') : fail(`top nav at 320px: ${JSON.stringify(tn)}`);
+const tnOrder = await page.evaluate((s) => { const nav = document.querySelector(s); const k = nav.querySelector('.top-nav__menu').getBoundingClientRect(), a = nav.querySelector('.top-nav__actions').getBoundingClientRect(); return k.bottom <= a.top || (k.top < a.bottom && k.right <= a.left); }, TN); // in the row above, or to the left
+tnOrder ? pass('the hamburger sits before the actions, the order Tab reaches them') : fail('the hamburger is drawn after the actions but focused before them');
+await page.click(`${TN} .top-nav__menu .key`);
+(await page.evaluate((s) => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector(s).scrollWidth <= document.querySelector(s).clientWidth + 1, TN)) ? pass('320px: the open menu fits without sideways scrolling') : fail('the top nav overflows at 320px');
+await page.emulateMediaFeatures([{ name: 'forced-colors', value: 'active' }]);
+const tnForced = await page.evaluate((s) => { const nav = document.querySelector(s), cs = getComputedStyle(nav), a = (sel) => getComputedStyle(nav.querySelector(sel)).backgroundColor; return { edge: parseFloat(cs.borderBottomWidth) > 0, current: a('[aria-current]') !== a('li:nth-child(2) a') }; }, TN);
+tnForced.edge && tnForced.current ? pass('forced colors: the bar keeps an edge and the current page stands out') : fail(`top nav forced colors: ${JSON.stringify(tnForced)}`);
+await page.emulateMediaFeatures([]);
+await open(320, '?js=off');
+(await page.evaluate((s) => document.querySelector(`${s} .top-nav__list a`).getClientRects().length > 0 && !document.querySelector('.top-nav__menu') && document.documentElement.scrollWidth <= innerWidth + 1, TNF)) ? pass('without JavaScript the links show and wrap, with no hamburger') : fail('top nav without JavaScript');
+await open(1280);
+
+// ---- D-pad -----------------------------------------------------------------------------------------------
+console.log('\nD-pad');
+const PAD = '.dpad-demo .dpad';
+const padOpen = async () => {
+  await open(1000);
+  await page.$eval(PAD, (pad) => {
+    pad.scrollIntoView({ block: 'center', behavior: 'instant' });
+    window.padLog = [];
+    for (const type of ['dpad:move', 'dpad:center', 'dpad:end']) pad.addEventListener(type, (e) => padLog.push({ type: type.slice(5), ...e.detail }));
+  });
+  await wait(150);
+};
+const padLog = () => page.evaluate(() => window.padLog.splice(0));
+const ONE = (x, y) => JSON.stringify([{ type: 'move', x, y, source: 'key' }, { type: 'end', source: 'key' }]);
+const spot = (selector) => page.$eval(selector, (n) => { const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+await padOpen();
+const padTree = await page.accessibility.snapshot({ root: await page.$(PAD), interestingOnly: false });
+const padNodes = [];
+(function walk(n) { if (n) { padNodes.push(n); (n.children ?? []).forEach(walk); } })(padTree);
+const padButtons = padNodes.filter((n) => n.role === 'button').map((n) => n.name);
+padNodes[0]?.role === 'group' && padNodes[0].name === 'Move the tracker' && padButtons.join() === 'Up,Right,Down,Left,Recenter' && padNodes.every((n) => ['group', 'button', 'generic', 'none'].includes(n.role)) ? pass('a group named "Move the tracker" of five buttons (Up, Right, Down, Left, Recenter); the thumb mark is not announced') : fail(`D-pad tree: ${JSON.stringify(padNodes.map((n) => [n.role, n.name]))}`);
+const STEPS = { up: [0, -20], right: [20, 0], down: [0, 20], left: [-20, 0] };
+const padKeys = [];
+for (const [direction, [x, y]] of Object.entries(STEPS)) for (const key of ['Enter', 'Space']) {
+  await page.focus(`${PAD} [data-direction="${direction}"]`);
+  await page.keyboard.press(key);
+  const got = JSON.stringify(await padLog());
+  if (got !== ONE(x, y)) padKeys.push(`${key} on ${direction}: ${got}`);
+}
+const scrolledFrom = await page.evaluate(() => scrollY);
+for (const [direction, [x, y]] of Object.entries(STEPS)) {
+  await page.keyboard.press(`Arrow${direction[0].toUpperCase()}${direction.slice(1)}`);
+  const got = JSON.stringify(await padLog());
+  if (got !== ONE(x, y)) padKeys.push(`Arrow ${direction}: ${got}`);
+}
+await wait(100);
+padKeys.length ? padKeys.forEach(fail) : pass('Enter, Space and each arrow key send one move of data-distance, then one end');
+(await page.evaluate(() => scrollY)) === scrolledFrom ? pass('the arrow keys do not scroll the page') : fail('an arrow key on the D-pad scrolled the page');
+await page.keyboard.down('Control'); await page.keyboard.press('ArrowUp'); await page.keyboard.up('Control');
+(await padLog()).length === 0 ? pass('an arrow with Ctrl held is left to the browser') : fail('Ctrl+Arrow moved the D-pad');
+const padClicks = [];
+const padTouch = await page.createCDPSession();
+const touch = (type, ...points) => padTouch.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y, id = 0]) => ({ x, y, id })) });
+for (const [direction, [x, y]] of Object.entries(STEPS)) {
+  const at = await spot(`${PAD} [data-direction="${direction}"]`);
+  await page.mouse.click(at.x, at.y);
+  await wait(50);
+  let got = JSON.stringify(await padLog());
+  if (got !== ONE(x, y)) padClicks.push(`click ${direction}: ${got}`);
+  await touch('touchStart', [at.x, at.y]); await touch('touchEnd');
+  await wait(50);
+  got = JSON.stringify(await padLog());
+  if (got !== ONE(x, y)) padClicks.push(`tap ${direction}: ${got}`);
+}
+padClicks.length ? padClicks.forEach(fail) : pass('a click or a tap on an arrow sends exactly one move');
+// The middle key: one dpad:center however it is pressed, and a slide that starts on it only slides.
+const MIDDLE = JSON.stringify([{ type: 'center', source: 'key' }, { type: 'end', source: 'key' }]);
+const midAt = await spot(`${PAD} [data-direction="center"]`);
+const middle = [];
+const midTry = async (name, act) => { await act(); await wait(50); const got = JSON.stringify(await padLog()); if (got !== MIDDLE) middle.push(`${name}: ${got}`); };
+await midTry('click', () => page.mouse.click(midAt.x, midAt.y));
+await midTry('tap', async () => { await touch('touchStart', [midAt.x, midAt.y]); await touch('touchEnd'); });
+await page.focus(`${PAD} [data-direction="center"]`);
+await midTry('Enter', () => page.keyboard.press('Enter'));
+await midTry('Space', () => page.keyboard.press('Space'));
+middle.length ? fail(`middle key: ${middle.join('; ')}`) : pass('the middle key sends one dpad:center, then one end, by click, tap, Enter and Space');
+(await page.evaluate(() => document.querySelector('.dpad-demo__place').textContent === 'In the middle' && ['none', '0px', ''].includes(document.querySelector('.dpad-demo__dot').style.translate))) ? pass('and the demo puts its dot back and says so') : fail('the D-pad demo did not recenter');
+await page.mouse.move(midAt.x, midAt.y); await page.mouse.down(); await page.mouse.move(midAt.x + 30, midAt.y, { steps: 5 }); await page.mouse.up(); await wait(50);
+const midSlide = await padLog();
+midSlide.some((e) => e.type === 'move') && !midSlide.some((e) => e.type === 'center') && midSlide.at(-1).type === 'end' ? pass('a slide that starts on the middle key never recenters') : fail(`slide from the middle: ${JSON.stringify(midSlide)}`);
+const padTags = await page.evaluate(() => { const b = document.createElement('div'); b.innerHTML = '<simar-dpad label="A"></simar-dpad><simar-dpad label="B" center="Back to base"></simar-dpad>'; document.body.append(b); window.SimarUI.init(b); const r = [...b.querySelectorAll('.dpad')].map((n) => [...n.querySelectorAll('button')].map((k) => k.getAttribute('aria-label')).join()); b.remove(); return r; });
+padTags[0] === 'Up,Right,Down,Left' && padTags[1] === 'Up,Right,Down,Left,Back to base' ? pass('<simar-dpad> has no middle key unless center names one') : fail(`D-pad tags: ${JSON.stringify(padTags)}`);
+const slid = (log) => log.length > 1 && log.slice(0, -1).every((e) => e.type === 'move' && e.source === 'slide') && log.at(-1).type === 'end' && log.at(-1).source === 'slide';
+const upAt = await spot(`${PAD} [data-direction="up"]`);
+await page.mouse.move(upAt.x, upAt.y); await page.mouse.down(); await page.mouse.move(upAt.x + 30, upAt.y + 30, { steps: 5 });
+const sliding = await page.$eval(PAD, (n) => n.classList.contains('is-sliding'));
+await page.mouse.up(); await wait(50);
+let padGot = await padLog();
+slid(padGot) && sliding && !(await page.$eval(PAD, (n) => n.classList.contains('is-sliding'))) ? pass('a slide that starts on an arrow sends slide moves and one end, and never presses the arrow') : fail(`mouse slide: ${JSON.stringify(padGot)}`);
+await touch('touchStart', [upAt.x, upAt.y]); await touch('touchMove', [upAt.x + 10, upAt.y + 12]); await touch('touchMove', [upAt.x + 20, upAt.y + 24]);
+await touch('touchCancel'); await wait(50);
+padGot = await padLog();
+slid(padGot) ? pass('a slide the browser cancels still sends one end') : fail(`cancelled slide: ${JSON.stringify(padGot)}`);
+await touch('touchStart', [upAt.x, upAt.y]); await touch('touchCancel'); await wait(50);
+padGot = await padLog();
+padGot.length === 0 ? pass('a tap the browser cancels does nothing') : fail(`cancelled tap: ${JSON.stringify(padGot)}`);
+const downAt = await spot(`${PAD} [data-direction="down"]`);
+await touch('touchStart', [upAt.x, upAt.y, 0]); await touch('touchMove', [upAt.x + 15, upAt.y, 0]);
+await padLog();
+await touch('touchStart', [upAt.x + 15, upAt.y, 0], [downAt.x, downAt.y, 1]);
+await touch('touchMove', [upAt.x + 15, upAt.y, 0], [downAt.x + 20, downAt.y, 1]);
+await touch('touchMove', [upAt.x + 15, upAt.y, 0]); await wait(50); // the second finger lifts
+const second = await padLog();
+await touch('touchEnd'); await wait(50);
+padGot = await padLog();
+second.every((e) => e.type === 'move' && !e.x && !e.y) && padGot.length === 1 && padGot[0].type === 'end' ? pass('a second finger is ignored while the first is sliding') : fail(`second finger: ${JSON.stringify(second)} then ${JSON.stringify(padGot)}`);
+await page.$eval(`${PAD} [data-direction="left"]`, (b) => { b.disabled = true; });
+const leftAt = await spot(`${PAD} [data-direction="left"]`);
+await page.mouse.click(leftAt.x, leftAt.y);
+await page.focus(`${PAD} [data-direction="up"]`);
+await page.keyboard.press('ArrowLeft');
+padGot = await padLog();
+await page.keyboard.press('ArrowRight');
+!padGot.some((e) => e.type === 'move') && JSON.stringify(await padLog()) === ONE(20, 0) ? pass('a disabled arrow does nothing by mouse or key, and the others still work') : fail(`disabled arrow: ${JSON.stringify(padGot)}`);
+const padLook = await page.evaluate((s) => {
+  const keys = [...document.querySelectorAll(`${s} .dpad__key`)];
+  return { size: Math.min(...keys.map((k) => Math.min(k.getBoundingClientRect().width, k.getBoundingClientRect().height))), ring: getComputedStyle(document.activeElement).outlineStyle !== 'none' && document.activeElement.matches('.dpad__key') };
+}, PAD);
+padLook.size >= 44 && padLook.ring ? pass(`each arrow is ${Math.round(padLook.size)}px and shows a focus ring`) : fail(`D-pad look: ${JSON.stringify(padLook)}`);
+(await page.$eval('.dpad-demo__place', (n) => n.getAttribute('role') === 'status' && /left|right|up|down|middle/i.test(n.textContent))) ? pass('the demo says where the dot ended up in a status line') : fail('the D-pad demo announced nothing');
+await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'forced-colors', value: 'active' }]);
+const padForced = await page.evaluate((s) => { const pad = document.querySelector(s), mark = getComputedStyle(pad, '::after'); return { still: mark.transitionDuration.split(',').every((d) => !parseFloat(d)), edge: parseFloat(getComputedStyle(pad).borderTopWidth) > 0, mark: parseFloat(mark.borderTopWidth) > 0 }; }, PAD);
+padForced.still && padForced.edge && padForced.mark ? pass('forced colors keep an edge on the pad and its thumb mark; reduced motion stops the mark gliding') : fail(`D-pad modes: ${JSON.stringify(padForced)}`);
+await page.emulateMediaFeatures([]);
+await open(1000, '?js=off');
+(await page.$eval(PAD, (n) => getComputedStyle(n).display)) === 'none' ? pass('without JavaScript the pad, which could do nothing, is hidden') : fail('the D-pad shows without JavaScript');
+
+// ---- picker: following its select -------------------------------------------------------------------------
+console.log('\nPicker (select with a drawn list)');
+await open(1000);
+const pickErrors = [];
+const onPickError = (e) => pickErrors.push(e.message);
+page.on('pageerror', onPickError);
+await page.evaluate(() => {
+  const box = document.createElement('form');
+  box.id = 'pick-probe';
+  box.innerHTML = `<label for="pp">Crew member</label><p id="pp-hint">Who is on watch.</p>
+    <select class="input" id="pp" name="pp" data-picker aria-describedby="pp-hint" required>
+      <option value="ripley">Ellen Ripley</option><option value="strode">Laurie Strode</option><option value="voorhees" disabled>Jason Voorhees</option><option value="jones">Jones</option></select>`;
+  document.querySelector('main').prepend(box);
+  document.getElementById('pp').value = 'nobody'; // matches no option, so selectedIndex is -1
+  window.SimarUI.init(box);
+});
+const pick = () => page.evaluate(() => {
+  const box = document.getElementById('pick-probe'), select = document.getElementById('pp'), button = box.querySelector('.picker__button');
+  return { value: select.value, index: select.selectedIndex, hidden: select.hidden, button: !!button, text: button?.querySelector('.picker__text').textContent, art: !!box.querySelector('.picker__art'),
+    describedby: button?.getAttribute('aria-describedby'), invalid: button?.getAttribute('aria-invalid'), required: button?.getAttribute('aria-required'), disabled: button?.disabled,
+    open: !!box.querySelector('.picker__list:popover-open'), options: [...box.querySelectorAll('[role="option"]')].map((o) => o.textContent), selected: box.querySelectorAll('[aria-selected="true"]').length,
+    active: document.getElementById(button?.getAttribute('aria-activedescendant'))?.textContent, focus: document.activeElement === button, label: document.querySelector('#pick-probe label').htmlFor };
+});
+let pk = await pick();
+pk.button && pk.index === -1 && pk.text === '' && pk.selected === 0 && !pickErrors.length ? pass('a select whose value matches no option gets a picker that shows nothing, and no script error') : fail(`picker with no value: ${JSON.stringify(pk)} ${pickErrors}`);
+pk.art === false ? pass('with no icons there is no empty space kept before the words') : fail('the picker keeps an empty icon space');
+pk.describedby === 'pp-hint' && pk.required === 'true' && pk.invalid === null && pk.disabled === false ? pass('the button carries the select\'s description and required state') : fail(`picker states: ${JSON.stringify(pk)}`);
+await page.focus('#pick-probe .picker__button');
+await page.keyboard.press('ArrowDown'); await wait(100);
+pk = await pick();
+pk.open && pk.active === 'Ellen Ripley' ? pass('opened with no value, it starts at the first option') : fail(`picker open with no value: ${JSON.stringify(pk)}`);
+await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(100);
+pk = await pick();
+pk.open && pk.index === -1 ? pass('a disabled option can be read but not chosen') : fail(`picker disabled option: ${JSON.stringify(pk)}`);
+await page.keyboard.press('Escape');
+await page.evaluate(() => { const s = document.getElementById('pp'); window.pickHeard = 0; s.addEventListener('change', () => window.pickHeard++); s.value = 'strode'; s.dispatchEvent(new Event('picker:refresh')); });
+pk = await pick();
+pk.text === 'Laurie Strode' && (await page.evaluate(() => window.pickHeard)) === 0 ? pass('picker:refresh shows a value set by code, without a change event') : fail(`picker refresh: ${JSON.stringify(pk)}`);
+await page.evaluate(() => { const s = document.getElementById('pp'); s.setAttribute('aria-invalid', 'true'); s.setAttribute('aria-describedby', 'pp-hint pp-more'); s.required = false; s.disabled = true; s.add(new Option('Iggy Pop', 'iggy')); s.options[0].remove(); });
+await wait(50);
+pk = await pick();
+pk.invalid === 'true' && pk.describedby === 'pp-hint pp-more' && pk.required === null && pk.disabled ? pass('later changes to invalid, description, required and disabled reach the button') : fail(`picker state changes: ${JSON.stringify(pk)}`);
+pk.options.join() === 'Laurie Strode,Jason Voorhees,Jones,Iggy Pop' && pk.text === 'Laurie Strode' && pk.selected === 1 ? pass('options added to or taken from the select are added to or taken from the list') : fail(`picker options: ${JSON.stringify(pk)}`);
+await page.evaluate(() => { const s = document.getElementById('pp'); s.disabled = false; s.required = true; s.prepend(new Option('', '')); s.value = ''; document.activeElement.blur(); });
+await wait(50);
+await page.evaluate(() => document.getElementById('pick-probe').requestSubmit());
+(await pick()).focus ? pass('a required picker left empty takes the focus when the form is sent') : fail('an empty required picker blocks the form without taking focus');
+// the list's place: a phone on its side, with more options than fit
+await page.setViewport({ width: 640, height: 320 });
+await page.evaluate(() => { const s = document.getElementById('pp'); for (let i = 1; i < 30; i++) s.add(new Option(`Pod ${i}`, i)); s.value = '1'; });
+await wait(100);
+const pickFit = [];
+for (const block of ['start', 'center', 'end']) {
+  await page.$eval('#pick-probe .picker__button', (n, b) => { n.scrollIntoView({ block: b, behavior: 'instant' }); n.focus({ preventScroll: true }); }, block);
+  await page.keyboard.press('Enter'); await wait(100);
+  const r = await page.evaluate(() => { const l = document.querySelector('#pick-probe .picker__list').getBoundingClientRect(), b = document.querySelector('#pick-probe .picker__button').getBoundingClientRect(); return { top: l.top, bottom: l.bottom, height: l.height, over: l.top < b.bottom && l.bottom > b.top, window: innerHeight }; });
+  if (r.top < 0 || r.bottom > r.window || r.over || r.height < 60) pickFit.push(`${block}: ${JSON.stringify(r)}`);
+  await page.keyboard.press('Escape'); await wait(50);
+}
+pickFit.length ? fail(`the picker list does not fit: ${pickFit.join('; ')}`) : pass('in a short window the list stays on screen, clear of its button, and scrolls inside');
+await page.keyboard.press('Enter'); await wait(100);
+const gap = () => page.evaluate(() => { const l = document.querySelector('#pick-probe .picker__list').getBoundingClientRect(), b = document.querySelector('#pick-probe .picker__button').getBoundingClientRect(); return { y: b.top, gap: Math.round(Math.min(Math.abs(l.top - b.bottom), Math.abs(b.top - l.bottom))) }; });
+const gapBefore = await gap();
+await page.evaluate(() => scrollBy({ top: 40, behavior: 'instant' })); await wait(100);
+const gapAfter = await gap();
+gapBefore.y !== gapAfter.y && gapBefore.gap === gapAfter.gap ? pass('the open list follows its button when the page scrolls') : fail(`picker list on scroll: ${JSON.stringify([gapBefore, gapAfter])}`);
+await page.keyboard.press('Escape');
+await page.evaluate(() => document.getElementById('pp').removeAttribute('data-picker')); await wait(50);
+pk = await pick();
+!pk.button && !pk.hidden && pk.label === 'pp' ? pass('taking data-picker off gives the plain select back, with its label') : fail(`picker removed: ${JSON.stringify(pk)}`);
+await page.evaluate(() => { document.getElementById('pp').setAttribute('data-picker', ''); window.SimarUI.init(); });
+(await pick()).button ? pass('and putting it back builds the picker again') : fail('the picker was not built again');
+const pickSummary = await page.evaluate(() => {
+  const form = document.createElement('form');
+  form.setAttribute('data-validate', '');
+  form.innerHTML = '<label for="pv">Ship\'s cat</label><select class="input" id="pv" name="pv" data-picker required><option value=""></option><option>Jones</option></select>';
+  document.querySelector('main').prepend(form);
+  window.SimarUI.init();
+  form.requestSubmit();
+  return { summary: form.querySelector('.form__summary').textContent, focus: document.activeElement.matches('.picker__button') };
+});
+pickSummary.summary.includes("Ship's cat") && pickSummary.focus ? pass('a validated form names an empty picker by its label and sends focus to it') : fail(`picker in a validated form: ${JSON.stringify(pickSummary)}`);
+pickErrors.length ? fail(`picker script errors: ${pickErrors.join('; ')}`) : pass('no script errors through all of it');
+page.off('pageerror', onPickError);
+
+// ---- forced colors: floating surfaces and ticks; a wide table in an accordion ----------------------------
+console.log('\nFloating surfaces and ticks in forced colors, in a light and a dark system theme');
+for (const scheme of ['light', 'dark']) {
+  await open(1000);
+  await page.emulateMediaFeatures([{ name: 'forced-colors', value: 'active' }, { name: 'prefers-color-scheme', value: scheme }]);
+  await wait(900); // the keys' colors fade into place
+  const r = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.forcedColorAdjust = 'none';
+    const system = (name) => { probe.style.color = name; return getComputedStyle(probe).color; };
+    const see = [...document.querySelectorAll('.picker__list, .menu__list, .sheet, .daterange__pop, .timepicker__pop')];
+    const through = see.filter((n) => { const s = getComputedStyle(n); return s.backgroundColor !== system('Canvas') || s.borderTopStyle === 'none'; }).map((n) => n.className);
+    for (const [selector, side] of [['.appbar:not(.appbar--bottom)', 'Bottom'], ['.appbar--bottom', 'Top'], ['.bottom-nav', 'Top'], ['.top-nav', 'Bottom']]) {
+      const bars = [...document.querySelectorAll(selector)];
+      if (!bars.length || bars.some((n) => { const s = getComputedStyle(n); return s.backgroundColor !== system('Canvas') || s[`border${side}Style`] === 'none'; })) through.push(selector);
+    }
+    const ticks = [...document.querySelectorAll('.check input:checked:not(:disabled) + .key--box, .well > input:checked:not(:disabled) + .key--sq')];
+    const faint = ticks.filter((n) => getComputedStyle(n).color !== system('HighlightText') || getComputedStyle(n).backgroundColor !== system('Highlight')).map((n) => n.className);
+    probe.remove();
+    return { n: see.length, through: [...new Set(through)], ticks: ticks.length, faint: [...new Set(faint)] };
+  });
+  r.n > 5 && !r.through.length ? pass(`${scheme}: all ${r.n} floating lists, popovers and dialogs, and the sticky bars, are solid and have an edge`) : fail(`${scheme}: see-through or edgeless in forced colors: ${r.through.join(', ')}`);
+  r.ticks && !r.faint.length ? pass(`${scheme}: ticks and lit icons use the system's text-on-highlight color`) : fail(`${scheme}: hard to see in forced colors: ${r.faint.join(', ')}`);
+}
+await page.emulateMediaFeatures([]);
+await open(375);
+const wideTable = await page.evaluate(() => {
+  const body = document.querySelector('.accordion__item[open] .accordion__body') ?? document.querySelector('.accordion__body');
+  body.closest('details').open = true;
+  body.innerHTML = `<div class="table-wrap" tabindex="0" role="region" aria-label="Crew"><table class="table"><tr>${'<td>Nostromo&nbsp;crew&nbsp;manifest</td>'.repeat(12)}</tr></table></div>`;
+  const wrap = body.querySelector('.table-wrap');
+  return { page: document.documentElement.scrollWidth - innerWidth, scrolls: wrap.scrollWidth > wrap.clientWidth, fits: wrap.getBoundingClientRect().right <= innerWidth };
+});
+wideTable.page <= 1 && wideTable.scrolls && wideTable.fits ? pass('a wide table in an accordion scrolls in its own box, not the page') : fail(`wide table in an accordion: ${JSON.stringify(wideTable)}`);
+await open(1280);
+const menuIcon = await page.evaluate(() => [...document.querySelectorAll('.appbar__menu svg, .top-nav__menu svg')].map((n) => !!n.querySelector('path') && !n.querySelector('use')));
+menuIcon.length && menuIcon.every(Boolean) ? pass('a bar\'s Menu key draws its own icon, so it needs no icon sprite in the page') : fail('a Menu key has no picture without the icon sprite');
 
 // ---- chips -----------------------------------------------------------------------------------------------
 console.log('\nChips');

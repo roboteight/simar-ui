@@ -11,6 +11,7 @@
 //   </div>
 .accordion {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); // or a wide table inside makes the column, and the page, wider than the screen
   gap: 1rem;
 
   // Room above it, whatever it follows (a note, a control, another group).

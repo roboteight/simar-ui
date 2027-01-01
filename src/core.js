@@ -295,8 +295,8 @@ let started = false;
 // The order the parts run in, which is the order they always ran in: tags first, since they write the
 // markup the rest enhance, and form validation last, once every control inside a form is built.
 const ORDER = [
-  'tags', 'fader', 'range', 'range-knob', 'knob', 'dialog', 'daterange', 'calendar', 'timepicker', 'code', 'check',
-  'checklist', 'chip', 'searchbar', 'appbar', 'carousel', 'gallery', 'tabs', 'speed-dial', 'swipe-list',
+  'tags', 'fader', 'range', 'range-knob', 'knob', 'dpad', 'dialog', 'daterange', 'calendar', 'timepicker', 'code', 'check',
+  'checklist', 'chip', 'searchbar', 'appbar', 'top-nav', 'carousel', 'gallery', 'tabs', 'speed-dial', 'swipe-list',
   'wizard', 'refresh', 'side-menu', 'embed', 'menu', 'alert', 'table', 'toast', 'suggest', 'stepper',
   'reveal', 'color', 'picker', 'form'
 ];

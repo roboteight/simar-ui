@@ -14,6 +14,43 @@ Build queue, in order. One component at a time; check in between. Standing rules
 10. [x] Calendar (Forms): month grids in the page for a native date field (without JS, the date field and the list of events), one or more months at once, Previous and Next keys, APG date picker keys, booked events with a count badge and a dialog listing a day's events (optional checkbox and delete key). Tested (keyboard, names, states, axe, contrast), with demo, README and screenshot.
 11. [x] Release names: GitHub Releases are named after 1970s punk bands, A to Z, one letter per release (then 1980s bands), confirmed with Chris each time; the rule is in `.claude/rules/working-style.md`. All six are named (v1.0.0 The Adverts to v1.3.1 Fear) and v1.0.0 and v1.1.0 have Release pages. Next is G.
 
+## Found while using it in Vector Run (2026-12-31)
+
+1. [x] Switch outline in Windows High Contrast.
+2. [x] Every floating surface (picker, menu, suggestions, dialogs, date and time popovers) is solid and has an edge in High Contrast. So are the app bar, top nav and bottom nav.
+3. [x] Picker copes with a select that has no matching value.
+4. [x] Picker shows a value set by code after a `picker:refresh` event (or `change`).
+5. [x] Picker carries the select's `aria-describedby`, `aria-invalid`, `required` and `disabled`, now and when they change. An empty required one takes the focus when the form is sent.
+6. [x] Picker rebuilds itself when its options change; taking `data-picker` off removes it.
+7. [x] Picker list always fits the window and follows its button when the page scrolls.
+8. [x] Picker leaves no gap when no option has an icon or art.
+9. [x] Checkbox ticks and lit icon keys use the system's own color in High Contrast.
+10. [x] A wide table in an accordion no longer pushes the page sideways.
+11. [x] The Menu key draws its own icon.
+12. [ ] Using single parts without the core means standing in for `SimarUI.internal` (`el`, `icon`, `register`). Consider a small core without the page-wide extras.
+
+Found on the way: a disabled option could be chosen in the picker, the form's error summary lost a picker's label, and the chart's table ran past a 320px screen without JavaScript. All fixed.
+
+- [x] Custom build list: a View link by each part goes to its demo, and Back to list returns; ticking a box never moves the page.
+
+- [ ] The dropdown menu and autocomplete lists are placed the old way: pinned to the window, so they don't follow the page when it scrolls, and can run past a short window. Give them the picker's placement.
+
+### D-pad
+
+- [x] Built, tested (names, keys, click, tap, slide, cancelled and second touches, forced colors, reduced motion, no JS, a disabled arrow), with README and screenshot.
+- [x] An optional middle key that recenters (`dpad:center`).
+
+To decide (left out for now):
+
+- Eight directions as well as four:
+- Hold an arrow with a finger to repeat (a held key already repeats):
+- Joystick mode, which keeps going while the thumb is held off center:
+- Left- or right-handed placement fixed to a screen corner:
+
+### Top navigation
+
+- [x] `top-nav`, the partner of `bottom-nav`, with a hamburger Menu key that folds the links below a breakpoint. It shares its Menu key code with the app bar (`src/menu-key.js`).
+
 ## Naming items to audit before the next major version
 
 See `.claude/rules/naming.md`: `sheet`, `day`/`cal`/`daterange`, `check`/`switch`, `loader` vs `spinner`, `.sent`.

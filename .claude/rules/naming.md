@@ -28,6 +28,7 @@ thing everywhere and a reader can guess the next name.
 | lit | the highlight color and everything derived from it (`--lit`, `--lit-ink`, `--lit-fill`, `--lit-glow`) |
 | accent | the call-to-action color, derived from lit |
 | fader / knob / rknob / range2 | the slider, the dial, the two-handle dial, the two-handle slider |
+| dpad | a round pad of four arrow keys that moves something else on the page (`dpad__key`, `data-direction`, `data-distance`; `data-direction="center"` is the optional middle key; the `dpad:move`, `dpad:center` and `dpad:end` events). Written D-pad in text; not `d-pad` in code, because `d-*` is layout |
 | lcd | a small readout screen |
 | groove, tick, grip, knurl, dish, metal, arc | the fine parts of faders and knobs (`--groove-*`, `--metal-*`) |
 | link | a link's color: `--link` is the base color (any color), `--link-ink` the readable text made from it the same way as `--lit-ink` (it follows `--lit` when `--link` is unset); `--link-color` sets an exact color |
@@ -41,7 +42,8 @@ thing everywhere and a reader can guess the next name.
 | picker, suggest, menu, tabs, tooltip | list-style components; `suggest` is autocomplete suggestions |
 | quote, blurb, media, card, timeline, list, prose, lead, display | content blocks and type styles; `media` is a figure holding an image, video or audio; `card` is an article with media, body and footer; `timeline` is an ordered list of events or steps on a rail; `list` is a styled `<ul>`, `<ol>` or `<dl>` |
 | gallery | a grid of thumbnail links that open each picture larger in a dialog (`gallery__item`, `gallery__link`, `gallery__image`; the dialog is `sheet--photo`). The sliding row of pictures is the `carousel`, not this |
-| bottom-nav, appbar | a bar of main places at the screen bottom (`bottom-nav__list`, keys like pagination); a bar kept at the top or bottom of its scroll area |
+| top-nav / bottom-nav / appbar | the site's main places in a bar at the top (`top-nav__brand`, `top-nav__list`, `top-nav__actions`) or at the screen bottom (`bottom-nav__list`), keys like pagination; an `appbar` is a bar for one view's title and actions, kept at the top or bottom of its scroll area |
+| Menu key | the key that folds and shows a bar's links (`top-nav__menu`, `appbar__menu`, `data-menu`, `data-open`); icon-only, it is drawn as a hamburger. "Hamburger" is for docs text, not for names in code |
 | swipe-list | rows whose actions a swipe, or the row's Actions key, reveals (`swipe-list__main`, `swipe-list__actions`, `swipe-list__toggle`) |
 | avatar | a person or thing as a small round picture or initials; `avatar-group` overlaps several, ending with `avatar--more` |
 | tile | a list row with a leading avatar or icon, a title and detail, and a trailing action (`tile-list`, `tile__body`, `tile__action`, `tile__meta`) |

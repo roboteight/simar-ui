@@ -52,7 +52,7 @@ import 'simar-ui'; // starts itself
 
 **Or copy the files:** `dist/simar-ui.min.css` and `dist/simar-ui.min.js`.
 
-**Or build a smaller script:** the whole script is about 80 kB minified. The demo page's **Custom build** section (under Getting started) has a checkbox for each component, all off to start, with **Select all** to pick every one. Every component with a script also has one box beside its demo's **HTML** key (its tooltip says **Add … to custom build**), kept in step with the list, so you can pick parts as you read. A dash in a box means that component's script is already in the build through another pick: Dialog, Confirmation dialog and Bottom sheet share the dialog part, so picking one gives the others a dash. Unpicking a component takes its part out only when no other picked component needs it. Components with no script say **Works without JS** by their HTML key instead (Tooltips are in every build, and Charts and Map use their own add-on script). Once one is picked, a floating **Download build** key in the bottom corner (with **Turn JS off** moving up above it) downloads from anywhere on the page. **Download custom build** gives you one file, `simar-ui-<version>-custom.min.js`, holding the core and only the parts you picked. The core is in every build: the shared helpers, icons, tooltips, toasts (`SimarUI.toast`), haptics and the accessibility check, about 15 kB. Use the file in place of `simar-ui.min.js`. Pick a part for every component your markup uses, and **Declarative tags** too if you write `<simar-*>` tags. The custom build is the script only; the stylesheet stays one file. The pieces are in `dist/parts/` (`core.min.js`, one `<part>.min.js` per component, and `manifest.json` with their sizes). If you join them yourself, put the core first; the parts can follow in any order, and one loaded in a later script runs as soon as it arrives.
+**Or build a smaller script:** the whole script is about 80 kB minified. The demo page's **Custom build** section (under Getting started) has a checkbox for each component, all off to start, with **Select all** to pick every one. Every component with a script also has one box beside its demo's **HTML** key (its tooltip says **Add … to custom build**), kept in step with the list, so you can pick parts as you read. A dash in a box means that component's script is already in the build through another pick: Dialog, Confirmation dialog and Bottom sheet share the dialog part, so picking one gives the others a dash. Unpicking a component takes its part out only when no other picked component needs it. Components with no script say **Works without JS** by their HTML key instead (Tooltips are in every build, and Charts and Map use their own add-on script). Once one is picked, a floating **Download build** key in the bottom corner (with **Turn JS off** moving up above it) downloads from anywhere on the page. **Download custom build** gives you one file, `simar-ui-<version>-custom.min.js`, holding the core and only the parts you picked. The core is in every build: the shared helpers, icons, tooltips, toasts (`SimarUI.toast`), haptics and the accessibility check, about 15 kB. Use the file in place of `simar-ui.min.js`. Pick a part for every component your markup uses, and **Declarative tags** too if you write `<simar-*>` tags. The custom build is the script only; the stylesheet stays one file. The pieces are in `dist/parts/` (`core.min.js`, one `<part>.min.js` per component, and `manifest.json` with their sizes). If you join them yourself, put the core first; the parts can follow in any order, and one loaded in a later script runs as soon as it arrives. Ticking a box never moves the page; the **View** link beside it goes to that component's demo, and **Back to list** returns to where you were.
 
 The script injects its own icons. To have icons also show with JavaScript off, paste `dist/simar-ui-icons.svg` into the page once, just inside `<body>`.
 
@@ -72,7 +72,7 @@ Open `index.html` for the live demo: a contents list that floats on the left (be
 
 ## What's inside
 
-**Content:** avatar, card, carousel and gallery, gallery dialog, code, divider, empty state, embed, layout and breakpoints, lists, media, quotes, refreshable list, skeleton, steps, swipe list, text blurbs, tile list, timeline, typography. **Forms:** calendar, check list, checkboxes and switches, datalist and autocomplete, date range, form control, input group, knobs, radio buttons, range pickers, rating, search bar, select, time picker, validation, wizard. **Components:** accordion, alerts and toasts, app bars, badge, bottom navigation, bottom sheet, breadcrumb, button group, buttons, charts (an optional add-on), chips, confirmation dialog, dialog, dropdown menu, floating button, speed dial, map (an optional add-on), meter, pagination, progress, side menu, spinners, table, tabs, tooltips. **Customize:** design tokens, styles, themes, fonts, highlight colors, configuration.
+**Content:** avatar, card, carousel and gallery, gallery dialog, code, divider, empty state, embed, layout and breakpoints, lists, media, quotes, refreshable list, skeleton, steps, swipe list, text blurbs, tile list, timeline, typography. **Forms:** calendar, check list, checkboxes and switches, datalist and autocomplete, date range, D-pad, form control, input group, knobs, radio buttons, range pickers, rating, search bar, select, time picker, validation, wizard. **Components:** accordion, alerts and toasts, app bars, badge, bottom navigation, bottom sheet, breadcrumb, button group, buttons, charts (an optional add-on), chips, confirmation dialog, dialog, dropdown menu, floating button, speed dial, map (an optional add-on), meter, pagination, progress, side menu, spinners, table, tabs, tooltips, top navigation. **Customize:** design tokens, styles, themes, fonts, highlight colors, configuration.
 
 The demo page, its contents list and this README share one order: Getting started, then Customize, then Content, Forms and Components, each of those three alphabetical (a few close relatives, such as Button group beside Buttons, happen to fall together).
 
@@ -458,6 +458,22 @@ Two native date inputs stay the source of truth, so typing, `min`/`max` and form
 <simar-date-range name="stay" from="2026-11-02" to="2026-11-09" min="2026-10-26" months="2" max-span="14"></simar-date-range>
 ```
 
+#### D-pad
+
+A round pad that moves something else on the page: a map, a camera, a game. Press an arrow for one step, use the arrow keys while one has focus, or slide a finger anywhere on it for fine movement, like a trackpad. An optional middle key (`center="Recenter"`, or a button with `data-direction="center"`) puts things back. It holds no value and sends events instead. It needs its script, so it stays hidden without JS. Set its size with `--dpad-size`.
+
+<img src="docs/screenshots/dpad.png" alt="A round pad with four arrows and a recenter key in the middle, beside a small screen with a dot it moves" width="640">
+
+```html
+<simar-dpad label="Move the map" distance="20" center="Recenter"></simar-dpad>
+```
+
+```js
+pad.addEventListener('dpad:move', (e) => move(e.detail.x, e.detail.y)); // px; e.detail.source is "key" or "slide"
+pad.addEventListener('dpad:center', () => recenter());                  // the middle key
+pad.addEventListener('dpad:end', () => save());                         // once, when the press or slide is over
+```
+
 #### Form control
 
 Text-like fields sunk into the panel, like the well a key sits in. One class, `.input`, covers text, email, password, search, tel, url, number, the date and time types, file, textarea and select. Every field has a real `<label>`; a hint and an error are linked to it with `aria-describedby`; a required field is flagged in words.
@@ -555,6 +571,13 @@ Native `<select>`, so the list that opens is the browser's own: accessible, sear
   <simar-option value="light" icon="sun">Light</simar-option>
   <simar-option value="dark" icon="moon">Dark</simar-option>
 </simar-select>
+```
+
+The picker follows its select: options you add, remove or change, and `disabled`, `required`, `aria-describedby` and `aria-invalid`, are picked up by themselves. The one thing a browser gives no sign of is a value set by code, so refresh the picker after that. To remove the picker, take `data-picker` off the select; the plain select comes back.
+
+```js
+select.value = 'dark';
+select.dispatchEvent(new Event('picker:refresh')); // or 'change', if your own listeners should hear it too
 ```
 
 #### Time picker
@@ -969,6 +992,31 @@ Add `data-tooltip="Text"` to a button, link or radio key. It shows on mouse hove
 
 Keep the `aria-label` in the markup: a tooltip needs JavaScript, a label doesn't. The library warns if a control's only name is its tooltip.
 
+#### Top navigation
+
+The main places of a site, in a bar at the top of the page: the partner of bottom navigation. It is a native `<nav>` with its own label, an optional site name (`top-nav__brand`), a list of links drawn as keys and optional actions (`top-nav__actions`). The place you are on has `aria-current="page"` and stays latched. Token: `--top-nav-height`.
+
+Below the md breakpoint the links fold behind a **hamburger key** that the script adds (`data-menu="lg"` picks another breakpoint, `always` folds at every width, `never` at none; `data-menu-label` renames the key). It is a disclosure named "Menu" (`aria-expanded`, `aria-controls`) and turns into an X while open. Esc closes it and returns focus to the key; choosing a link or tabbing past the last one closes it too. Without JavaScript there is no hamburger and the links wrap. Use an app bar instead for a title and actions that belong to one view.
+
+<img src="docs/screenshots/top-nav.png" alt="A bar with the name Nostromo, links to Crew (current), Decks and Cargo and a Dock key; below it a folded bar with its hamburger menu open" width="640">
+
+```html
+<nav class="top-nav" aria-label="Main">
+  <a class="top-nav__brand" href="/">Nostromo</a>
+  <ul class="top-nav__list">
+    <li><a class="key" href="/crew" aria-current="page">Crew</a></li>
+    <li><a class="key" href="/decks">Decks</a></li>
+  </ul>
+</nav>
+```
+
+```html
+<simar-top-nav label="Main" brand="Nostromo" href="/">
+  <simar-link href="/crew" current>Crew</simar-link>
+  <simar-link href="/decks">Decks</simar-link>
+</simar-top-nav>
+```
+
 ## Suggested flows
 
 [`docs/flows.html`](docs/flows.html) puts the components together into four common journeys: **sign in** (a password you can reveal, a failed attempt as an alert), **checkout** (a wizard in four steps with a steps list), **onboarding** (a welcome that asks one thing at a time and can be skipped) and **empty and error pages** (not found, something went wrong, offline, no results). Each one is plain HTML first: it works with no script and submits as a normal form, and the script adds the steps and messages. `tests/flows.mjs` runs axe over the page in light and dark, at desktop and 320px, with JavaScript on and off, and drives the sign-in and checkout flows.
@@ -1033,6 +1081,8 @@ Every color and size is a CSS custom property, so you can restyle without touchi
 | --- | --- | --- |
 | `min` `max` `step` `value` `name` | range, date | Native meaning. `step` snaps the cap to each value |
 | `data-marks` / `marks` | fader | Tick marks at every step, or `data-marks="5"` for five |
+| `data-menu="lg"`, `"always"`, `"never"`, `data-menu-label` | top nav, app bar | When the links fold behind the Menu key (below md by default; an app bar needs `data-menu` to fold at all, and has no `never`), and the key's name |
+| `data-distance` | D-pad | How far one press of an arrow moves, in px (40 by default) |
 | `data-ticks`, `data-labels` | knob | Tick count, or labelled detents (click a label to jump to it) |
 | `data-unit`, `data-prefix` | faders, knobs, ranges | Text around the readout |
 | `data-lit="blue"`, `style="--lit:#ff4d6d"` | any element | Highlight color for it and everything inside |
@@ -1071,7 +1121,7 @@ Every control is a native element, so the keyboard, focus and screen-reader beha
 - **Names:** a knob or fader is its `<input>` with a real `<label>`; icon-only keys need an `aria-label` (the tags take a `label` attribute).
 - **Focus:** every stop shows a ring, in both themes, and is never hidden behind the floating buttons.
 - **Color:** text meets WCAG AA (4.5:1) in light and dark and in every highlight preset, including on the gradient key caps and the dark readout screens. The preloader's fill and lit tick meet 3:1 against what's behind them.
-- **No dragging or swiping required (WCAG 2.5.7, 2.5.1):** a click on a knob's ring, the groove of a two-handle range, or the arc of a rotary range sets the value; stepped knobs also jump when you click a label. A swipe-list row's actions open with a swipe (touch and pen only) or with its "Actions for ..." key; the bottom sheet's handle is decorative and closes by key, Esc or the backdrop; the carousel has Previous, Next and jump links.
+- **No dragging or swiping required (WCAG 2.5.7, 2.5.1):** a click on a knob's ring, the groove of a two-handle range, or the arc of a rotary range sets the value; stepped knobs also jump when you click a label. A swipe-list row's actions open with a swipe (touch and pen only) or with its "Actions for ..." key; the bottom sheet's handle is decorative and closes by key, Esc or the backdrop; the carousel has Previous, Next and jump links; the D-pad's arrows are buttons, and the arrow keys work on them.
 - **Reflow and target size:** no sideways scrolling down to 320px wide; every target is at least 24 by 24px.
 - **Motion and contrast modes:** `prefers-reduced-motion` turns transitions and animation off (the preloader shows a still "busy" state). In `forced-colors` (Windows High Contrast) the controls drop their gradients and use only system colors, so the user's own theme decides.
 - **Tooltips (WCAG 1.4.13):** dismissible with Esc, hoverable, persistent, shown on keyboard focus, linked with `aria-describedby`, and kept on screen at the page edge.

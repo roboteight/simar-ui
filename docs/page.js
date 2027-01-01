@@ -174,6 +174,31 @@ document.addEventListener('toast:action', (e) => {
   if (e.target.dataset.toastTitle === 'Archived') window.SimarUI?.toast('The message from Joey Ramone is back in your inbox.', { title: 'Restored', variant: 'success' });
 });
 
+// D-pad demo: the pad moves a dot round the tracker's screen. Where it ended up is said once, after each press or slide.
+for (const demo of document.querySelectorAll('[data-dpad-demo]')) {
+  const screen = demo.querySelector('.dpad-demo__screen');
+  const dot = demo.querySelector('.dpad-demo__dot');
+  const place = demo.querySelector('.dpad-demo__place');
+  let x = 0;
+  let y = 0;
+  const within = (value, size) => Math.max(-size / 2 + 10, Math.min(size / 2 - 10, value));
+  demo.addEventListener('dpad:move', (e) => {
+    x = within(x + e.detail.x, screen.clientWidth);
+    y = within(y + e.detail.y, screen.clientHeight);
+    dot.style.translate = `${x}px ${y}px`;
+  });
+  demo.addEventListener('dpad:center', () => {
+    x = 0;
+    y = 0;
+    dot.style.translate = 'none';
+  });
+  demo.addEventListener('dpad:end', () => {
+    const across = x ? `${Math.abs(Math.round(x))} ${x < 0 ? 'left' : 'right'}` : '';
+    const down = y ? `${Math.abs(Math.round(y))} ${y < 0 ? 'up' : 'down'}` : '';
+    place.textContent = [across, down].filter(Boolean).join(', ') || 'In the middle';
+  });
+}
+
 // Studio bookings demo: a booking is a new item in the calendar's events list, which the calendar
 // shows at once. A day already booked can take more. Without JavaScript the form submits as usual.
 for (const form of document.querySelectorAll('form[data-booking]')) {

@@ -3,6 +3,9 @@
 
 $focus: var(--focus);
 
+// The breakpoints (named after Bootstrap's).
+$breakpoints: (sm: 36rem, md: 48rem, lg: 62rem, xl: 75rem, xxl: 87.5rem);
+
 // A key's side wall, from the cap down to the well floor.
 $wall-near: var(--wall-near);
 $wall-far: var(--wall-far);

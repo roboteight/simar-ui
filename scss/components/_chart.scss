@@ -45,6 +45,9 @@
 
   &__canvas { min-width: 0; }
 
+  // Without the script the table is the chart. Closer cells keep three columns inside a 320px screen.
+  .table :is(th, td) { @include below(sm) { padding-inline: 0.4rem; } }
+
   // Where the browser supports relative colors, the series colors come from the theme's own highlight, so a
   // chart matches the page: the first series is the highlight's ink color (readable on the panel in light
   // and dark, by the same rule as every lit text), and the rest turn its hue in 45 degree steps at the same

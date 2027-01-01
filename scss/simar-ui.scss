@@ -13,6 +13,7 @@
 @use "components/lcd";
 @use "components/fader";
 @use "components/knob";
+@use "components/dpad";
 @use "components/dialog";
 @use "components/accordion";
 @use "components/tabs";
@@ -23,6 +24,7 @@
 @use "components/table";
 @use "components/appbar";
 @use "components/bottom-nav";
+@use "components/top-nav";
 @use "components/carousel";
 @use "components/gallery";
 @use "components/chip";

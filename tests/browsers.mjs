@@ -172,7 +172,7 @@ const build = () => b.eval(() => {
   const demo = [...document.querySelectorAll('input[data-part]')];
   const fab = document.getElementById('custom-build-fab');
   return {
-    total: form.length, picked: form.filter((x) => x.checked).map((x) => x.value), demo: demo.length, demoPicked: demo.filter((x) => x.checked).length,
+    total: form.length, picked: form.filter((x) => x.checked).map((x) => x.value), demo: demo.length, demoPicked: demo.filter((x) => x.checked).length, demoDashed: demo.filter((x) => x.indeterminate && !x.checked).length,
     status: document.querySelector('#custom-build-form .checklist__status')?.textContent, size: document.getElementById('custom-build-size').textContent,
     fab: !fab.hidden && fab.checkVisibility(), fabName: fab.querySelector('button').textContent.trim(),
   };
@@ -189,7 +189,8 @@ await b.eval(() => document.querySelector('#custom-build-form .checklist__all in
 await b.focus('#custom-build-form .checklist__all input');
 await b.press(' '); // the space bar
 cb = await build();
-check(cb.picked.length === cb.total && cb.demoPicked === cb.demo, 'Space on Select all picks every part, and every demo box follows', `after Select all: ${cb.picked.length} of ${cb.total}, demo ${cb.demoPicked} of ${cb.demo}`);
+// One box per part is ticked; the boxes of components that share a part with another (the dialog's three) show a dash.
+check(cb.picked.length === cb.total && cb.demoPicked === cb.total && cb.demoDashed === cb.demo - cb.total, 'Space on Select all picks every part, and every demo box follows (a tick, or a dash where a part is shared)', `after Select all: ${cb.picked.length} of ${cb.total}, demo ${cb.demoPicked} ticked and ${cb.demoDashed} dashed of ${cb.demo}`);
 await b.press(' '); // the space bar
 cb = await build();
 check(cb.picked.length === 0 && cb.demoPicked === 0 && !cb.fab, 'Space again clears them all and hides the Download key', `after clearing: ${JSON.stringify(cb)}`);

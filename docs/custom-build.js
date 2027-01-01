@@ -30,18 +30,18 @@
     tags: ['tags'], carousel: ['carousels'], gallery: ['carousels'], code: ['code'], embed: ['embeds'],
     refresh: ['refreshes'], 'swipe-list': ['swipe-lists'], suggest: ['datalist'], check: ['checks'],
     checklist: ['checklists'], calendar: ['calendars'], color: ['form-control'], daterange: ['dates'], fader: ['ranges'],
-    range: ['ranges'], knob: ['knobs'], 'range-knob': ['knobs'], stepper: ['input-group'],
+    range: ['ranges'], knob: ['knobs'], dpad: ['dpads'], 'range-knob': ['knobs'], stepper: ['input-group'],
     reveal: ['input-group'], searchbar: ['searchbars'], picker: ['selects'], timepicker: ['timepickers'],
-    form: ['validation'], wizard: ['wizards'], alert: ['alerts'], toast: ['alerts'], appbar: ['appbars'],
+    form: ['validation'], wizard: ['wizards'], alert: ['alerts'], toast: ['alerts'], appbar: ['appbars'], 'top-nav': ['top-navs'],
     chip: ['chips'], dialog: ['dialogs', 'confirms', 'bottom-sheets'], menu: ['menus'],
     'side-menu': ['side-menus'], table: ['tables'], 'speed-dial': ['speed-dials'], tabs: ['tabs'],
   };
   // What each part enhances (the selector in its claim() call), so a demo's box is only offered for the parts
   // that demo uses. Tags have no selector of their own: every demo in their section is written with them.
   const USES = {
-    alert: '.alert[data-dismissible]', appbar: '.appbar[data-menu]', calendar: '[data-calendar]', carousel: '.carousel',
+    alert: '.alert[data-dismissible]', appbar: '.appbar[data-menu]', 'top-nav': '.top-nav', calendar: '[data-calendar]', carousel: '.carousel',
     check: 'input[type="checkbox"][data-indeterminate]', checklist: '[data-checklist]', chip: '[data-chips]', code: '.code',
-    color: '.color input[type="color"]', daterange: '[data-daterange]', dialog: 'dialog, [data-dialog-open]', embed: '.embed',
+    color: '.color input[type="color"]', daterange: '[data-daterange]', dialog: 'dialog, [data-dialog-open]', embed: '.embed', dpad: '[data-dpad]',
     fader: 'input.fader', form: 'form[data-validate]', gallery: '.gallery, .carousel[data-gallery]', knob: '[data-knob]',
     menu: '.menu', picker: 'select[data-picker]', 'range-knob': '[data-range-knob]', range: '[data-range]',
     refresh: '[data-refresh]', reveal: '[data-reveal]', searchbar: '.searchbar', 'side-menu': '[data-side-menu]',
@@ -144,6 +144,51 @@
     render();
   };
   syncPickers();
+
+  // Each part in the list gets a "View" link to its demo. It sits beside the label, not in it, so ticking a box or
+  // pressing its words never moves the page. After a jump, a "Back to list" key shows until it is used or the list is
+  // on screen again; it returns focus to the link that was followed. It is put right after the demo's heading, so it
+  // is the next Tab stop there, and the picks are kept either way.
+  const back = document.createElement('span');
+  back.className = 'well fab fab--start custom-build__back';
+  back.hidden = true;
+  back.innerHTML = '<a class="key" href="#custom-build">Back to list<span class="visually-hidden"> of parts in Custom build</span></a>';
+  let cameFrom = null;
+  const leaveBack = () => { back.hidden = true; cameFrom = null; };
+  back.querySelector('a').addEventListener('click', (e) => {
+    if (!cameFrom) return;
+    e.preventDefault();
+    const link = cameFrom;
+    leaveBack();
+    link.focus({ preventScroll: true });
+    link.scrollIntoView({ block: 'center' });
+  });
+  for (const [id, [headingId]] of Object.entries(SECTIONS)) {
+    const label = inForm(id)?.closest('label');
+    const heading = document.getElementById(headingId);
+    if (!label || !heading) continue;
+    const row = document.createElement('div');
+    row.className = 'custom-build__part';
+    label.before(row);
+    const view = document.createElement('a');
+    view.className = 'custom-build__view';
+    view.href = `#${headingId}`;
+    view.innerHTML = 'View<span class="visually-hidden"></span>';
+    view.querySelector('span').textContent = ` the ${label.textContent.trim()} demo`;
+    view.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // opening it elsewhere: nobody left the list
+      cameFrom = view;
+      heading.after(back);
+      back.hidden = false;
+      left = false;
+    });
+    row.append(label, view);
+  }
+  let left = false; // the list has scrolled out of view since the link was followed
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) left = true;
+    else if (left && cameFrom) leaveBack();
+  }).observe(form);
 
   const chosen = () => [...form.querySelectorAll('input[name="part"]:checked')].map((box) => box.value);
   const kB = (bytes) => `${(bytes / 1000).toFixed(1)} kB`;

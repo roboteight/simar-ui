@@ -58,8 +58,6 @@
     list-style: none;
     overflow: auto;
     max-height: min(24rem, 60vh);
-
-    @include forced-colors { border: 1px solid CanvasText; }
   }
 
   &__option {
@@ -69,6 +67,7 @@
 
     &.is-active { background: color-mix(in srgb, var(--lit) 16%, transparent); }
 
+    &[aria-disabled="true"] { color: var(--ink-disabled); cursor: not-allowed; }
     &[aria-selected="true"] { font-weight: 600; }
     &[aria-selected="true"]::after {
       content: "";
@@ -82,6 +81,7 @@
 
     @include forced-colors {
       &.is-active { outline: 2px solid Highlight; outline-offset: -2px; background: transparent; }
+      &[aria-disabled="true"] { color: GrayText; }
     }
   }
 }

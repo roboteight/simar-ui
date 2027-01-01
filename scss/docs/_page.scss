@@ -32,6 +32,7 @@ body::before {
 
 // The floating toggles sit over the page, so keep focused controls scrolled clear of them.
 html { scroll-padding-block: 5.5rem 5rem; }
+@media (max-width: 24rem) { html { scroll-padding-block-start: 7.5rem; } } // the header wraps to two rows
 html:has(.custom-build__fab:not([hidden])) { scroll-padding-block-end: 8.5rem; }
 .jsbar:has(.custom-build__fab:not([hidden])) > .well:has(#js-toggle) {
   inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + var(--fab-size, 2.5rem) + 0.75rem);
@@ -262,6 +263,20 @@ html:not([data-js="on"]) .needs-js { display: none; }
     legend { padding: 0 0 0.6rem; }
     .check-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
   }
+  // A part's checkbox, and a link to its demo beside it.
+  &__part {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.75rem;
+  }
+  &__view {
+    @include link;
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    font-size: 0.85rem;
+  }
   &__size { margin: 0 0 0.75rem; }
   // A demo's HTML key with its "Add to custom build" boxes beside it (named, with the same words as a tooltip).
   &__row {
@@ -291,6 +306,10 @@ html:not([data-js="on"]) .needs-js { display: none; }
     inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + var(--fab-size, 2.5rem) + 0.75rem);
 
     @supports selector(:has(a)) { inset-block-end: max(1rem, env(safe-area-inset-bottom)); }
+  }
+  // "Back to list": the other corner, level with Turn JS off when that has moved up, so nothing overlaps at 320px.
+  &__back {
+    html:has(.custom-build__fab:not([hidden])) & { inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + var(--fab-size, 2.5rem) + 0.75rem); }
   }
   &__error { color: var(--error); font-weight: 600; }
 }

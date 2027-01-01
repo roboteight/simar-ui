@@ -66,6 +66,8 @@ const open = async (script, query = '') => {
   swap = script;
   errors = [];
   await page.goto(url + query, { waitUntil: 'networkidle0' });
+  // Smooth scrolling can make a click land mid-scroll, on the box above or below the one meant.
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
   await wait(300);
   return page.evaluate(() => ({
     claimed: document.querySelectorAll('[data-simar]').length,
@@ -295,6 +297,42 @@ const fromFab = await page.evaluate(async () => ({
 check(fromFab.file?.text.startsWith(`/*! simar-ui ${pkg.version} custom build: core, fader.`) && fromFab.toast?.includes(`Downloaded simar-ui-${pkg.version}-custom.min.js: core and 1 part`) && !fromFab.done,
   'Enter on the floating key downloads the build and says so in a toast', `from the key: ${JSON.stringify({ ...fromFab, file: fromFab.file?.text.slice(0, 80) })}`);
 
+// The "View" link by each part: the box and its words only tick; the link jumps to the demo, and there is a way back.
+await open(null);
+const links = await page.evaluate(() => [...document.querySelectorAll('#custom-build-form input[name="part"]')].map((box) => {
+  const label = box.closest('label'), link = label.parentElement.querySelector('.custom-build__view'), r = link?.getBoundingClientRect();
+  return { id: box.value, ok: !!link && !label.contains(link) && link.textContent.trim() === `View the ${label.textContent.trim()} demo` && !!document.querySelector(`h3${link.getAttribute('href')}`) && r.height >= 24 && r.width >= 24 };
+}));
+const badLinks = links.filter((l) => !l.ok).map((l) => l.id);
+check(links.length === ids.length && !badLinks.length, `each of the ${ids.length} parts has a named View link to its demo, beside its label and 24px or larger`, `View links: ${badLinks}`);
+const place = () => page.evaluate(() => {
+  const key = document.querySelector('.custom-build__back'), head = document.getElementById('dpads').getBoundingClientRect();
+  return { y: Math.round(scrollY), hash: location.hash, back: !!key?.getClientRects().length, demo: head.top >= 0 && head.top < innerHeight, picked: document.querySelector('#custom-build-form input[value="dpad"]').checked, focus: document.activeElement.getAttribute('href') ?? document.activeElement.value, text: document.activeElement.textContent.trim() };
+});
+await page.$eval('#custom-build-form input[value="dpad"]', (n) => n.closest('label').scrollIntoView({ block: 'center' }));
+const before = await place();
+const words = await page.$('.custom-build__part:has(input[value="dpad"]) .check__text');
+await words.click();
+let at = await place();
+check(at.picked && at.y === before.y && at.hash === before.hash && !at.back, 'pressing a part\'s words ticks it and the page stays where it is', `after ticking: ${JSON.stringify([before, at])}`);
+await page.focus('.custom-build__view[href="#dpads"]');
+await page.keyboard.press('Enter');
+await wait(300);
+at = await place();
+check(at.demo && at.back && at.picked, 'Enter on View goes to the demo, keeps the pick and shows "Back to list"', `after View: ${JSON.stringify(at)}`);
+await page.keyboard.press('Tab');
+at = await place();
+check(at.text.startsWith('Back to list'), '"Back to list" is the next Tab stop at the demo', `after Tab: ${JSON.stringify(at)}`);
+await page.keyboard.press('Enter');
+await wait(300);
+at = await place();
+check(at.focus === '#dpads' && !at.back && at.picked && Math.abs(at.y - before.y) < 400, 'it returns to the same row, with focus on the link that was followed, and hides', `after Back: ${JSON.stringify(at)}`);
+await page.click('.custom-build__view[href="#dpads"]');
+await wait(300);
+await page.evaluate(() => document.getElementById('custom-build-form').scrollIntoView());
+await wait(300);
+check(!(await place()).back, 'scrolling back to the list by hand hides it too', 'Back to list still shows beside the list');
+
 // Narrow screens: no sideways scroll, and the two floating keys don't overlap: Download in the corner, Turn JS off above it.
 await page.setViewport({ width: 320, height: 800 });
 await open(null);
@@ -306,6 +344,14 @@ const wide = await page.evaluate(() => {
 });
 check(wide[0] <= 320 && wide[1] <= 320, 'at 320px the form fits with no sideways scroll', `at 320px: page ${wide[0]}px, form right edge ${wide[1]}px`);
 check(wide[2] && wide[3], 'at 320px the Download key takes the bottom corner, with Turn JS off above it', `at 320px: ${JSON.stringify(wide)}`);
+await page.click('.custom-build__view[href="#dpads"]');
+await wait(300);
+const corners = await page.evaluate(() => {
+  const r = ['.custom-build__back', '#custom-build-fab', '.well:has(> #js-toggle)'].map((s) => document.querySelector(s).getBoundingClientRect());
+  const over = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  return { shown: r[0].width > 0, over: over(r[0], r[1]) || over(r[0], r[2]), wide: document.documentElement.scrollWidth };
+});
+check(corners.shown && !corners.over && corners.wide <= 320, 'at 320px "Back to list" overlaps neither of them', `at 320px: ${JSON.stringify(corners)}`);
 await page.setViewport({ width: 1280, height: 900 });
 
 // Without JavaScript: the form is hidden (it can't join files) and the whole-script link is there.

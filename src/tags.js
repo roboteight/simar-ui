@@ -86,6 +86,10 @@ const fieldShell = (node, kind, control) => {
 };
 const svgIcon = (name, cls = '') => `<svg class="icon${cls ? ` ${cls}` : ''}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
+// A link in a top or bottom nav: a key, with an optional icon before its words.
+const navLink = (link) => `<li><a class="key"${attr(link, 'href')}${link.hasAttribute('current') ? ' aria-current="page"' : ''}>`
+  + `${link.hasAttribute('icon') ? `<svg class="icon" aria-hidden="true"><use href="#i-${esc(link.getAttribute('icon'))}"/></svg>` : ''}${escText(link.textContent.trim())}</a></li>`;
+
 const builders = {
   // <simar-button icon="play" variant="accent|round|sq" label="Play">Text</simar-button>
   'simar-button': (node) => {
@@ -147,6 +151,12 @@ const builders = {
     return `<div${rootAttrs(node, 'field')}><div class="field__head"><span class="field__label" id="${labelId}">${esc(label)}</span></div>
       <div class="range2" role="group" aria-labelledby="${labelId}" data-range${attr(node, 'unit', 'data-unit')}${
       attr(node, 'prefix', 'data-prefix')}>${input('low')}${input('high')}</div></div>`;
+  },
+
+  // <simar-dpad label="Move the map" distance="20" center="Recenter"> (center adds the middle key, named by its value)
+  'simar-dpad': (node) => {
+    const key = (direction, name) => `<button type="button" class="dpad__key" data-direction="${direction}" aria-label="${name}"><svg class="icon" aria-hidden="true"><use href="#i-chevron-${direction}"/></svg></button>`;
+    return `<div${attr(node, 'id')}${rootAttrs(node, 'dpad')} data-dpad role="group" aria-label="${esc(node.getAttribute('label') ?? 'Move')}"${attr(node, 'distance', 'data-distance')}>${key('up', 'Up')}${key('right', 'Right')}${key('down', 'Down')}${key('left', 'Left')}${node.hasAttribute('center') ? key('center', esc(node.getAttribute('center') || 'Recenter')).replace('#i-chevron-center', '#i-locate-fixed') : ''}</div>`;
   },
 
   // <simar-range-knob label="Band" low="25" high="70" unit="%">
@@ -239,12 +249,19 @@ const builders = {
     return `<div${rootAttrs(node, 'accordion')}>${items.join('')}</div>`;
   },
 
+  // <simar-top-nav label="Main" brand="Nostromo" href="/"><simar-link href="/crew" current>Crew</simar-link> …</simar-top-nav>
+  // The links fold behind a hamburger key below md; menu="lg" picks another breakpoint, "always" or "never".
+  'simar-top-nav': (node) => {
+    const links = [...node.querySelectorAll('simar-link')].map(navLink).join('');
+    const brand = node.hasAttribute('brand') ? `<a class="top-nav__brand" href="${esc(node.getAttribute('href') ?? '/')}">${esc(node.getAttribute('brand'))}</a>` : '';
+    return `<nav${rootAttrs(node, 'top-nav')}${attr(node, 'menu', 'data-menu')}${attr(node, 'menu-label', 'data-menu-label')} aria-label="${esc(node.getAttribute('label') ?? 'Main')}">`
+      + `${brand}<ul class="top-nav__list">${links}</ul></nav>`;
+  },
+
   // <simar-bottom-nav label="Main"><simar-link href="/crew" icon="eye" current>Crew</simar-link> …</simar-bottom-nav>
   // Three to five places; icon is the name of any library icon. mobile shows it only below the md breakpoint.
   'simar-bottom-nav': (node) => {
-    const links = [...node.querySelectorAll('simar-link')].map((link) =>
-      `<li><a class="key"${attr(link, 'href')}${link.hasAttribute('current') ? ' aria-current="page"' : ''}>`
-      + `${link.hasAttribute('icon') ? `<svg class="icon" aria-hidden="true"><use href="#i-${esc(link.getAttribute('icon'))}"/></svg>` : ''}${escText(link.textContent.trim())}</a></li>`).join('');
+    const links = [...node.querySelectorAll('simar-link')].map(navLink).join('');
     return `<nav${rootAttrs(node, `bottom-nav${node.hasAttribute('mobile') ? ' bottom-nav--mobile' : ''}`)} aria-label="${esc(node.getAttribute('label') ?? 'Main')}">`
       + `<ul class="bottom-nav__list">${links}</ul></nav>`;
   },

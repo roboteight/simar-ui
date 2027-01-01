@@ -1,8 +1,4 @@
-@use "sass:map";
 @use "../abstracts" as *;
-
-// The same breakpoints as the layout (sm 36, md 48, lg 62, xl 75, xxl 87.5 rem).
-$bars: (sm: 36rem, md: 48rem, lg: 62rem, xl: 75rem, xxl: 87.5rem);
 
 // App bars: a bar that stays at the top or bottom of its scroll area. Native <header> and <footer> (or a <nav> with
 // a name) with position: sticky, so they need no script and still read in order without CSS. At the top level of a
@@ -47,11 +43,18 @@ $bars: (sm: 36rem, md: 48rem, lg: 62rem, xl: 75rem, xxl: 87.5rem);
     backdrop-filter: blur(10px);
   }
 
+  @include forced-colors {
+    border-bottom: 1px solid CanvasText;
+    background: Canvas;
+  }
+
   &--bottom {
     top: auto;
     bottom: 0;
     padding-block: 0.5rem max(0.5rem, env(safe-area-inset-bottom));
     box-shadow: 0 -1px 0 var(--hairline-strong);
+
+    @include forced-colors { border-block: 1px solid CanvasText; border-bottom: 0; }
   }
 
   &__brand,
@@ -140,12 +143,12 @@ $bars: (sm: 36rem, md: 48rem, lg: 62rem, xl: 75rem, xxl: 87.5rem);
 
 .appbar[data-menu="always"].is-enhanced { @include folded; }
 
-@each $name, $width in $bars {
+@each $name in (sm, md, lg, xl, xxl) {
   .appbar[data-menu="#{$name}"].is-enhanced {
-    @media (max-width: #{$width - 0.02rem}) { @include folded; }
+    @include below($name) { @include folded; }
   }
 }
 
 .appbar[data-menu=""].is-enhanced {
-  @media (max-width: #{map.get($bars, md) - 0.02rem}) { @include folded; }
+  @include below(md) { @include folded; }
 }

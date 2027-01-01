@@ -71,6 +71,20 @@
       transform: none;
       filter: drop-shadow(0 0 3px var(--lit-glow));
     }
+
+    // The key is filled with the system's highlight here, so the mark takes the color that goes on it.
+    @include forced-colors {
+      background: Highlight;
+      color: HighlightText;
+
+      .icon { filter: none; }
+    }
+  }
+
+  // Ticked but unavailable: a grey mark on a plain key, since grey on the highlight can't be read.
+  input:checked:disabled + &,
+  input:indeterminate:disabled + & {
+    @include forced-colors { background: ButtonFace; color: GrayText; }
   }
 
   // mixed (set with the indeterminate property, or data-indeterminate): a dash instead
@@ -122,5 +136,13 @@
   input:checked:not(:active):not(:disabled) + .key {
     transform: none;
     box-shadow: raised-shadow(var(--travel));
+  }
+
+  // Forced colors drop the shadow that draws the well, and without it the cap has nothing to be left or right of.
+  // An outline draws the same edge and takes no room.
+  @include forced-colors {
+    outline: 1px solid ButtonText;
+
+    &:has(input:disabled) { outline: 1px dashed GrayText; }
   }
 }
