@@ -31,4 +31,28 @@ const placeList = (anchor, list, { close, matchWidth = false, signal } = {}) => 
   return place;
 };
 
-export { placeList };
+// Places an open panel (the date range's calendar or the time picker's choices) by its field and keeps it there. A panel
+// is no use squeezed, so it keeps its height: under the field, over it when only that side has room, and when neither
+// has, over the field but inside the window (its own max-height makes it scroll). It closes when the page scrolls the
+// field away. Returns place(), to call when the panel opens or its contents change.
+const PANEL_GAP = 8; // px between the field and its panel
+
+const placePanel = (anchor, panel) => {
+  const place = () => {
+    if (!panel.matches(':popover-open')) return;
+    const box = anchor.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight) { panel.hidePopover(); return; }
+    const height = panel.offsetHeight;
+    const lowest = innerHeight - height - EDGE;
+    const under = box.bottom + PANEL_GAP;
+    const over = box.top - height - PANEL_GAP;
+    panel.style.top = `${under > lowest && over >= EDGE ? over : Math.max(EDGE, Math.min(under, lowest))}px`;
+    panel.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - panel.offsetWidth - EDGE))}px`;
+  };
+  // Capture hears scrolling boxes as well as the page; the panel's own scrolling doesn't count.
+  addEventListener('scroll', (e) => { if (e.target !== panel) place(); }, { capture: true, passive: true });
+  addEventListener('resize', place);
+  return place;
+};
+
+export { placeList, placePanel };

@@ -1,6 +1,6 @@
 {
   "version": "1.4.0",
-  "whole": 94430,
+  "whole": 94232,
   "parts": {
     "core": 15412,
     "alert": 384,
@@ -12,7 +12,7 @@
     "chip": 991,
     "code": 1382,
     "color": 337,
-    "daterange": 5610,
+    "daterange": 5740,
     "dialog": 783,
     "dpad": 2135,
     "embed": 522,
@@ -35,7 +35,7 @@
     "table": 1084,
     "tabs": 1250,
     "tags": 18513,
-    "timepicker": 3608,
+    "timepicker": 3740,
     "toast": 523,
     "top-nav": 1558,
     "wizard": 2312

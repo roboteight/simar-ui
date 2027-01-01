@@ -1063,6 +1063,61 @@
   };
   register("dialog", enhanceDialogs);
 
+  // src/place-list.js
+  var GAP = 4;
+  var EDGE = 8;
+  var placeList = (anchor, list, { close, matchWidth = false, signal } = {}) => {
+    const place = () => {
+      const box = anchor.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) {
+        close();
+        return;
+      }
+      const { scrollTop } = list;
+      if (matchWidth) list.style.minWidth = `${box.width}px`;
+      list.style.maxHeight = "";
+      const height = list.offsetHeight;
+      const below = innerHeight - box.bottom - GAP - EDGE;
+      const above = box.top - GAP - EDGE;
+      const under = below >= height || below >= above;
+      const fits = Math.min(height, Math.max(0, under ? below : above));
+      if (fits < height) list.style.maxHeight = `${fits}px`;
+      list.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - list.offsetWidth - EDGE))}px`;
+      list.style.top = `${under ? box.bottom + GAP : box.top - fits - GAP}px`;
+      list.scrollTop = scrollTop;
+    };
+    const isOpen = () => list.matches(":popover-open");
+    addEventListener("scroll", (e) => {
+      if (isOpen() && e.target !== list) place();
+    }, { capture: true, passive: true, signal });
+    addEventListener("resize", () => {
+      if (isOpen()) place();
+    }, { signal });
+    return place;
+  };
+  var PANEL_GAP = 8;
+  var placePanel = (anchor, panel) => {
+    const place = () => {
+      if (!panel.matches(":popover-open")) return;
+      const box = anchor.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) {
+        panel.hidePopover();
+        return;
+      }
+      const height = panel.offsetHeight;
+      const lowest = innerHeight - height - EDGE;
+      const under = box.bottom + PANEL_GAP;
+      const over = box.top - height - PANEL_GAP;
+      panel.style.top = `${under > lowest && over >= EDGE ? over : Math.max(EDGE, Math.min(under, lowest))}px`;
+      panel.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - panel.offsetWidth - EDGE))}px`;
+    };
+    addEventListener("scroll", (e) => {
+      if (e.target !== panel) place();
+    }, { capture: true, passive: true });
+    addEventListener("resize", place);
+    return place;
+  };
+
   // src/components/daterange.js
   var iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   var parseISO = (text) => {
@@ -1110,6 +1165,7 @@
       pop.setAttribute("role", "dialog");
       pop.setAttribute("aria-label", "Choose dates");
       toggle.setAttribute("popovertarget", pop.id);
+      const place = placePanel(root, pop);
       const body = el("div", "cal__months", pop);
       const foot = el("div", "cal__foot", pop);
       foot.innerHTML = `<span class="well"><button type="button" class="key" data-clear>Clear</button></span>
@@ -1175,8 +1231,9 @@
         const target = cell(focusKey) ?? cell(start && iso(start)) ?? cell(iso(today)) ?? body.querySelector(".day:not(:disabled)");
         if (target) {
           target.tabIndex = 0;
-          if (focusKey) target.focus({ preventScroll: true });
+          if (focusKey) target.focus();
         }
+        place();
       };
       const choose = (d) => {
         if (!pending) {
@@ -1259,22 +1316,12 @@
         else if (next >= monthStart(view, months)) view = monthStart(next, 1 - months);
         render(iso(next));
       });
-      const place = () => {
-        if (!pop.matches(":popover-open")) return;
-        const anchor = root.getBoundingClientRect();
-        const size = pop.getBoundingClientRect();
-        pop.style.top = `${Math.max(8, Math.min(anchor.bottom + 8, innerHeight - size.height - 8))}px`;
-        pop.style.left = `${Math.max(8, Math.min(anchor.left, innerWidth - size.width - 8))}px`;
-      };
       pop.addEventListener("toggle", (e) => {
         toggle.setAttribute("aria-expanded", String(e.newState === "open"));
         if (e.newState !== "open") return;
         view = monthStart(start ?? (minDate && minDate > today ? minDate : today));
         render(start ? iso(start) : iso(today));
-        place();
       });
-      addEventListener("scroll", place, { passive: true });
-      addEventListener("resize", place);
       summary.value = describe();
       render();
     }
@@ -1642,22 +1689,14 @@
         } else if ("done" in button.dataset) pop.hidePopover();
       });
       input.addEventListener("input", sync);
-      const place = () => {
-        if (!pop.matches(":popover-open")) return;
-        const anchor = root.getBoundingClientRect();
-        const size = pop.getBoundingClientRect();
-        pop.style.top = `${Math.max(8, Math.min(anchor.bottom + 8, innerHeight - size.height - 8))}px`;
-        pop.style.left = `${Math.max(8, Math.min(anchor.left, innerWidth - size.width - 8))}px`;
-      };
+      const place = placePanel(root, pop);
       pop.addEventListener("toggle", (e) => {
         toggle.setAttribute("aria-expanded", String(e.newState === "open"));
         if (e.newState !== "open") return;
         sync();
         place();
-        (pop.querySelector("input:checked") ?? pop.querySelector("input"))?.focus({ preventScroll: true });
+        (pop.querySelector("input:checked") ?? pop.querySelector("input"))?.focus();
       });
-      addEventListener("scroll", place, { passive: true });
-      addEventListener("resize", place);
       build();
       sync();
     }
@@ -2522,39 +2561,6 @@
     }
   };
   register("embed", enhanceEmbeds);
-
-  // src/place-list.js
-  var GAP = 4;
-  var EDGE = 8;
-  var placeList = (anchor, list, { close, matchWidth = false, signal } = {}) => {
-    const place = () => {
-      const box = anchor.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > innerHeight) {
-        close();
-        return;
-      }
-      const { scrollTop } = list;
-      if (matchWidth) list.style.minWidth = `${box.width}px`;
-      list.style.maxHeight = "";
-      const height = list.offsetHeight;
-      const below = innerHeight - box.bottom - GAP - EDGE;
-      const above = box.top - GAP - EDGE;
-      const under = below >= height || below >= above;
-      const fits = Math.min(height, Math.max(0, under ? below : above));
-      if (fits < height) list.style.maxHeight = `${fits}px`;
-      list.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - list.offsetWidth - EDGE))}px`;
-      list.style.top = `${under ? box.bottom + GAP : box.top - fits - GAP}px`;
-      list.scrollTop = scrollTop;
-    };
-    const isOpen = () => list.matches(":popover-open");
-    addEventListener("scroll", (e) => {
-      if (isOpen() && e.target !== list) place();
-    }, { capture: true, passive: true, signal });
-    addEventListener("resize", () => {
-      if (isOpen()) place();
-    }, { signal });
-    return place;
-  };
 
   // src/components/menu.js
   var enhanceMenus = (claim) => {

@@ -1,4 +1,5 @@
 import { el, num, pad, icon, enhanceTooltips, tipState, register } from '../core.js';
+import { placePanel } from '../place-list.js';
 
 // Two native date inputs stay the source of truth; the calendar is a popover.
 // Dates are handled as local-time Date objects and ISO strings (YYYY-MM-DD).
@@ -57,6 +58,7 @@ const enhanceDateRanges = (claim) => {
     pop.setAttribute('role', 'dialog');
     pop.setAttribute('aria-label', 'Choose dates');
     toggle.setAttribute('popovertarget', pop.id);
+    const place = placePanel(root, pop);
     const body = el('div', 'cal__months', pop);
     const foot = el('div', 'cal__foot', pop);
     foot.innerHTML = `<span class="well"><button type="button" class="key" data-clear>Clear</button></span>
@@ -127,8 +129,9 @@ const enhanceDateRanges = (claim) => {
       const target = cell(focusKey) ?? cell(start && iso(start)) ?? cell(iso(today)) ?? body.querySelector('.day:not(:disabled)');
       if (target) {
         target.tabIndex = 0;
-        if (focusKey) target.focus({ preventScroll: true });
+        if (focusKey) target.focus(); // scrolls the popover to the day when the window is too short for all of it
       }
+      place(); // a month with more weeks is taller
     };
 
     const choose = (d) => {
@@ -218,23 +221,12 @@ const enhanceDateRanges = (claim) => {
       render(iso(next));
     });
 
-    // The popover is fixed to the viewport, so keep it beneath its component as the page moves.
-    const place = () => {
-      if (!pop.matches(':popover-open')) return;
-      const anchor = root.getBoundingClientRect();
-      const size = pop.getBoundingClientRect();
-      pop.style.top = `${Math.max(8, Math.min(anchor.bottom + 8, innerHeight - size.height - 8))}px`;
-      pop.style.left = `${Math.max(8, Math.min(anchor.left, innerWidth - size.width - 8))}px`;
-    };
     pop.addEventListener('toggle', (e) => {
       toggle.setAttribute('aria-expanded', String(e.newState === 'open'));
       if (e.newState !== 'open') return;
       view = monthStart(start ?? (minDate && minDate > today ? minDate : today));
       render(start ? iso(start) : iso(today));
-      place();
     });
-    addEventListener('scroll', place, { passive: true });
-    addEventListener('resize', place);
 
     summary.value = describe();
     render();

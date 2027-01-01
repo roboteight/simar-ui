@@ -2210,6 +2210,98 @@ await page.keyboard.type('r'); await wait(120);
 const newScroll = await scrolledTo();
 oldScroll > 0 && newScroll === 0 && (await placed(PLACED[1])).fits ? pass('suggestions: typing more starts the new list at its top') : fail(`suggestions kept the old scroll: ${oldScroll} then ${newScroll}`);
 
+// ---- date range and time picker: where the popover goes ------------------------------------------------------
+console.log('\nDate range and time picker: the popover stays in the window and with its field');
+const popProbe = (nested = false) => page.evaluate((inBox) => {
+  const box = document.createElement('div');
+  box.id = 'pop-probe';
+  if (inBox) box.style.cssText = 'height: 500px; overflow: auto';
+  box.innerHTML = `<div style="height: ${inBox ? 100 : 1200}px"></div>
+    <div class="daterange" id="pp-date" data-daterange><label class="daterange__field">Laurie Strode arrives<input type="date" value="2026-02-10"></label>
+      <label class="daterange__field">Laurie Strode leaves<input type="date" value="2026-02-12"></label></div>
+    <label for="pp-time-field">Call Joey Ramone at</label><div class="timepicker" id="pp-time" data-timepicker data-hour12="true"><input class="input" id="pp-time-field" type="time" value="19:30"></div>
+    <div style="height: 1200px"></div>`;
+  document.querySelector('main').prepend(box);
+  window.SimarUI.init(box);
+}, nested);
+const popState = (id) => page.evaluate((sel) => {
+  const root = document.querySelector(sel), pop = root.querySelector('[popover]'), key = root.querySelector('[popovertarget]'), f = document.activeElement;
+  const a = root.getBoundingClientRect(), r = pop.getBoundingClientRect(), b = f.getBoundingClientRect();
+  return {
+    open: pop.matches(':popover-open'), expanded: key.getAttribute('aria-expanded'), back: f === key, y: Math.round(a.top), height: Math.round(r.height),
+    gap: Math.round(r.top >= a.bottom ? r.top - a.bottom : a.top - r.bottom), // below zero when the popover covers its field
+    room: Math.round(Math.max(a.top, innerHeight - a.bottom) - r.height), // what is left on the roomier side
+    fits: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
+    focusShows: pop.contains(f) && b.top >= r.top - 1 && b.bottom <= r.bottom + 1, window: `${innerWidth}x${innerHeight}`,
+  };
+}, id);
+const popOpen = async (id, block) => {
+  await page.$eval(id, (n, b) => { n.scrollIntoView({ block: b, behavior: 'instant' }); n.querySelector('[popovertarget]').focus({ preventScroll: true }); }, block);
+  await page.keyboard.press('Enter'); await wait(250);
+};
+const POPS = [['date range', '#pp-date'], ['time picker', '#pp-time']];
+const popMisfits = { 'date range': [], 'time picker': [] }, popCovers = { 'date range': [], 'time picker': [] };
+for (const [width, height] of [[640, 320], [320, 480], [375, 667], [768, 1024], [1280, 720]]) {
+  await open(width);
+  await page.setViewport({ width, height });
+  await popProbe();
+  for (const [name, id] of POPS) for (const block of ['start', 'center', 'end']) {
+    await popOpen(id, block);
+    const r = await popState(id);
+    await page.$eval(`${id} [data-done]`, (n) => n.focus());
+    const last = await popState(id);
+    if (!r.open || !r.fits || !r.focusShows || !last.focusShows) popMisfits[name].push(`${block}: ${JSON.stringify([r, last])}`);
+    if (r.room >= 16 && r.gap < 0) popCovers[name].push(`${block}: ${JSON.stringify(r)}`);
+    await page.keyboard.press('Escape'); await wait(200);
+  }
+}
+for (const [name, id] of POPS) {
+  popMisfits[name].length ? fail(`${name} popover does not fit the window: ${popMisfits[name].join('; ')}`) : pass(`${name}: the popover stays inside the window and its first and last keys can be reached, from 320px to 1280px wide and in a short window`);
+  popCovers[name].length ? fail(`${name} popover covers its field though there is room beside it: ${popCovers[name].join('; ')}`) : pass(`${name}: the popover goes under its field, or over it when only that side has room, and doesn't cover it`);
+
+  await open(1000);
+  await page.setViewport({ width: 1000, height: 1100 }); // room for either popover under its field
+  await popProbe();
+  await popOpen(id, 'center');
+  const before = await popState(id);
+  await page.evaluate(() => scrollBy({ top: 40, behavior: 'instant' })); await wait(120);
+  const after = await popState(id);
+  after.open && before.y - after.y === 40 && before.gap === 8 && after.gap === 8 ? pass(`${name}: the open popover follows when the page scrolls`) : fail(`${name} on scroll: ${JSON.stringify([before, after])}`);
+  await page.evaluate(() => scrollBy({ top: 1500, behavior: 'instant' })); await wait(250);
+  const gone = await popState(id);
+  !gone.open && gone.back && gone.expanded === 'false' && gone.y < 0 ? pass(`${name}: it closes once its field is scrolled out of the window, and the focus returns to its key`) : fail(`${name} scrolled away: ${JSON.stringify(gone)}`);
+
+  await open(1000);
+  await popProbe(true);
+  await page.$eval('#pop-probe', (n) => n.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await page.$eval(`${id} [popovertarget]`, (n) => n.focus({ preventScroll: true }));
+  await page.keyboard.press('Enter'); await wait(250);
+  const inBox = await popState(id);
+  await page.$eval('#pop-probe', (n) => { n.scrollTop = 40; }); await wait(120);
+  const moved = await popState(id);
+  moved.open && inBox.y - moved.y === 40 && inBox.gap === 8 && moved.gap === 8 ? pass(`${name}: it follows inside a scrolling box too`) : fail(`${name} in a scrolling box: ${JSON.stringify([inBox, moved])}`);
+}
+// arrow keys through the days in a window too short for the calendar
+await open(640);
+await page.setViewport({ width: 640, height: 320 });
+await popProbe();
+await popOpen('#pp-date', 'center');
+const hiddenDays = [];
+for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'PageDown', 'End']) {
+  await page.keyboard.press(key); await wait(40);
+  if (!(await popState('#pp-date')).focusShows) hiddenDays.push(key);
+}
+hiddenDays.length ? fail(`date range: the focused day is out of sight in a short window after ${hiddenDays.join(', ')}`) : pass('date range: in a short window the arrow keys bring each day into view');
+// a month with more weeks makes the calendar taller: May 2026 has six rows, February five or fewer
+await open(1000);
+await popProbe();
+await popOpen('#pp-date', 'start');
+const shortMonth = await popState('#pp-date');
+await page.evaluate((h) => scrollBy({ top: document.querySelector('#pp-date').getBoundingClientRect().bottom + h + 16 - innerHeight, behavior: 'instant' }), shortMonth.height); await wait(150);
+for (let i = 0; i < 3; i++) { await page.click('#pp-date [data-nav="1"]'); await wait(80); }
+const tallMonth = await popState('#pp-date');
+tallMonth.height > shortMonth.height && tallMonth.fits && tallMonth.gap >= 0 ? pass('date range: a month with more weeks still fits the window') : fail(`date range on a taller month: ${JSON.stringify([shortMonth, tallMonth])}`);
+
 // ---- forced colors: floating surfaces and ticks; a wide table in an accordion ----------------------------
 console.log('\nFloating surfaces and ticks in forced colors, in a light and a dark system theme');
 for (const scheme of ['light', 'dark']) {

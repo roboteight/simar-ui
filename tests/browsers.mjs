@@ -144,6 +144,21 @@ check(await b.eval((v) => document.getElementById('tp-call').value !== v, hourBe
 await b.press('Escape');
 await wait(250);
 
+// Near the bottom of the window, the date range and time picker popovers open over their field, and go with it on scroll.
+for (const [name, root] of [['date range', '[data-daterange]'], ['time picker', '.timepicker:has(#tp-call)']]) {
+  await b.eval((s) => { const n = document.querySelector(s); n.scrollIntoView({ block: 'end', behavior: 'instant' }); n.querySelector('[popovertarget]').focus({ preventScroll: true }); }, root);
+  await b.press('Enter');
+  await wait(350);
+  const where = () => b.eval((s) => { const n = document.querySelector(s), x = n.getBoundingClientRect(), p = n.querySelector('[popover]'), y = p.getBoundingClientRect(); return { open: p.matches(':popover-open'), y: Math.round(x.top), over: y.bottom <= x.top, gap: Math.round(x.top - y.bottom), fits: y.top >= 0 && y.bottom <= innerHeight && y.left >= 0 && y.right <= innerWidth }; }, root);
+  const was = await where();
+  await b.eval(() => scrollBy({ top: 20, behavior: 'instant' }));
+  await wait(150);
+  const now = await where();
+  check(was.open && now.open && was.over && now.over && was.fits && now.fits && was.gap === 8 && now.gap === 8 && was.y - now.y === 20, `the ${name} popover opens over its field near the bottom of the window, and follows on scroll`, `${name} popover placement: ${JSON.stringify([was, now])}`);
+  await b.press('Escape');
+  await wait(250);
+}
+
 // The dropdown menu and the suggestions hang from their button or field, and go with it when the page scrolls.
 for (const [name, anchor, list, letters] of [['dropdown menu', '#menu-demo-button', '#menu-demo', ''], ['suggestions', '#ac-country', '.suggest:popover-open', 'u']]) {
   await b.eval((s) => { const n = document.querySelector(s); n.scrollIntoView({ block: 'center', behavior: 'instant' }); n.focus({ preventScroll: true }); }, anchor);

@@ -1,4 +1,5 @@
 import { el, num, pad, icon, register } from '../core.js';
+import { placePanel } from '../place-list.js';
 
 // Time picker (.timepicker with data-timepicker around an input type="time"): the native input stays the source of
 // truth and the script adds a clock key that opens a popover of native radio keys for the hour, the minute and, on a
@@ -95,22 +96,14 @@ const enhanceTimePickers = (claim) => {
     });
     input.addEventListener('input', sync);
 
-    const place = () => {
-      if (!pop.matches(':popover-open')) return;
-      const anchor = root.getBoundingClientRect();
-      const size = pop.getBoundingClientRect();
-      pop.style.top = `${Math.max(8, Math.min(anchor.bottom + 8, innerHeight - size.height - 8))}px`;
-      pop.style.left = `${Math.max(8, Math.min(anchor.left, innerWidth - size.width - 8))}px`;
-    };
+    const place = placePanel(root, pop);
     pop.addEventListener('toggle', (e) => {
       toggle.setAttribute('aria-expanded', String(e.newState === 'open'));
       if (e.newState !== 'open') return;
       sync();
       place();
-      (pop.querySelector('input:checked') ?? pop.querySelector('input'))?.focus({ preventScroll: true });
+      (pop.querySelector('input:checked') ?? pop.querySelector('input'))?.focus(); // scrolls the popover to it when the window is short
     });
-    addEventListener('scroll', place, { passive: true });
-    addEventListener('resize', place);
 
     build();
     sync();
